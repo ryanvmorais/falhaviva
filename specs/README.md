@@ -8,6 +8,7 @@ O FalhaViva é desenvolvido por specs: toda funcionalidade que não é trivial �
 | ------------------------------------------------- | ----------------------------------------------------------------------------------- | --------- |
 | [001](001-coleta-e-classificacao/requirements.md) | Coleta do KEV e do GHSA, classificação do que atinge quem programa e modelo em JSON | concluído |
 | [002](002-explicacoes/requirements.md)            | Glossário de tipos de falha, resumo em português e ação de cada item                | concluído |
+| [003](003-paginas/requirements.md)                | Páginas do painel, escolha de tecnologias, dois idiomas e medição com consentimento | aprovado  |
 
 ## Convenções
 

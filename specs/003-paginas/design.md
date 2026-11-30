@@ -1,0 +1,337 @@
+---
+feature: Páginas do painel, com escolha de tecnologias, dois idiomas e medição só com consentimento
+status: aprovado
+date: 2026-11-30
+related:
+  - 001-coleta-e-classificacao/requirements.md
+  - 002-explicacoes/requirements.md
+origin: conception
+---
+
+# 003 — Páginas — design
+
+## Visão geral da abordagem
+
+Um segundo comando, `gerar`, lê o modelo já gravado, confere-o de novo e monta o site inteiro na memória, como um mapa de caminho para bytes. Depois confere as páginas montadas e só então troca a pasta de saída:
+
+```text
+modelo.json ──► leitura.py ──► páginas (t-strings) ──► conferencia.py ──► gravação ──► pasta
+                    ▲               ▲
+              interface.toml    estaticos/ (CSS, JS, fontes)
+```
+
+Nenhuma etapa usa a rede ou o relógio. O que muda com a escolha de quem lê acontece no navegador, sobre HTML que já traz tudo: o CSS esconde o que não foi marcado, e um script atualiza contagens e rótulos.
+
+## Mockups
+
+Escolhidos em 2026-11-30, a 390 e a 1280 px, nos dois temas. As imagens são da parte de cima de cada tela; os textos delas são exemplos, e valem os textos desta spec.
+
+| Tela           | Imagem                                                                   | Decisão                                                         |
+| -------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Inicial        | [1280](mockups/inicio-1280.webp), [390](mockups/inicio-390.webp)         | O registro é o seletor, e o único bloco escuro                  |
+| Falha          | [1280](mockups/falha-1280.webp)                                          | A resposta vem antes da explicação                              |
+| Lista completa | [1280](mockups/lista-1280.webp), [390, filtrada](mockups/lista-390.webp) | Meses que abrem; dentro, as falhas e depois a tabela dos demais |
+| Glossário      | [1280](mockups/glossario-1280.webp)                                      | Verbetes que abrem                                              |
+| Erro           | [1280](mockups/erro-1280.webp)                                           | Conteúdo ao centro                                              |
+| Banner         | [390](mockups/banner-390.webp)                                           | Cartão no canto; "Recusar" e "Aceitar" iguais                   |
+
+Em relação às imagens, mudam: o menu ganha "Todas" em todas as páginas; a frase da semana diz as datas; o nome segue o RF-07; a inicial ganha o `main` e alvos de 44 px nos títulos da lista; o verbete lista todas as falhas, sem "Ver as 8".
+
+Cores, em claro e em escuro:
+
+| Papel          | Claro     | Escuro    | Papel           | Claro     | Escuro    |
+| -------------- | --------- | --------- | --------------- | --------- | --------- |
+| papel          | `#E6ECE2` | `#111815` | tambor          | `#171C19` | `#060907` |
+| tinta          | `#14201A` | `#E7EEE4` | texto do tambor | `#EDF2EA` | `#EDF2EA` |
+| apoio          | `#45544A` | `#A7B5AA` | apoio do tambor | `#AAB8AD` | `#A7B5AA` |
+| linha          | `#B7C4B8` | `#37453D` | linha do tambor | `#323C36` | `#29332D` |
+| sinal          | `#A80F45` | `#FF7A9F` | traço           | `#93A297` | `#8A998E` |
+| texto do sinal | `#FFFFFF` | `#111815` | tremor          | `#FF6E98` | `#FF6E98` |
+
+Texto em Archivo; CVE, pacote, versão e comando em Spline Sans Mono. Largura máxima de 1160 px; o leiaute de celular vale abaixo de 760 px.
+
+## Layout de módulos
+
+```text
+falhaviva/
+  __main__.py            ganha o comando `gerar`
+  erros.py               ganha as etapas de `gerar`
+  textos/
+    interface.toml       os textos da interface, por chave e idioma
+  paginas/
+    __init__.py
+    leitura.py           lê e confere o modelo
+    marcacao.py          t-string para HTML ou XML, com escape
+    interface.py         lê os textos da interface; paridade e idiomas completos
+    calendario.py        semanas, meses e datas por extenso
+    enderecos.py         o endereço do site, o de cada página e os de fora
+    frases.py            nome, ação, aviso e comando de versão
+    registro.py          os traços em SVG
+    moldura.py           cabeça, cabeçalho, rodapé e banner
+    inicio.py  falha.py  lista.py  glossario.py  erro.py
+    feed.py              RSS, mapa do site e robots.txt
+    politica.py          a política de segurança de conteúdo
+    conferencia.py       confere o site montado
+    gerador.py           encadeia tudo e grava
+    estaticos/
+      estilo.css
+      preparo.js         antes da primeira pintura
+      escolha.js         núcleo da escolha, sem DOM
+      painel.js          liga o núcleo à página
+      consentimento.js   núcleo do consentimento, sem DOM
+      medicao.js         liga o núcleo à página
+      icone.svg
+      fontes/            woff2, OFL.txt e LEIAME.md
+tests/
+  js/                    testes do `node --test`
+  test_*.py              um por módulo
+```
+
+## Modelo de dados
+
+### O que se lê
+
+`leitura.ler_modelo` recebe bytes e devolve um `ModeloLido`: cobertura, catálogo, itens (os mesmos `Item`, `Pacote` e `Faixa` das specs anteriores) e verbetes, estes com os textos por idioma. Usa o `Leitor` de `campos.py` e as formas fechadas de `identificador.py`, `tecnologias.py` e `Acao`.
+
+Além da forma de cada campo, a leitura recusa:
+
+- `formato` diferente de 1;
+- CVE ou código de verbete repetido, e tipo sem verbete;
+- item com `acao` e sem tecnologia, ou o contrário;
+- endereço que não seja `https`, sem domínio, com porta, com usuário (`https://a@b`) ou com mais de 2.000 caracteres. Os 888 endereços do modelo de 30/11/2026 passam.
+
+Os verbetes podem trazer `en` ao lado de `pt`. O formato continua 1: só entra campo.
+
+### Textos da interface
+
+`interface.toml` tem uma tabela por chave, com um texto por idioma, para a tradução ficar ao lado do que traduz:
+
+```toml
+[inicio.resposta.um]
+pt = "{n} falha nova na {semana}"
+en = "{n} new flaw in the {semana}"
+
+[inicio.resposta.varios]
+pt = "{n} falhas novas na {semana}"
+en = "{n} new flaws in the {semana}"
+```
+
+A leitura recusa chave sem um dos idiomas, campo `{…}` diferente entre eles, texto em branco, `<`, `>`, caractere de controle e chave desconhecida ou não usada. O plural tem sempre `um` e `varios`.
+
+## Componentes
+
+### Marcação
+
+Atende o RF-02.
+
+`marcacao.py` tem `html(t"…")` e `xml(t"…")`. Cada valor interpolado é escapado (`&`, `<`, `>`, `"` e `'`), a não ser que seja um `Marcado`, o tipo que só essas duas funções produzem. Uma lista de `Marcado` é juntada; `None`, número com ponto e qualquer outro tipo são erro. Um valor só pode ficar em texto ou dentro de um atributo entre aspas: a função confere as aspas em volta e recusa valor em nome de marca, de atributo ou sem aspas.
+
+### Datas
+
+`calendario.py` calcula a semana de uma data (de segunda a domingo), a semana de referência (RF-03) e os textos: "23 a 29 de novembro", "30 de novembro a 6 de dezembro", "29 de dezembro de 2025 a 4 de janeiro de 2026", "1º de junho". O momento da publicação conta pela data em UTC. Não usa `locale`, que muda com a máquina.
+
+### Nome, ação e comando
+
+Atendem o RF-07, o RF-08 e o RF-09.
+
+| Ação           | Caso                 | Frase                                                                | Curta                    |
+| -------------- | -------------------- | -------------------------------------------------------------------- | ------------------------ |
+| `atualizar`    | um pacote, uma faixa | Atualize {pacote} para a {versão} ou mais nova                       | Atualizar                |
+| `atualizar`    | mais de um ou de uma | Atualize cada pacote para a versão corrigida da faixa que você usa   | Atualizar                |
+| `conter`       | qualquer             | Remova a versão maliciosa e troque as credenciais antes de atualizar | Conter: versão maliciosa |
+| `sem-correcao` | um pacote            | Sem correção registrada para {pacote}: confira o aviso               | Sem correção registrada  |
+| `sem-correcao` | mais de um           | Sem correção registrada: confira o aviso                             | Sem correção registrada  |
+| `aviso`        | qualquer             | Veja no aviso se há versão corrigida                                 | Conferir o aviso         |
+
+Os passos de `conter` são três; o último é "Só então atualize para uma versão da lista abaixo" quando há versão corrigida, e "Só então volte a usar o pacote, na versão que o aviso indicar" quando não há. Dos quatro itens de `conter` no modelo de 30/11/2026, um não tem pacote e outro tem uma faixa sem correção.
+
+O aviso é o primeiro endereço das notas do KEV fora do `nvd.nist.gov`; sem ele, o aviso do GHSA; sem os dois, o registro no NVD. Os 100 itens têm o primeiro.
+
+| Ecossistema | Comando                                 | Nome aceito                                          |
+| ----------- | --------------------------------------- | ---------------------------------------------------- |
+| `pip`       | `pip show {nome}`                       | letras, números, `.`, `_` e `-`, sem começar por `-` |
+| `npm`       | `npm ls {nome}`                         | com ou sem escopo, minúsculas                        |
+| `composer`  | `composer show {nome}`                  | `fabricante/pacote`, minúsculas                      |
+| `maven`     | `mvn dependency:tree -Dincludes={nome}` | `grupo:artefato`                                     |
+| `go`        | `go list -m {nome}`                     | caminho que começa por um domínio                    |
+
+Os demais ficam sem comando. Nenhuma forma aceita espaço, aspas, sinal do terminal ou nome que comece por `-`, que o comando leria como opção. Os 86 pacotes desses ecossistemas, no modelo de 30/11/2026, têm nome aceito.
+
+### Registro
+
+Atende o RF-04 e o RF-07.
+
+Cada linha é um `<path>` de 26 semanas, calculado na geração, com a altura proporcional à maior contagem entre as linhas da página (no mínimo 4, para uma falha isolada não parecer enorme). A maior no período é 5. O SVG é decorativo (`aria-hidden`), e o texto ao lado diz as contagens.
+
+Antes da semana em que a cobertura começa não há traço, e a legenda diz "sem dados antes de 1º de dezembro de 2025": uma linha reta diria "nenhuma falha", o que não se sabe. Isso alcança 27 páginas de falha.
+
+Na inicial, cada linha é texto e gráfico, sem controle. Por cima dela há um `<button aria-pressed>` do tamanho da linha, que só aparece com script (RF-06).
+
+### Escolha
+
+Atende o RF-04, o RF-05, o RF-06 e o RF-11.
+
+1. `preparo.js`, pequeno e síncrono na cabeça da página, lê a escolha do `localStorage` e põe no `<html>` a classe `com-script` e, havendo escolha, `data-escolha="php python"`. É síncrono para a lista não aparecer inteira e encolher depois.
+2. O CSS esconde o que não foi marcado, com uma regra por tecnologia, sem depender do segundo script:
+
+   ```css
+   html[data-escolha] [data-tec] {
+     display: none;
+   }
+   html[data-escolha~="php"] [data-tec~="php"] {
+     display: revert-layer;
+   }
+   ```
+
+3. `painel.js`, um módulo, trata os botões, grava a escolha e atualiza contagens, frases e estados vazios. Os textos vêm prontos da página, em atributos `data-*`, já no idioma; as contagens, de um atributo por linha. O script não tem texto nem dado próprio.
+
+A escolha é guardada como os códigos separados por espaço, em `falhaviva-escolha`. Um código desconhecido é descartado na leitura; se nenhum sobra, não há escolha. "Ver todas", na lista completa, vale só para a página aberta.
+
+### Consentimento e medição
+
+Atendem do RF-17 ao RF-19.
+
+O identificador vem da variável `GA_MEASUREMENT_ID`, na forma `G-` mais dez letras maiúsculas ou números. Com ele, as páginas trazem o banner (escondido), o botão do rodapé e `medicao.js`; sem ele, nada disso existe.
+
+`consentimento.js` segue o contrato do site do domínio-pai: cookie `cookies-accepted` com `true` ou `false`, `Domain` do domínio-pai, `Path=/`, 400 dias, `SameSite=Lax` e `Secure` em HTTPS. A gravação é conferida lendo de volta; se não ficou, vai para o `localStorage` e, por fim, para a memória. O cookie vence o armazenamento.
+
+Os quatro campos do Consent Mode começam negados, e o `gtag.js` só é buscado depois do aceite. Recusar depois de aceitar nega `analytics_storage` e apaga os cookies `_ga*`, no domínio e no host.
+
+### Conferência
+
+Atende o RF-02, o RF-16, o RNF-03 e o RNF-05.
+
+`conferencia.py` lê cada página com o `html.parser` e falha, apontando a página, se houver:
+
+- script ou estilo inline, atributo de evento ou `style`;
+- recurso que a política não permite;
+- ligação interna ou âncora que não existe, `id` repetido, título que pula nível, mais de um `main` ou de um `h1`;
+- página sem título, descrição ou endereço canônico, ou título repetido entre páginas do mesmo idioma;
+- alternativa de idioma que não volta;
+- peso acima do limite: a página comprimida com gzip mais os arquivos que ela carrega, as fontes pelo tamanho delas.
+
+### Gravação
+
+Atende o RF-01.
+
+O site vai para uma pasta temporária ao lado da de saída, que no fim toma o lugar dela. A pasta de saída precisa não existir, estar vazia ou ter o arquivo `.falhaviva`, que a geração põe nela: sem isso, um `--saida` errado apagaria a pasta de alguém. A pasta anterior só é apagada depois da troca; uma falha na troca a devolve.
+
+## Interfaces
+
+### Comando
+
+```bash
+uv run python -m falhaviva gerar --modelo dados/modelo.json --saida site
+```
+
+Código 0 no sucesso, 1 na falha de uma etapa e 2 no argumento errado, como no `coletar`. A saída diz as páginas por idioma, o que falta a um idioma que não foi gerado e o peso da maior página.
+
+### Endereços
+
+| Página         | Português                 | Inglês                      |
+| -------------- | ------------------------- | --------------------------- |
+| Inicial        | `/`                       | `/en/`                      |
+| Lista completa | `/falhas/`                | `/en/flaws/`                |
+| Falha          | `/falhas/CVE-2026-40217/` | `/en/flaws/CVE-2026-40217/` |
+| Glossário      | `/glossario/`             | `/en/glossary/`             |
+| RSS            | `/rss.xml`                | `/en/rss.xml`               |
+| Erro           | `/404.html`               | `/en/404.html`              |
+
+Mais `/sitemap.xml`, `/robots.txt` e `/estaticos/<impressão>/…`. O verbete é a âncora do código dele, e o mês, `#m2026-11`. Esses endereços são estáveis.
+
+A newsletter só existe em português, e o rótulo em inglês diz isso.
+
+### RSS
+
+As 50 falhas mais recentes, com o endereço da página como `guid` permanente e a data de entrada, à meia-noite UTC, como `pubDate`.
+
+### Política de segurança de conteúdo
+
+```text
+default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self';
+connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+```
+
+Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` e `connect-src` ganham `https://*.google-analytics.com` e `https://*.googletagmanager.com`, e `connect-src` também `https://*.analytics.google.com`, no lugar de `'none'`. Toda página tem `<meta name="referrer" content="no-referrer">`.
+
+## ADRs
+
+### ADR-1 — HTML por t-strings, sem motor de templates
+
+**Decisão.** As páginas são funções que devolvem t-strings (PEP 750), renderizadas por um módulo próprio que escapa tudo.
+**Alternativas.** (a) Jinja2. (b) `str.format` e `html.escape` à mão. (c) Um gerador de sites.
+**Porquê.** O Python 3.15 traz o que é preciso, e o projeto segue sem dependência de runtime (RNF-01). Com a t-string, o escape não depende de alguém lembrar dele: o valor chega separado do texto. O mypy confere os nomes, o que um template em arquivo não permite. O ruff, o black e o mypy do lock aceitam a sintaxe.
+**Trade-off.** O módulo de escape é nosso e precisa ser testado como código de segurança. O HTML fica em arquivos `.py`.
+
+### ADR-2 — JavaScript puro, sem etapa de compilação
+
+**Decisão.** Módulos JavaScript com tipos em JSDoc, servidos como estão e testados com o `node --test`.
+**Alternativas.** (a) TypeScript com `tsc`. (b) Um empacotador. (c) Um framework.
+**Porquê.** São cinco arquivos pequenos. O TypeScript traria um segundo gerenciador de pacotes, um segundo lock e uma etapa entre o código e o que vai ao ar. O `node --test` vem com o Node.
+**Trade-off.** Os tipos não são conferidos por ferramenta. O portão e o CI passam a precisar do Node.
+
+### ADR-3 — A escolha é aplicada por CSS
+
+**Decisão.** Um script síncrono marca o `<html>`, e o CSS esconde.
+**Alternativas.** (a) Um módulo que remove itens. (b) Montar a lista no navegador a partir de um JSON.
+**Porquê.** Na (a), a lista inteira aparece e encolhe. Na (b), não há página sem script. Com o CSS, o que é pintado primeiro já é o certo.
+**Trade-off.** Um script síncrono na cabeça e uma regra por tecnologia, gerada da lista fechada e conferida por teste.
+
+### ADR-4 — Montar na memória, conferir e só então gravar
+
+**Decisão.** O site inteiro é um mapa de caminho para bytes, conferido antes de qualquer escrita, e a pasta é trocada de uma vez.
+**Alternativas.** (a) Gravar página a página. (b) Conferir depois, num comando à parte.
+**Porquê.** Uma falha nunca deixa um site pela metade, e não há como publicar sem conferir. São cerca de 110 páginas por idioma, poucos megabytes.
+**Trade-off.** A troca de pasta são duas renomeações: entre elas, por um instante, a pasta não existe. Quem publica usa a pasta depois que o comando termina.
+
+### ADR-5 — A pasta de saída tem uma marca
+
+**Decisão.** Só uma pasta ausente, vazia ou com `.falhaviva` pode ser substituída.
+**Alternativas.** (a) Substituir sempre. (b) Só gravar por cima, sem apagar.
+**Porquê.** A (a) apaga o que não é do projeto. A (b) deixa no ar a página de uma falha que saiu do catálogo.
+**Trade-off.** Um arquivo a mais na pasta, que a publicação ignora.
+
+### ADR-6 — Uma impressão só para todos os estáticos
+
+**Decisão.** Os arquivos ficam em `/estaticos/<impressão>/`, com a impressão do conjunto.
+**Alternativas.** (a) Impressão no nome de cada arquivo. (b) Nome fixo.
+**Porquê.** Os módulos se importam por caminho relativo sem reescrever o código, e o endereço nunca muda de conteúdo, o que permite cache longo. No nome fixo, uma página nova poderia usar um script velho.
+**Trade-off.** Mudar um arquivo renova todos, inclusive as fontes.
+
+### ADR-7 — Os textos da interface num arquivo só, com os idiomas lado a lado
+
+**Decisão.** `interface.toml`, com `pt` e `en` na mesma tabela.
+**Alternativas.** (a) Um arquivo por idioma. (b) Os textos no código.
+**Porquê.** Segue o ADR-6 da [spec 002](../002-explicacoes/design.md): quem muda uma frase vê a outra. Chave que falta é erro de leitura, e não um texto em branco na página.
+**Trade-off.** O arquivo é longo.
+
+### ADR-8 — O modelo é lido do arquivo e conferido de novo
+
+**Decisão.** `gerar` é um comando separado, que não confia no JSON.
+**Alternativas.** (a) Gerar no fim da coleta, com os objetos em memória.
+**Porquê.** A página pode ser gerada sem token e sem rede, quantas vezes for preciso, e testada com um modelo pequeno. O arquivo passa por fora do processo, e um nome de pasta sai dele.
+**Trade-off.** A leitura repete conferências da coleta.
+
+## Impacto no código existente
+
+- `__main__.py` e `erros.py` ganham o comando e as etapas; `coletar` não muda.
+- `textos.py` passa a aceitar `[verbete.en]`, e `modelo.py` a gravá-lo quando existe; sem ele, os bytes do modelo são os mesmos.
+- O hook e o job `Qualidade` ganham `node --test`, com o `setup-node` fixado por SHA; o CodeQL ganha `javascript-typescript`. O nome do job não muda.
+- `.gitignore`: a pasta `site/`.
+- [CLAUDE.md](../../CLAUDE.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), [docs/stack.md](../../docs/stack.md), [README.md](../../README.md) e [README.en.md](../../README.en.md): o comando, a estrutura, os textos da interface e as armadilhas novas (RF-20).
+- `.gitattributes`: `*.woff2` como binário, para o hash das fontes não mudar com o sistema.
+
+## Estratégia de testes
+
+- **Escape:** cada contexto (texto, atributo, lista, XML) com um valor hostil e o mesmo valor inofensivo como controle; valor em posição recusada.
+- **Leitura:** um modelo mínimo válido é o controle; cada recusa troca um campo por vez e confere a mensagem.
+- **Site inteiro:** um modelo de teste com os dois idiomas e um caso de cada: as quatro ações, com uma e várias faixas, sem tipo, com quatro tipos, sem resumo, ransomware, sem suporte, muitos pacotes, primeira semana da cobertura e item que não atinge. Outro, sem `en`, confere que nenhuma página cita o inglês; o controle é o primeiro.
+- **Conferência:** cada regra com uma página que a viola e a mesma página sem a violação. O teste conta as páginas lidas, para um site vazio não passar.
+- **Escape de ponta a ponta:** um produto com `<script>` e aspas aparece escapado na inicial, na página, na lista e no RSS, e o teste confere antes que ele está nas quatro.
+- **Determinismo:** duas gerações, uma delas com os itens lidos de outro processo e outro `PYTHONHASHSEED`, dão os mesmos bytes.
+- **Gravação:** pasta com conteúdo alheio recusada e intacta; falha em cada passo da troca deixa a anterior; o controle troca.
+- **JavaScript:** os núcleos com armazenamento, cookie e `gtag` injetados, inclusive lançando erro; o CSS por tecnologia contra a lista de `tecnologias.py`.
+- **Comandos:** nomes hostis por ecossistema (espaço, `;`, `$(…)`, `-opção`), com o controle aceito.
+- **Fontes:** o hash de cada arquivo e a presença da licença.
+- **Navegador, à mão e registrado:** axe, de 320 a 1280 px, nos dois temas, com e sem script, por teclado, com leitor de tela e em alto contraste; nenhum pedido para fora antes do aceite; CLS com escolha guardada e banner.
+- **Sabotagem:** cada guarda é quebrada uma vez antes do commit, e o teste é visto falhando, com o cruzamento dos que nenhuma sabotagem derrubou.
