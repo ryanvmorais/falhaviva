@@ -42,6 +42,62 @@ Regra("Microsoft", "Windows", None),
 
 No pull request, cite uma CVE do catálogo que a regra decide e diga por que o produto atinge, ou não, quem programa. Uma regra que não casa com nenhum item do catálogo aparece no relatório da coleta como regra sem uso.
 
+## Propondo um resumo ou um verbete
+
+Os textos que explicam as falhas ficam em dois arquivos TOML, e quem contribui com eles não edita código:
+
+- **Resumo**, em [falhaviva/textos/resumos.toml](falhaviva/textos/resumos.toml): o que uma vulnerabilidade permite e em que condição. É um por CVE, em ordem de CVE, só para as que atingem quem programa.
+- **Verbete**, em [falhaviva/textos/glossario.toml](falhaviva/textos/glossario.toml): um tipo de falha. Os verbetes ficam em ordem de código.
+
+### O resumo
+
+```toml
+[CVE-2026-45321]
+descricao = "33790297f99302cd"
+maliciosa = true
+pt = "Versões maliciosas dos pacotes do TanStack foram publicadas no npm para espalhar um programa que rouba credenciais."
+```
+
+- **`descricao`:** a impressão da descrição de que o resumo partiu. Quando a fonte muda a descrição, a impressão deixa de bater, e o resumo não é usado até alguém o rever.
+- **`maliciosa`:** só `true`, e só quando a fonte diz que uma versão maliciosa foi publicada sem dar o CWE-506. Nos demais resumos, a chave não aparece.
+- **`pt`:** o texto, com até 220 caracteres.
+
+Para obter a impressão, rode o comando e cole, em uma linha só, a descrição da CVE (o campo `shortDescription` do [catálogo KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)):
+
+```bash
+uv run python -c "from falhaviva.textos import tirar_impressao; print(tirar_impressao(input()))"
+```
+
+O relatório da coleta também a mostra, ao lado de cada item a explicar ou a rever. Num item a rever, releia o resumo inteiro contra a descrição nova antes de trocar a impressão.
+
+### O verbete
+
+```toml
+[[verbete]]
+codigo = "travessia-de-diretorio"
+cwes = ["CWE-22", "CWE-23", "CWE-24", "CWE-35"]
+
+[verbete.pt]
+nome = "travessia de diretório"
+o_que_e = "…"
+o_que_permite = "…"
+como_evitar = "…"
+```
+
+- **`codigo`:** letras minúsculas sem acento, com hífen entre as palavras e até 40 caracteres. É estável: depois de publicado, não muda.
+- **`cwes`:** os CWEs que são o mesmo erro para quem programa, em ordem numérica. Cada CWE fica em um verbete só; um genérico demais para explicar algo vai para a lista `sem_verbete`, no começo do arquivo.
+- **`nome`:** até 40 caracteres.
+- **`o_que_e`, `o_que_permite` e `como_evitar`:** até 300 caracteres cada um.
+
+### As regras de escrita
+
+- **Só o que a fonte afirma:** o resumo se apoia na descrição do KEV ou num aviso do fabricante ou do GitHub Advisory Database. "Sem login" só entra quando a fonte diz que não é preciso se autenticar, e o que é possibilidade na fonte continua possibilidade no resumo.
+- **Nada que ensine o ataque:** sem passo a passo, carga, código de exploração ou link para um.
+- **Texto próprio:** um verbete não copia nem traduz a lista CWE, nem segue a estrutura da frase dela. O que se cita é o código.
+- **Forma:** uma linha só, sem `<`, `>` ou endereço, sem espaço nas pontas e sem espaço repetido ou diferente do comum.
+
+O portão de qualidade confere a forma; para rodar só essa parte, use `uv run pytest tests/test_textos.py`. A revisão confere o conteúdo: no pull request, cite a fonte de cada resumo.
+
 ## Mudando um workflow
 
 - toda Action fixada por **SHA completo**, com a versão num comentário (`# v7.0.1`), numa versão publicada há pelo menos 7 dias;

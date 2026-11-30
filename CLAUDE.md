@@ -4,7 +4,7 @@ Orientação para o Claude Code (claude.ai/code) ao trabalhar neste repositório
 
 ## Visão geral
 
-O FalhaViva é um painel das vulnerabilidades (CVEs) que já estão sendo exploradas e atingem quem programa, em português e em inglês. O pacote `falhaviva/` cuida da coleta e da classificação dos dados públicos e produz um modelo de dados independente da página. O projeto não escaneia sistemas de ninguém.
+O FalhaViva é um painel das vulnerabilidades (CVEs) que já estão sendo exploradas e atingem quem programa, em português e em inglês. O pacote `falhaviva/` cuida da coleta, da classificação e da explicação dos dados públicos e produz um modelo de dados independente da página. O projeto não escaneia sistemas de ninguém.
 
 ## Comandos
 
@@ -58,6 +58,7 @@ falhaviva/
   classificacao.py            decide o que atinge quem programa e levanta as pendências
   coleta.py                   encadeia as etapas, do catálogo ao modelo
   erros.py                    a falha que derruba a coleta, com a etapa
+  explicacao.py               tipos, resumo, ação e suporte de cada item; pendências de texto
   ghsa.py                     lê os avisos do GHSA já baixados
   identificador.py            reconhece identificadores CVE, GHSA e CWE (forma fechada)
   kev.py                      lê o catálogo KEV já baixado
@@ -65,6 +66,10 @@ falhaviva/
   modelo.py                   monta, serializa e grava o modelo de dados
   rede.py                     cliente HTTPS restrito à API do GitHub
   tecnologias.py              os códigos das tecnologias e os ecossistemas do GHSA
+  textos.py                   lê e confere os textos do projeto, antes da rede
+  textos/
+    glossario.toml            os verbetes dos tipos de falha e os CWEs sem verbete
+    resumos.toml              um resumo por CVE
 dados/                        destino sugerido da coleta, fora do git (gerado)
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
                               impessoalidade dos arquivos versionados
@@ -81,6 +86,8 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 | um texto sobre vulnerabilidade | a seção "Convenções" do [CONTRIBUTING.md](CONTRIBUTING.md)                                   |
 | uma regra do mapa              | a seção "Propondo uma regra do mapa" do [CONTRIBUTING.md](CONTRIBUTING.md)                   |
 | a coleta ou a classificação    | o [design da spec 001](specs/001-coleta-e-classificacao/design.md), com os ADRs e os desvios |
+| um resumo ou um verbete        | a seção "Propondo um resumo ou um verbete" do [CONTRIBUTING.md](CONTRIBUTING.md)             |
+| a explicação ou a ação         | o [design da spec 002](specs/002-explicacoes/design.md), com os ADRs e os desvios            |
 
 ### Não regredir
 
@@ -90,7 +97,12 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 - ⚠️ O token fica fora do `repr`, das mensagens e do relatório, e a exceção da rede vira `ErroDeColeta` **sem encadear** a original.
 - ⚠️ Referência externa de aviso do GHSA não entra no modelo: pode apontar para código de exploração.
 - ⚠️ A data inicial da cobertura é fixa, nunca uma janela móvel.
-- ⚠️ Os códigos de `tecnologias.py` são estáveis: renomear um quebra quem lê o modelo.
+- ⚠️ Os códigos de `tecnologias.py`, os de `Acao` e os dos verbetes são estáveis: renomear um quebra quem lê o modelo.
+- ⚠️ Texto fora da forma derruba a coleta **antes da rede**; texto que falta é pendência do relatório e nunca a impede.
+- ⚠️ Nenhum texto é gerado nem traduzido na coleta, e nenhum verbete copia ou traduz a lista CWE.
+- ⚠️ A impressão de um resumo só muda depois de o resumo ser relido contra a descrição nova: é ela que descarta o que ficou em desacordo com a fonte.
+- ⚠️ A marca `maliciosa` vale mesmo com o resumo descartado: sem ela, a ação de uma versão maliciosa viraria `atualizar` ou `aviso`.
+- ⚠️ `falhaviva/textos/` não leva `__init__.py`: viraria um pacote e esconderia o módulo `textos.py`.
 - ⚠️ Linha do relatório com dado de fonte passa por `_linha`: o log do GitHub Actions lê `::` e `##[` como comando.
 - ⚠️ Toda Action fixada por **SHA completo** com `# vX.Y.Z`: o repositório exige (`sha_pinning_required`), e um `uses:` por tag faz o workflow falhar.
 - ⚠️ Runner sempre `ubuntu-26.04`, nunca `ubuntu-latest`.

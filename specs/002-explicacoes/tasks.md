@@ -1,6 +1,6 @@
 ---
 feature: Explicações em português do que atinge quem programa
-status: em andamento
+status: concluído
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -68,10 +68,10 @@ Cada resumo parte da descrição do KEV e é relido contra ela: sem condição a
 
 ## Etapa 6 — Documentação e conferência
 
-- [ ] `CONTRIBUTING.md`: a seção "Propondo um resumo ou um verbete". — RF-09, RNF-01, RNF-02
-- [ ] `README.md` e `README.en.md`, juntos: o que o modelo passou a trazer. — RF-06
-- [ ] `CLAUDE.md`: arquitetura, mapa de leitura e armadilhas. — ADR-2, ADR-3, ADR-4
-- [ ] `docs/stack.md`: `tomllib` e o CWE como referência. — ADR-1, RNF-02
-- [ ] Coleta real, uma vez, fora da suíte: pendências, contagens, tempo e tamanho do arquivo anotados nas notas de implementação, e nenhuma dependência em `[project]`. — RF-06, RF-07, RNF-03, RNF-04
-- [ ] Rastreabilidade conferida e `status: concluído` nos três arquivos e em `specs/README.md`. — RF-10
-- [ ] Portão de qualidade.
+- [x] `CONTRIBUTING.md`: a seção "Propondo um resumo ou um verbete". — RF-09, RNF-01, RNF-02
+- [x] `README.md` e `README.en.md`, juntos: o que o modelo passou a trazer. — RF-06
+- [x] `CLAUDE.md`: arquitetura, mapa de leitura e armadilhas. — ADR-2, ADR-3, ADR-4
+- [x] `docs/stack.md`: `tomllib` e o CWE como referência. — ADR-1, RNF-02
+- [x] Coleta real, uma vez, fora da suíte: pendências, contagens, tempo e tamanho do arquivo anotados nas notas de implementação, e nenhuma dependência em `[project]`. — RF-06, RF-07, RNF-03, RNF-04
+- [x] Rastreabilidade conferida e `status: concluído` nos três arquivos e em `specs/README.md`. — RF-10
+- [x] Portão de qualidade. — 909 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`

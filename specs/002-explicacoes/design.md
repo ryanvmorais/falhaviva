@@ -1,6 +1,6 @@
 ---
 feature: Explicações em português do que atinge quem programa
-status: em andamento
+status: concluído
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -276,3 +276,5 @@ Resultado esperado nos 100 itens de 30/11/2026: 91 com tipo, sete sem CWE e dois
 - **Etapa 5:** nenhum teste novo. O dos arquivos versionados, que até aqui lia dois resumos, foi visto falhando com onze sabotagens do arquivo completo (CVE repetida, fora de ordem e malformada, impressão, `maliciosa` com `false`, marcação, endereço, teto, espaços, chave desconhecida e texto ausente).
 - **Fidelidade (RNF-01):** cada resumo foi relido contra a descrição do KEV, e uma segunda leitura dos 100 pares, feita à parte, corrigiu seis: um efeito que faltava, uma certeza a mais, o do desvio 6 e três frases ambíguas. A descrição da CVE-2026-54420 não diz o que a falha permite; o resumo usa também o aviso do fabricante.
 - **Resumos contra o modelo de 30/11/2026, fora da suíte:** 100 itens com resumo (25, 30 e 45 por período), nenhum a explicar, a rever ou sem item, e as ações do design (`aviso` 65, `atualizar` 28, `conter` 4 e `sem-correcao` 3). A marca `maliciosa` coube só à CVE-2026-45321; os outros três itens de `conter` têm o CWE-506. Os resumos têm de 56 a 210 caracteres, e a metade, até 129.
+- **Etapa 6, documentação:** nenhum teste novo. O comando do guia que calcula a impressão foi rodado com cinco descrições do catálogo, quatro delas com caracteres fora do ASCII, e deu as impressões registradas. A armadilha do `__init__.py` na pasta `textos/` foi provada: com o arquivo, `carregar_textos` deixa de ser importável.
+- **Etapa 6, coleta real em 30/11/2026, pelo comando e fora da suíte:** código 0 em 142 segundos (147 na da spec 001), com um token fine-grained sem nenhuma permissão. O modelo tem 417.359 bytes, com os mesmos 344 itens e 100 que atingem quem programa; os campos da spec 001 têm o mesmo valor e a mesma ordem da coleta anterior, que leu o mesmo catálogo. Os 100 itens têm resumo, 91 têm tipo, sete não têm CWE e dois só têm CWE sem verbete; sete têm a marca `sem_suporte`, e o glossário traz os 41 verbetes. As ações são as do design (`aviso` 65, `atualizar` 28, `conter` 4 e `sem-correcao` 3), os 244 demais itens não têm explicação, e os quatro blocos de texto do relatório saíram vazios. O token não aparece no modelo nem no relatório, e `[project]` segue sem dependência.

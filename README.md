@@ -8,7 +8,7 @@
 
 **O FalhaViva é um painel das vulnerabilidades que já estão sendo exploradas e atingem quem programa**, com explicação em português e em inglês, a partir de dados públicos.
 
-> **Status:** em construção. O repositório coleta e classifica os dados; o painel não está no ar.
+> **Status:** em construção. O repositório coleta, classifica e explica os dados; o painel não está no ar.
 
 ## De onde vêm os dados
 
@@ -18,11 +18,11 @@
 | [GitHub Advisory Database](https://github.com/advisories)                             | Quais pacotes cada vulnerabilidade atinge  | [CC BY 4.0](https://github.com/github/advisory-database) |
 | [Programa CVE](https://www.cve.org/)                                                  | O identificador de cada vulnerabilidade    | [Termos de uso](https://www.cve.org/Legal/TermsOfUse)    |
 
-O projeto não tem vínculo com a CISA, o GitHub nem a MITRE. Ele só lê fontes públicas: não escaneia sistemas e não publica código de exploração. CVE é marca da MITRE.
+O projeto não tem vínculo com a CISA, o GitHub nem a MITRE. Ele só lê fontes públicas: não escaneia sistemas e não publica código de exploração. CVE e CWE são marcas da MITRE.
 
 ## Coletar os dados
 
-O comando `coletar` baixa o catálogo KEV, consulta o GitHub Advisory Database uma vez por vulnerabilidade, classifica cada uma e grava um arquivo JSON. Ele cobre o que entrou no catálogo desde 1º de dezembro de 2025, e a coleta leva alguns minutos.
+O comando `coletar` baixa o catálogo KEV, consulta o GitHub Advisory Database uma vez por vulnerabilidade, classifica cada uma, explica as que atingem quem programa e grava um arquivo JSON. Ele cobre o que entrou no catálogo desde 1º de dezembro de 2025, e a coleta leva alguns minutos.
 
 Ele precisa de um token do GitHub na variável `GITHUB_TOKEN`. Basta um [token de acesso fine-grained](https://github.com/settings/personal-access-tokens/new) sem nenhuma permissão: todo token já lê os repositórios públicos.
 
@@ -37,13 +37,35 @@ mkdir -p dados
 uv run python -m falhaviva coletar --saida dados/modelo.json
 ```
 
-No fim, o comando mostra as contagens por tecnologia e o que há a conferir no mapa de fabricantes. Se uma etapa falhar, nada é gravado, e o arquivo que já existia fica como estava.
+No fim, o comando mostra as contagens por tecnologia e o que há a conferir no mapa de fabricantes e nos textos. Se uma etapa falhar, nada é gravado, e o arquivo que já existia fica como estava.
 
 | Código de saída | O que quer dizer                                                         |
 | --------------- | ------------------------------------------------------------------------ |
-| `0`             | O modelo foi gravado, mesmo com itens a conferir                         |
+| `0`             | O modelo foi gravado, mesmo com itens a conferir ou a explicar           |
 | `1`             | Uma etapa falhou; a mensagem diz qual, e o arquivo anterior fica intacto |
 | `2`             | Argumento errado na linha de comando                                     |
+
+## O que o modelo explica
+
+Cada vulnerabilidade que atinge quem programa traz, além dos dados das fontes, quatro campos:
+
+| Campo         | O que traz                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------------- |
+| `tipos`       | Os tipos da falha, o principal primeiro; vazio quando a fonte não dá um CWE que o glossário explique |
+| `resumo`      | O que a falha permite, em português; vazio sem um resumo escrito para a descrição atual da fonte     |
+| `acao`        | O que fazer, num dos quatro códigos da tabela seguinte                                               |
+| `sem_suporte` | Se a fonte avisa que o produto pode estar sem suporte                                                |
+
+| Ação           | O que quer dizer                                                                       |
+| -------------- | -------------------------------------------------------------------------------------- |
+| `conter`       | Remover a versão maliciosa, trocar as credenciais expostas e só então atualizar        |
+| `atualizar`    | Atualizar o pacote para a versão corrigida                                             |
+| `sem-correcao` | Conferir o aviso: o GitHub Advisory Database não registra correção para o pacote       |
+| `aviso`        | Procurar as versões corrigidas, se houver, no aviso indicado pela fonte: não há pacote |
+
+O arquivo traz também o `glossario`, com um verbete para cada tipo de falha usado: o que é, o que permite a quem ataca e como evitar no código.
+
+Os resumos e os verbetes são escritos para o projeto e revisados antes de entrar; nada é gerado nem traduzido durante a coleta. Para propor ou corrigir um, veja [Propondo um resumo ou um verbete](CONTRIBUTING.md#propondo-um-resumo-ou-um-verbete).
 
 ## Desenvolvimento
 
@@ -75,4 +97,4 @@ Contribuições são bem-vindas: veja o [CONTRIBUTING.md](CONTRIBUTING.md). Para
 
 ## Licença
 
-Código sob [Apache-2.0](LICENSE). Os dados seguem a licença de cada fonte, na tabela acima.
+Código e textos do projeto sob [Apache-2.0](LICENSE). Os dados seguem a licença de cada fonte, na tabela da seção [De onde vêm os dados](#de-onde-vêm-os-dados).
