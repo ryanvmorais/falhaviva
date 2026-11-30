@@ -1,8 +1,8 @@
 """
 Barreira da suíte: nenhum teste fala com a rede nem espera de verdade.
 
-Vale para todo teste, sem precisar pedir. Um teste que precise de rede ou de espera recebe um falso
-por parâmetro.
+Vale para todo teste, sem precisar pedir. Um teste que precise de rede pede o ``servidor``, e um que
+precise esperar recebe uma espera falsa por parâmetro.
 """
 
 import socket
@@ -10,6 +10,8 @@ import time
 from typing import NoReturn
 
 import pytest
+
+from tests.servidor import Servidor
 
 # ---------------------------------------------------------------------------
 # Barreira
@@ -54,3 +56,22 @@ def barreira(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(socket, "create_connection", _barrar_rede)
     monkeypatch.setattr(socket, "getaddrinfo", _barrar_rede)
     monkeypatch.setattr(time, "sleep", _barrar_espera)
+
+
+# ---------------------------------------------------------------------------
+# Servidor falso
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def servidor(monkeypatch: pytest.MonkeyPatch) -> Servidor:
+    """
+    Põe o servidor falso no lugar da conexão HTTPS.
+
+    Args:
+        monkeypatch (pytest.MonkeyPatch): Desfaz a troca no fim do teste.
+
+    Returns:
+        Servidor: O servidor, ainda sem roteiro.
+    """
+    return Servidor(monkeypatch)

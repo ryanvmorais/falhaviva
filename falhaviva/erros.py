@@ -18,11 +18,13 @@ class Etapa(StrEnum):
     Etapa da coleta em que a falha aconteceu.
 
     Attributes:
-        CATALOGO (str): Leitura do catálogo KEV.
-        AVISOS (str): Leitura dos avisos do GHSA.
+        PREPARO (str): Conferência do ambiente e do caminho de saída, antes de qualquer consulta.
+        CATALOGO (str): Consulta e leitura do catálogo KEV.
+        AVISOS (str): Consultas e leitura dos avisos do GHSA.
         GRAVACAO (str): Gravação do modelo.
     """
 
+    PREPARO = "preparo"
     CATALOGO = "catálogo KEV"
     AVISOS = "avisos do GHSA"
     GRAVACAO = "gravação do modelo"
