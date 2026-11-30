@@ -57,18 +57,18 @@ Todo teste novo é visto falhando uma vez antes de a tarefa ser marcada: quebre 
 
 ## Etapa 5 — Rede
 
-- [ ] `falhaviva/rede.py`: abridor só com HTTPS e erros, token conferido e fora do `repr`, cabeçalhos, teto de bytes e prazo total. — RNF-02, RNF-03, ADR-6
-- [ ] `falhaviva/rede.py`: a tabela de respostas do design (novas tentativas, `Retry-After`, cota zerada), com relógio e espera por parâmetro. — RF-11, RNF-05
-- [ ] `tests/test_rede.py`: cada linha da tabela, com as esperas pedidas conferidas; redirecionamento, resposta grande e resposta lenta recusados; tratadores do abridor real. — RF-11, RF-12, RNF-02
-- [ ] `tests/test_rede.py`: o token de teste não aparece em mensagem, encadeamento de exceção nem `repr`, e chega ao cabeçalho. — RNF-03, RF-12
-- [ ] Portão de qualidade.
+- [x] `falhaviva/rede.py`: abridor só com HTTPS e erros, token conferido e fora do `repr`, cabeçalhos, teto de bytes e prazo total. — RNF-02, RNF-03, ADR-6
+- [x] `falhaviva/rede.py`: a tabela de respostas do design (novas tentativas, `Retry-After`, cota zerada), com relógio e espera por parâmetro. — RF-11, RNF-05
+- [x] `tests/test_rede.py`: cada linha da tabela, com as esperas pedidas conferidas; redirecionamento, resposta grande e resposta lenta recusados; tratadores do abridor real. — RF-11, RF-12, RNF-02
+- [x] `tests/test_rede.py`: o token de teste não aparece em mensagem, encadeamento de exceção nem `repr`, e chega ao cabeçalho. — RNF-03, RF-12
+- [x] Portão de qualidade. — 590 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`
 
 ## Etapa 6 — Comando
 
-- [ ] `falhaviva/coleta.py`: encadeia as etapas, com o teto de 900 CVEs antes da primeira consulta ao GHSA. — RF-01, RF-04, RF-10, RNF-04, ADR-1, ADR-7, ADR-8
-- [ ] `falhaviva/__main__.py`: `coletar --saida`, `GITHUB_TOKEN`, relatório, contagens e códigos de saída. — RF-08, RF-10
-- [ ] `tests/test_coleta.py` e `tests/test_comando.py`: fluxo inteiro com respostas montadas, uma consulta por CVE em sequência, 900 aceitas e 901 recusadas sem consulta, token ausente sem consulta, falha em cada etapa com o arquivo anterior intacto, e o token fora da saída. — RF-10, RF-12, RNF-03, RNF-04
-- [ ] Portão de qualidade.
+- [x] `falhaviva/coleta.py`: encadeia as etapas, com o teto de 900 CVEs antes da primeira consulta ao GHSA. — RF-01, RF-04, RF-10, RNF-04, ADR-1, ADR-7, ADR-8
+- [x] `falhaviva/__main__.py`: `coletar --saida`, `GITHUB_TOKEN`, relatório, contagens e códigos de saída. — RF-08, RF-10
+- [x] `tests/test_coleta.py` e `tests/test_comando.py`: fluxo inteiro com respostas montadas, uma consulta por CVE em sequência, 900 aceitas e 901 recusadas sem consulta, token ausente sem consulta, falha em cada etapa com o arquivo anterior intacto, e o token fora da saída. — RF-10, RF-12, RNF-03, RNF-04
+- [x] Portão de qualidade. — 630 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`
 
 ## Etapa 7 — Documentação e conferência
 
