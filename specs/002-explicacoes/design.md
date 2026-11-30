@@ -262,6 +262,7 @@ Resultado esperado nos 100 itens de 30/11/2026: 91 com tipo, sete sem CWE e dois
 3. **Resumo duplicado (RF-08):** a tabela repetida é recusada pelo `tomllib` antes de haver um registro a citar; a mensagem aponta o arquivo e a linha, e não repete a chave.
 4. **Teto do código (ADR-3):** o código de um verbete tem no máximo 40 caracteres, o que o design não fixava.
 5. **Layout (RF-08):** `ordem_da_cve` e `ordem_do_cwe` ficam em `identificador.py`, e `modelo.py` passa a usar a primeira, que já estava escrita lá.
+6. **Resumo de exemplo (RNF-01):** o da CVE-2026-123158 dizia que a falha pode permitir acesso sem autenticação. A fonte fala em contornar a autenticação, e o resumo passa a dizer isso.
 
 ## Notas de implementação
 
@@ -272,3 +273,6 @@ Resultado esperado nos 100 itens de 30/11/2026: 91 com tipo, sete sem CWE e dois
 - **Etapa 4:** nenhum teste novo, porque as contagens do período não entram na suíte. O teste dos arquivos versionados, que até aqui lia um verbete só, foi visto falhando com oito sabotagens do glossário completo (CWE em dois verbetes, CWE com verbete e na lista dos sem verbete, ordem, código repetido, marcação, os dois tetos e campo ausente).
 - **Texto próprio (RNF-02):** os verbetes foram comparados com as páginas de 26 dos 59 CWEs, as menos comuns, e os demais foram relidos sem elas. Os "o que é" de 20 verbetes foram reescritos, 19 por seguirem de perto a frase da lista e um, o da CWE-636, por deixar de fora o modo mais fraco.
 - **Glossário contra o modelo de 30/11/2026, fora da suíte:** os 41 verbetes têm os códigos e os CWEs da seção "Glossário inicial", e os 41 são usados. Os 61 CWEs estão decididos, sem nenhum CWE a mais no glossário. Dos 100 itens, 91 têm tipo, sete não têm CWE e dois só têm CWE sem verbete; as ações continuam as do design. O nome mais longo tem 37 caracteres, e o texto mais longo, 206.
+- **Etapa 5:** nenhum teste novo. O dos arquivos versionados, que até aqui lia dois resumos, foi visto falhando com onze sabotagens do arquivo completo (CVE repetida, fora de ordem e malformada, impressão, `maliciosa` com `false`, marcação, endereço, teto, espaços, chave desconhecida e texto ausente).
+- **Fidelidade (RNF-01):** cada resumo foi relido contra a descrição do KEV, e uma segunda leitura dos 100 pares, feita à parte, corrigiu seis: um efeito que faltava, uma certeza a mais, o do desvio 6 e três frases ambíguas. A descrição da CVE-2026-54420 não diz o que a falha permite; o resumo usa também o aviso do fabricante.
+- **Resumos contra o modelo de 30/11/2026, fora da suíte:** 100 itens com resumo (25, 30 e 45 por período), nenhum a explicar, a rever ou sem item, e as ações do design (`aviso` 65, `atualizar` 28, `conter` 4 e `sem-correcao` 3). A marca `maliciosa` coube só à CVE-2026-45321; os outros três itens de `conter` têm o CWE-506. Os resumos têm de 56 a 210 caracteres, e a metade, até 129.

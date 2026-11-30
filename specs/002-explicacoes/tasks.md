@@ -60,11 +60,11 @@ Os textos entram depois do código, para cada um já nascer sob a conferência. 
 
 Cada resumo parte da descrição do KEV e é relido contra ela: sem condição a mais, sem certeza a mais e sem passo de ataque.
 
-- [ ] `falhaviva/textos/resumos.toml`: os 25 itens de outubro e novembro de 2026. — RF-03, RNF-01
-- [ ] `falhaviva/textos/resumos.toml`: os 30 itens de agosto e setembro de 2026. — RF-03, RNF-01
-- [ ] `falhaviva/textos/resumos.toml`: os 45 itens de dezembro de 2025 a julho de 2026, com a marca `maliciosa` onde couber. — RF-03, RF-05, RNF-01
-- [ ] Conferência fora da suíte, contra o modelo de 30/11/2026: 100 itens com resumo, nenhum a rever, e as ações nas contagens do design. — RF-03, RF-04, RF-05
-- [ ] Portão de qualidade.
+- [x] `falhaviva/textos/resumos.toml`: os 25 itens de outubro e novembro de 2026. — RF-03, RNF-01
+- [x] `falhaviva/textos/resumos.toml`: os 30 itens de agosto e setembro de 2026. — RF-03, RNF-01
+- [x] `falhaviva/textos/resumos.toml`: os 45 itens de dezembro de 2025 a julho de 2026, com a marca `maliciosa` onde couber. — RF-03, RF-05, RNF-01
+- [x] Conferência fora da suíte, contra o modelo de 30/11/2026: 100 itens com resumo, nenhum a rever, e as ações nas contagens do design. — RF-03, RF-04, RF-05
+- [x] Portão de qualidade. — 909 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`
 
 ## Etapa 6 — Documentação e conferência
 
