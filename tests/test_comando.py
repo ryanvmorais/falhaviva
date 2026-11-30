@@ -2,7 +2,8 @@
 Testes do comando, da linha de comando ao arquivo.
 
 Isolamento: o servidor falso no lugar da conexão HTTPS, a espera trocada por uma que só anota, o
-ambiente sem o token de quem roda a suíte e o arquivo no ``tmp_path`` do teste.
+ambiente sem o token de quem roda a suíte, os textos numa pasta própria e o arquivo no ``tmp_path``
+do teste. Só o teste do módulo inteiro lê os textos versionados.
 """
 
 import json
@@ -12,18 +13,32 @@ import sys
 import time
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
+from functools import partial
 from pathlib import Path
 
 import pytest
 
+from falhaviva import __main__ as modulo
 from falhaviva.__main__ import main, montar_relatorio
 from falhaviva.classificacao import Motivo, Pendencias
 from falhaviva.coleta import Coleta
+from falhaviva.explicacao import PendenciasDeTexto
 from falhaviva.kev import ItemKev
 from falhaviva.mapa import Regra
 from falhaviva.modelo import Catalogo, Item, Modelo
 from falhaviva.tecnologias import Tecnologia
-from tests.construtores import aviso_ghsa, catalogo_kev, em_bytes, item_kev
+from falhaviva.textos import carregar_textos
+from tests.construtores import (
+    aviso_ghsa,
+    catalogo_kev,
+    em_bytes,
+    em_toml,
+    glossario,
+    item_kev,
+    resumo,
+    resumos,
+    verbete,
+)
 from tests.servidor import Conexao, Servidor, resposta
 
 # ---------------------------------------------------------------------------
@@ -37,6 +52,12 @@ _TOKEN = "TokenDeTeste0123456789"  # noqa: S105 - inventado
 _ANTERIOR = b"o modelo anterior\n"
 
 _AVISOS = resposta(em_bytes([aviso_ghsa()]))
+
+# O glossário que explica o tipo do item_kev().
+_GLOSSARIO = glossario(verbete(cwes=["CWE-502"]))
+
+_SEM_PENDENCIA = Pendencias((), (), ())
+_SEM_PENDENCIA_DE_TEXTO = PendenciasDeTexto((), (), (), ())
 
 # ---------------------------------------------------------------------------
 # Auxiliares
@@ -52,6 +73,25 @@ def ambiente(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch (pytest.MonkeyPatch): Desfaz a troca no fim do teste.
     """
     monkeypatch.setenv("GITHUB_TOKEN", _TOKEN)
+
+
+@pytest.fixture(autouse=True)
+def textos(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """
+    Põe os textos numa pasta do teste, no lugar da versionada, sem nada a explicar.
+
+    Args:
+        tmp_path_factory (pytest.TempPathFactory): Cria a pasta fora da do arquivo de saída.
+        monkeypatch (pytest.MonkeyPatch): Desfaz a troca no fim do teste.
+
+    Returns:
+        Path: A pasta.
+    """
+    pasta = tmp_path_factory.mktemp("textos")
+    (pasta / "glossario.toml").write_bytes(_GLOSSARIO)
+    (pasta / "resumos.toml").write_bytes(resumos())
+    monkeypatch.setattr(modulo, "carregar_textos", partial(carregar_textos, pasta))
+    return pasta
 
 
 @pytest.fixture
@@ -132,6 +172,13 @@ def test_coleta_grava_e_mostra_o_relatorio(
         ["pacote"],
         ["js"],
     )
+    assert (item["tipos"], item["resumo"], item["acao"], item["sem_suporte"]) == (
+        ["exemplo"],
+        {"pt": "O servidor de exemplo tem uma falha."},
+        "atualizar",
+        False,
+    )
+    assert [usado["codigo"] for usado in modelo["glossario"]] == ["exemplo"]
     assert list(saida.parent.iterdir()) == [saida]
     # O modelo corta o momento em milissegundos.
     coletado_em = datetime.fromisoformat(modelo["coletado_em"])
@@ -142,6 +189,61 @@ def test_coleta_grava_e_mostra_o_relatorio(
         "Itens desde 2025-12-01: 1\nAtingem quem programa: 1\n- catálogo 2026.11.27\n"
     )
     assert "\n- js: 1\n" in impresso.out
+    assert impresso.out.endswith(
+        "\n\nA explicar, sem resumo: 0\n"
+        "\nA rever, a descrição da fonte mudou: 0\n"
+        "\nCWEs sem verbete nem decisão: 0\n"
+        "\nResumos sem item que atinge quem programa: 0\n"
+    )
+    assert impresso.err == ""
+
+
+@pytest.mark.parametrize(
+    ("arquivo", "conteudo", "bloco"),
+    [
+        pytest.param(
+            "resumos.toml",
+            em_toml({}),
+            "A explicar, sem resumo: 1\n- CVE-2026-10001: Exemplo: Servidor (df4bef4bd77886a1)\n",
+            id="a-explicar",
+        ),
+        pytest.param(
+            "resumos.toml",
+            resumos(**{"CVE-2026-10001": resumo(descricao="0" * 16)}),
+            "A rever, a descrição da fonte mudou: 1\n"
+            "- CVE-2026-10001: Exemplo: Servidor (df4bef4bd77886a1)\n",
+            id="a-rever",
+        ),
+        pytest.param(
+            "glossario.toml",
+            glossario(),
+            "CWEs sem verbete nem decisão: 1\n- CWE-502\n",
+            id="cwe-sem-decisao",
+        ),
+        pytest.param(
+            "resumos.toml",
+            resumos(**{"CVE-2026-10002": resumo()}),
+            "Resumos sem item que atinge quem programa: 1\n- CVE-2026-10002\n",
+            id="resumo-sem-item",
+        ),
+    ],
+)
+def test_a_pendencia_de_texto_nao_impede_a_coleta(
+    arquivo: str,
+    conteudo: bytes,
+    bloco: str,
+    textos: Path,
+    saida: Path,
+    servidor: Servidor,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    (textos / arquivo).write_bytes(conteudo)
+    servidor.roteirizar(resposta(catalogo_kev()), _AVISOS)
+    assert _coletar(saida) == 0
+    (item,) = json.loads(saida.read_bytes())["itens"]
+    assert (item["cve"], item["acao"]) == ("CVE-2026-10001", "atualizar")
+    impresso = capsys.readouterr()
+    assert f"\n\n{bloco}" in impresso.out
     assert impresso.err == ""
 
 
@@ -241,6 +343,59 @@ def test_a_saida_que_e_pasta_e_falha_antes_da_consulta(
     assert _coletar(tmp_path) == 1
     assert capsys.readouterr().err == "Falha na coleta: preparo: o caminho de saída é uma pasta\n"
     assert servidor.pedidos == []
+
+
+@pytest.mark.parametrize(
+    ("arquivo", "conteudo", "mensagem"),
+    [
+        pytest.param(
+            "glossario.toml",
+            glossario(verbete(codigo="Exemplo")),
+            "textos: glossario.toml: verbete 1: campo codigo: não tem a forma de um código",
+            id="glossario",
+        ),
+        pytest.param(
+            "resumos.toml",
+            resumos(**{"CVE-2026-10001": resumo(pt="a <b>")}),
+            "textos: resumos.toml: CVE-2026-10001: campo pt: tem < ou >",
+            id="resumos",
+        ),
+        pytest.param(
+            "resumos.toml",
+            None,
+            "textos: resumos.toml: não pode ser lido",
+            id="ausente",
+        ),
+    ],
+)
+def test_o_texto_malformado_e_falha_antes_da_consulta(
+    arquivo: str,
+    conteudo: bytes | None,
+    mensagem: str,
+    textos: Path,
+    saida: Path,
+    servidor: Servidor,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    caminho = textos / arquivo
+    valido = caminho.read_bytes()
+    if conteudo is None:
+        caminho.unlink()
+    else:
+        caminho.write_bytes(conteudo)
+    servidor.roteirizar(resposta(catalogo_kev()), _AVISOS)
+    assert _coletar(saida) == 1
+    impresso = capsys.readouterr()
+    assert impresso.err == f"Falha na coleta: {mensagem}\n"
+    assert impresso.out == ""
+    assert servidor.pedidos == []
+    assert _ficou_como_estava(saida)
+
+    # O controle: o mesmo comando, com o texto válido de volta, faz os pedidos e grava.
+    caminho.write_bytes(valido)
+    assert _coletar(saida) == 0
+    assert len(servidor.pedidos) == 2
+    assert saida.read_bytes() != _ANTERIOR
 
 
 # ---------------------------------------------------------------------------
@@ -435,16 +590,21 @@ def _item(cve: str, *tecnologias: Tecnologia) -> Item:
         motivos=(Motivo.PACOTE,) if tecnologias else (),
         tecnologias=tecnologias,
         pacotes=(),
+        tipos=(),
+        resumo=None,
+        acao=None,
+        sem_suporte=False,
     )
 
 
-def _a_conferir(fabricante: str, produto: str) -> ItemKev:
+def _pendente(fabricante: str, produto: str, descricao: str = "descrição") -> ItemKev:
     """
-    Monta um item a conferir.
+    Monta um item a conferir, a explicar ou a rever.
 
     Args:
         fabricante (str): O fabricante.
         produto (str): O produto.
+        descricao (str, optional): A descrição. Padrão: ``"descrição"``.
 
     Returns:
         ItemKev: O item.
@@ -455,28 +615,34 @@ def _a_conferir(fabricante: str, produto: str) -> ItemKev:
         fabricante=fabricante,
         produto=produto,
         nome="nome",
-        descricao="descrição",
+        descricao=descricao,
         cwes=(),
         ransomware=False,
         links=(),
     )
 
 
-def _coleta(*itens: Item, versao: str = "2026.11.27", pendencias: Pendencias) -> Coleta:
+def _coleta(
+    *itens: Item,
+    versao: str = "2026.11.27",
+    pendencias: Pendencias = _SEM_PENDENCIA,
+    de_texto: PendenciasDeTexto = _SEM_PENDENCIA_DE_TEXTO,
+) -> Coleta:
     """
     Monta o resultado de uma coleta.
 
     Args:
         *itens (Item): Os itens do modelo.
         versao (str, optional): A versão do catálogo. Padrão: ``"2026.11.27"``.
-        pendencias (Pendencias): As pendências.
+        pendencias (Pendencias, optional): As pendências do mapa. Padrão: nenhuma.
+        de_texto (PendenciasDeTexto, optional): As pendências de texto. Padrão: nenhuma.
 
     Returns:
         Coleta: O resultado.
     """
     momento = datetime(2026, 11, 30, tzinfo=UTC)
-    modelo = Modelo(1, date(2025, 12, 1), momento, Catalogo(versao, momento), itens)
-    return Coleta(modelo, pendencias)
+    modelo = Modelo(1, date(2025, 12, 1), momento, Catalogo(versao, momento), itens, ())
+    return Coleta(modelo, pendencias, de_texto)
 
 
 def test_o_relatorio_inteiro() -> None:
@@ -485,9 +651,15 @@ def test_o_relatorio_inteiro() -> None:
         _item("CVE-2026-10002", Tecnologia.JS),
         _item("CVE-2026-10003"),
         pendencias=Pendencias(
-            a_conferir=(_a_conferir("Fabricante", "Produto"),),
+            a_conferir=(_pendente("Fabricante", "Produto"),),
             regras_sem_uso=(Regra("Sozinho", "", None), Regra("Com", "Produto", Tecnologia.PHP)),
             ecossistemas_desconhecidos=("julia", "zig"),
+        ),
+        de_texto=PendenciasDeTexto(
+            a_explicar=(_pendente("Um", "Novo"), _pendente("Outro", "Novo", "another one")),
+            a_rever=(_pendente("Um", "Mudado"),),
+            cwes_sem_decisao=("CWE-9", "CWE-78"),
+            resumos_sem_item=("CVE-2025-0001", "CVE-2026-0001"),
         ),
     )
     assert montar_relatorio(coleta).split("\n") == [
@@ -516,18 +688,40 @@ def test_o_relatorio_inteiro() -> None:
         "Ecossistemas desconhecidos: 2",
         "- julia",
         "- zig",
+        "",
+        "A explicar, sem resumo: 2",
+        "- CVE-2026-10009: Um: Novo (69cc91f41d846b95)",
+        "- CVE-2026-10009: Outro: Novo (08518b71617eb0b4)",
+        "",
+        "A rever, a descrição da fonte mudou: 1",
+        "- CVE-2026-10009: Um: Mudado (69cc91f41d846b95)",
+        "",
+        "CWEs sem verbete nem decisão: 2",
+        "- CWE-9",
+        "- CWE-78",
+        "",
+        "Resumos sem item que atinge quem programa: 2",
+        "- CVE-2025-0001",
+        "- CVE-2026-0001",
     ]
 
 
 def test_o_relatorio_sem_pendencia() -> None:
-    relatorio = montar_relatorio(_coleta(pendencias=Pendencias((), (), ())))
-    assert relatorio.split("\n")[-6:] == [
+    assert montar_relatorio(_coleta()).split("\n")[-14:] == [
         "",
         "A conferir, sem pacote nem regra do mapa: 0",
         "",
         "Regras do mapa sem uso: 0",
         "",
         "Ecossistemas desconhecidos: 0",
+        "",
+        "A explicar, sem resumo: 0",
+        "",
+        "A rever, a descrição da fonte mudou: 0",
+        "",
+        "CWEs sem verbete nem decisão: 0",
+        "",
+        "Resumos sem item que atinge quem programa: 0",
     ]
 
 
@@ -537,12 +731,18 @@ def test_o_dado_da_fonte_nao_vira_comando_do_log(comando: str) -> None:
     coleta = _coleta(
         versao=comando,
         pendencias=Pendencias(
-            a_conferir=(_a_conferir(comando, comando),),
+            a_conferir=(_pendente(comando, comando),),
             regras_sem_uso=(),
             ecossistemas_desconhecidos=(comando,),
         ),
+        de_texto=PendenciasDeTexto(
+            a_explicar=(_pendente(comando, comando),),
+            a_rever=(_pendente(comando, comando),),
+            cwes_sem_decisao=(comando,),
+            resumos_sem_item=(comando,),
+        ),
     )
     linhas = montar_relatorio(coleta).split("\n")
-    # O controle: o dado está no relatório, nos quatro lugares.
-    assert sum(linha.count("error") for linha in linhas) == 4
+    # O controle: o dado está no relatório, nos dez lugares.
+    assert sum(linha.count("error") for linha in linhas) == 10
     assert [linha for linha in linhas if linha.lstrip().startswith("::") or "##[" in linha] == []

@@ -1,8 +1,9 @@
 """
 Comando do projeto: ``python -m falhaviva coletar --saida CAMINHO``.
 
-Lê o token de leitura do GitHub na variável ``GITHUB_TOKEN``, coleta, grava o modelo e mostra o
-relatório. O código de saída é 0 no sucesso, 1 na falha de uma etapa e 2 no argumento errado.
+Lê o token de leitura do GitHub na variável ``GITHUB_TOKEN`` e os textos do projeto, coleta, grava o
+modelo e mostra o relatório. O código de saída é 0 no sucesso, 1 na falha de uma etapa e 2 no
+argumento errado.
 """
 
 import argparse
@@ -16,9 +17,11 @@ from pathlib import Path
 
 from falhaviva.coleta import Coleta, coletar
 from falhaviva.erros import ErroDeColeta, Etapa
+from falhaviva.kev import ItemKev
 from falhaviva.modelo import gravar
 from falhaviva.rede import Cliente
 from falhaviva.tecnologias import Tecnologia
+from falhaviva.textos import carregar_textos, tirar_impressao
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -65,6 +68,20 @@ def _bloco(titulo: str, textos: Iterable[str]) -> list[str]:
     return ["", f"{titulo}: {len(linhas)}", *linhas]
 
 
+def _descrever(item: ItemKev) -> str:
+    """
+    Descreve um item a explicar ou a rever.
+
+    Args:
+        item (ItemKev): O item.
+
+    Returns:
+        str: O item e a impressão da descrição coletada, para quem escreve o resumo registrá-la.
+    """
+    impressao = tirar_impressao(item.descricao)
+    return f"{item.cve}: {item.fabricante}: {item.produto} ({impressao})"
+
+
 def montar_relatorio(coleta: Coleta) -> str:
     """
     Monta o relatório de uma coleta.
@@ -73,10 +90,11 @@ def montar_relatorio(coleta: Coleta) -> str:
         coleta (Coleta): O resultado da coleta.
 
     Returns:
-        str: O relatório, com as contagens e o que há a conferir no mapa.
+        str: O relatório, com as contagens e o que há a conferir no mapa e nos textos.
     """
     modelo = coleta.modelo
     pendencias = coleta.pendencias
+    de_texto = coleta.pendencias_de_texto
     atingem = [item for item in modelo.itens if item.atinge]
     por_tecnologia = Counter(tecnologia for item in atingem for tecnologia in item.tecnologias)
 
@@ -101,6 +119,10 @@ def montar_relatorio(coleta: Coleta) -> str:
         ),
     )
     linhas += _bloco("Ecossistemas desconhecidos", pendencias.ecossistemas_desconhecidos)
+    linhas += _bloco("A explicar, sem resumo", map(_descrever, de_texto.a_explicar))
+    linhas += _bloco("A rever, a descrição da fonte mudou", map(_descrever, de_texto.a_rever))
+    linhas += _bloco("CWEs sem verbete nem decisão", de_texto.cwes_sem_decisao)
+    linhas += _bloco("Resumos sem item que atinge quem programa", de_texto.resumos_sem_item)
     return "\n".join(linhas)
 
 
@@ -164,8 +186,10 @@ def _executar(saida: Path) -> Coleta:
     if saida.is_dir():
         raise ErroDeColeta(Etapa.PREPARO, "o caminho de saída é uma pasta")
 
+    # Antes da rede: um texto malformado não gasta a cota (spec 002, ADR-5).
+    textos = carregar_textos()
     cliente = Cliente(token, relogio=time.monotonic, esperar=time.sleep)
-    coleta = coletar(cliente, lambda: datetime.now(UTC))
+    coleta = coletar(cliente, textos, lambda: datetime.now(UTC))
     gravar(coleta.modelo, saida)
     return coleta
 

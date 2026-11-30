@@ -2,24 +2,26 @@
 O modelo de dados que a coleta produz: montagem, serialização e gravação.
 
 O modelo não depende da página, e qualquer apresentação pode lê-lo. As mesmas respostas das fontes,
-com o mesmo momento de coleta, dão sempre os mesmos bytes.
+com o mesmo momento de coleta e os mesmos textos do projeto, dão sempre os mesmos bytes.
 """
 
 import contextlib
 import json
 import os
 import secrets
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from falhaviva.classificacao import Classificacao, Motivo
 from falhaviva.erros import ErroDeColeta, Etapa
+from falhaviva.explicacao import Acao, Explicacao
 from falhaviva.ghsa import AvisosDaCve, Pacote
 from falhaviva.identificador import ordem_da_cve
 from falhaviva.kev import COBERTURA_DESDE, CatalogoKev, ItemKev
 from falhaviva.tecnologias import Tecnologia
+from falhaviva.textos import Verbete
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -53,7 +55,7 @@ class Catalogo:
 @dataclass(frozen=True, slots=True)
 class Item:
     """
-    Uma vulnerabilidade do período, com o que as fontes dizem dela e a classificação.
+    Uma vulnerabilidade do período: o que as fontes dizem, a classificação e a explicação.
 
     Attributes:
         cve (str): O identificador CVE.
@@ -69,6 +71,10 @@ class Item:
         motivos (tuple[Motivo, ...]): Por que atinge quem programa; vazio quando não atinge.
         tecnologias (tuple[Tecnologia, ...]): As tecnologias; vazio quando não atinge.
         pacotes (tuple[Pacote, ...]): Os pacotes afetados, por ecossistema e nome.
+        tipos (tuple[str, ...]): Os códigos dos verbetes, o principal primeiro.
+        resumo (str | None): O resumo em português, ou ``None`` quando não há um que valha.
+        acao (Acao | None): A ação que cabe, ou ``None`` quando não atinge quem programa.
+        sem_suporte (bool): Se a fonte avisa que o produto pode estar sem suporte.
     """
 
     cve: str
@@ -84,6 +90,10 @@ class Item:
     motivos: tuple[Motivo, ...]
     tecnologias: tuple[Tecnologia, ...]
     pacotes: tuple[Pacote, ...]
+    tipos: tuple[str, ...]
+    resumo: str | None
+    acao: Acao | None
+    sem_suporte: bool
 
     @property
     def atinge(self) -> bool:
@@ -108,6 +118,8 @@ class Modelo:
         catalogo (Catalogo): De qual catálogo o modelo saiu.
         itens (tuple[Item, ...]): Os itens, da entrada mais recente para a mais antiga e, na mesma
             data, em ordem de CVE.
+        glossario (tuple[Verbete, ...]): Os verbetes usados por ao menos um item, em ordem de
+            código.
     """
 
     formato: int
@@ -115,6 +127,7 @@ class Modelo:
     coletado_em: datetime
     catalogo: Catalogo
     itens: tuple[Item, ...]
+    glossario: tuple[Verbete, ...]
 
 
 # ---------------------------------------------------------------------------
@@ -136,7 +149,9 @@ def _ordem(item: Item) -> tuple[int, int, int, str]:
     return -item.entrada.toordinal(), *ordem_da_cve(item.cve)
 
 
-def _montar_item(item: ItemKev, avisos: AvisosDaCve, classificacao: Classificacao) -> Item:
+def _montar_item(
+    item: ItemKev, avisos: AvisosDaCve, classificacao: Classificacao, explicacao: Explicacao
+) -> Item:
     """
     Reúne o que se sabe de um item.
 
@@ -144,6 +159,7 @@ def _montar_item(item: ItemKev, avisos: AvisosDaCve, classificacao: Classificaca
         item (ItemKev): O item do catálogo.
         avisos (AvisosDaCve): O que o GHSA diz da CVE.
         classificacao (Classificacao): O que se decidiu dele.
+        explicacao (Explicacao): O que se explica dele.
 
     Returns:
         Item: O item do modelo.
@@ -162,13 +178,38 @@ def _montar_item(item: ItemKev, avisos: AvisosDaCve, classificacao: Classificaca
         motivos=classificacao.motivos,
         tecnologias=classificacao.tecnologias,
         pacotes=avisos.pacotes,
+        tipos=explicacao.tipos,
+        resumo=explicacao.resumo,
+        acao=explicacao.acao,
+        sem_suporte=explicacao.sem_suporte,
     )
+
+
+def _montar_glossario(itens: Iterable[Item], verbetes: Iterable[Verbete]) -> tuple[Verbete, ...]:
+    """
+    Escolhe os verbetes que os itens usam.
+
+    Args:
+        itens (Iterable[Item]): Os itens do modelo.
+        verbetes (Iterable[Verbete]): Os verbetes do projeto.
+
+    Returns:
+        tuple[Verbete, ...]: Os usados, em ordem de código.
+
+    Raises:
+        KeyError: Se um item usar um verbete que não está entre os do projeto.
+    """
+    por_codigo = {verbete.codigo: verbete for verbete in verbetes}
+    usados = {codigo for item in itens for codigo in item.tipos}
+    return tuple(por_codigo[codigo] for codigo in sorted(usados))
 
 
 def montar_modelo(
     catalogo: CatalogoKev,
     avisos: Mapping[str, AvisosDaCve],
     classificacoes: Mapping[str, Classificacao],
+    explicacoes: Mapping[str, Explicacao],
+    verbetes: Iterable[Verbete],
     coletado_em: datetime,
 ) -> Modelo:
     """
@@ -178,27 +219,32 @@ def montar_modelo(
         catalogo (CatalogoKev): O catálogo lido.
         avisos (Mapping[str, AvisosDaCve]): O que o GHSA diz de cada CVE do período.
         classificacoes (Mapping[str, Classificacao]): A classificação de cada CVE do período.
+        explicacoes (Mapping[str, Explicacao]): A explicação de cada CVE do período.
+        verbetes (Iterable[Verbete]): Os verbetes do projeto, de que os tipos saíram.
         coletado_em (datetime): O momento da coleta, com fuso.
 
     Returns:
         Modelo: O modelo, na ordem fixa.
 
     Raises:
-        KeyError: Se faltar a resposta do GHSA ou a classificação de uma CVE.
+        KeyError: Se faltar a resposta do GHSA, a classificação ou a explicação de uma CVE, ou o
+            verbete de um tipo.
         ValueError: Se o momento da coleta não tiver fuso.
     """
     # Sem fuso, o astimezone suporia o da máquina, e o modelo sairia com outra hora.
     if coletado_em.utcoffset() is None:
         raise ValueError("o momento da coleta não tem fuso")
-    itens = (
-        _montar_item(item, avisos[item.cve], classificacoes[item.cve]) for item in catalogo.itens
-    )
+    itens = [
+        _montar_item(item, avisos[item.cve], classificacoes[item.cve], explicacoes[item.cve])
+        for item in catalogo.itens
+    ]
     return Modelo(
         formato=FORMATO,
         cobertura_desde=COBERTURA_DESDE,
         coletado_em=coletado_em.astimezone(UTC),
         catalogo=Catalogo(catalogo.versao, catalogo.publicado_em),
         itens=tuple(sorted(itens, key=_ordem)),
+        glossario=_montar_glossario(itens, verbetes),
     )
 
 
@@ -264,6 +310,33 @@ def _item_em_json(item: Item) -> dict[str, object]:
         "motivos": item.motivos,
         "tecnologias": item.tecnologias,
         "pacotes": [_pacote_em_json(pacote) for pacote in item.pacotes],
+        "tipos": item.tipos,
+        # O idioma é uma chave: outro entra ao lado, sem mudar o formato (spec 002, ADR-6).
+        "resumo": {} if item.resumo is None else {"pt": item.resumo},
+        "acao": item.acao,
+        "sem_suporte": item.sem_suporte,
+    }
+
+
+def _verbete_em_json(verbete: Verbete) -> dict[str, object]:
+    """
+    Converte um verbete para os tipos do JSON.
+
+    Args:
+        verbete (Verbete): O verbete.
+
+    Returns:
+        dict[str, object]: O objeto, com os campos na ordem do arquivo.
+    """
+    return {
+        "codigo": verbete.codigo,
+        "cwes": verbete.cwes,
+        "pt": {
+            "nome": verbete.nome,
+            "o_que_e": verbete.o_que_e,
+            "o_que_permite": verbete.o_que_permite,
+            "como_evitar": verbete.como_evitar,
+        },
     }
 
 
@@ -286,6 +359,7 @@ def serializar(modelo: Modelo) -> bytes:
             "publicado_em": _momento_em_texto(modelo.catalogo.publicado_em),
         },
         "itens": [_item_em_json(item) for item in modelo.itens],
+        "glossario": [_verbete_em_json(verbete) for verbete in modelo.glossario],
     }
     return f"{json.dumps(raiz, ensure_ascii=False, indent=2)}\n".encode()
 

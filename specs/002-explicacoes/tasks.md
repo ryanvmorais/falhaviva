@@ -43,12 +43,12 @@ Os textos entram depois do código, para cada um já nascer sob a conferência. 
 
 ## Etapa 3 — Modelo e comando
 
-- [ ] `falhaviva/modelo.py`: os quatro campos por item e o glossário dos verbetes usados, com a versão do formato em 1. — RF-06, ADR-6
-- [ ] `tests/test_modelo.py`: a ordem fixa com os campos novos, os da spec 001 no mesmo lugar e com o mesmo valor, só os verbetes usados, e os bytes iguais em duas gravações. — RF-06, RF-10
-- [ ] `falhaviva/coleta.py`: recebe os textos e devolve as pendências de texto, sem consulta nova. — RF-07, RNF-03
-- [ ] `falhaviva/__main__.py`: carrega os textos no preparo e mostra os quatro blocos no relatório, com a impressão a registrar. — RF-07, ADR-5
-- [ ] `tests/test_coleta.py` e `tests/test_comando.py`: o mesmo número de consultas, a coleta bem-sucedida com cada pendência, o texto malformado que falha sem nenhum pedido e com o arquivo anterior intacto (e o controle, que faz os pedidos), e o `##[` desfeito. — RF-07, RF-10, RNF-03, RNF-05, ADR-5
-- [ ] Portão de qualidade.
+- [x] `falhaviva/modelo.py`: os quatro campos por item e o glossário dos verbetes usados, com a versão do formato em 1. — RF-06, ADR-6
+- [x] `tests/test_modelo.py`: a ordem fixa com os campos novos, os da spec 001 no mesmo lugar e com o mesmo valor, só os verbetes usados, e os bytes iguais em duas gravações. — RF-06, RF-10
+- [x] `falhaviva/coleta.py`: recebe os textos e devolve as pendências de texto, sem consulta nova. — RF-07, RNF-03
+- [x] `falhaviva/__main__.py`: carrega os textos no preparo e mostra os quatro blocos no relatório, com a impressão a registrar. — RF-07, ADR-5
+- [x] `tests/test_coleta.py` e `tests/test_comando.py`: o mesmo número de consultas, a coleta bem-sucedida com cada pendência, o texto malformado que falha sem nenhum pedido e com o arquivo anterior intacto (e o controle, que faz os pedidos), e o `##[` desfeito. — RF-07, RF-10, RNF-03, RNF-05, ADR-5
+- [x] Portão de qualidade. — 909 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`
 
 ## Etapa 4 — Glossário
 
