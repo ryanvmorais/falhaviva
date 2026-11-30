@@ -50,10 +50,13 @@ Não há variável de ambiente: o projeto não lê nenhuma.
     pip-audit.yml             auditoria semanal do lock inteiro
 falhaviva/
   campos.py                   confere presença, tipo, tamanho e caracteres de um campo
+  classificacao.py            decide o que atinge quem programa e levanta as pendências
   erros.py                    a falha que derruba a coleta, com a etapa
   ghsa.py                     lê os avisos do GHSA já baixados
   identificador.py            reconhece identificadores CVE, GHSA e CWE (forma fechada)
   kev.py                      lê o catálogo KEV já baixado
+  mapa.py                     as regras de inclusão e de exclusão por fabricante e produto
+  modelo.py                   monta, serializa e grava o modelo de dados
   tecnologias.py              os códigos das tecnologias e os ecossistemas do GHSA
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
                               impessoalidade dos arquivos versionados
