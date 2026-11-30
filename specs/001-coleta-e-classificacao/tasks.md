@@ -41,19 +41,19 @@ Todo teste novo é visto falhando uma vez antes de a tarefa ser marcada: quebre 
 
 ## Etapa 3 — Classificação
 
-- [ ] `falhaviva/mapa.py`: as 238 regras da seção "Mapa inicial" do design, em ordem alfabética por grupo, e a escolha da regra mais específica. — RF-06, ADR-3, ADR-4
-- [ ] `tests/test_mapa.py`: tecnologias existentes, nenhuma regra repetida nem contraditória, comparação sem maiúsculas e com espaço especial, precedência com regras de exemplo. — RF-06, RF-12, ADR-4
-- [ ] `falhaviva/classificacao.py`: motivos e tecnologias pelo pacote e pelo mapa, com a regra acima do ecossistema e a exclusão sem esconder pacote. — RF-05, RF-06, RF-07
-- [ ] `falhaviva/classificacao.py`: itens a conferir, regras sem uso e ecossistemas desconhecidos, para o relatório. — RF-05, RF-08
-- [ ] `tests/test_classificacao.py`: todas as combinações de regra (nenhuma, inclusão, exclusão) e pacote (nenhum, um ecossistema, vários, desconhecido). — RF-05, RF-06, RF-07, RF-08
-- [ ] Portão de qualidade.
+- [x] `falhaviva/mapa.py`: as 238 regras da seção "Mapa inicial" do design, em ordem alfabética por grupo, e a escolha da regra mais específica. — RF-06, ADR-3, ADR-4
+- [x] `tests/test_mapa.py`: tecnologias existentes, nenhuma regra repetida nem contraditória, comparação sem maiúsculas e com espaço especial, precedência com regras de exemplo. — RF-06, RF-12, ADR-4
+- [x] `falhaviva/classificacao.py`: motivos e tecnologias pelo pacote e pelo mapa, com a regra acima do ecossistema e a exclusão sem esconder pacote. — RF-05, RF-06, RF-07
+- [x] `falhaviva/classificacao.py`: itens a conferir, regras sem uso e ecossistemas desconhecidos, para o relatório. — RF-05, RF-08
+- [x] `tests/test_classificacao.py`: todas as combinações de regra (nenhuma, inclusão, exclusão) e pacote (nenhum, um ecossistema, vários, desconhecido). — RF-05, RF-06, RF-07, RF-08
+- [x] Portão de qualidade. — 439 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`
 
 ## Etapa 4 — Modelo e gravação
 
-- [ ] `falhaviva/modelo.py`: dataclasses, ordem fixa e serialização em UTF-8 com `\n`. — RF-09
-- [ ] `falhaviva/modelo.py`: gravação por arquivo temporário na mesma pasta e `os.replace`. — RF-10
-- [ ] `tests/test_modelo.py`: bytes iguais em duas gravações com a entrada embaralhada, ordem de CVEs com sequências de tamanhos diferentes, e o arquivo anterior intacto, sem temporário, com falha na serialização e na troca. — RF-09, RF-10, RF-12
-- [ ] Portão de qualidade.
+- [x] `falhaviva/modelo.py`: dataclasses, ordem fixa e serialização em UTF-8 com `\n`. — RF-09
+- [x] `falhaviva/modelo.py`: gravação por arquivo temporário na mesma pasta e `os.replace`. — RF-10
+- [x] `tests/test_modelo.py`: bytes iguais em duas gravações com a entrada embaralhada, ordem de CVEs com sequências de tamanhos diferentes, e o arquivo anterior intacto, sem temporário, com falha na serialização e na troca. — RF-09, RF-10, RF-12
+- [x] Portão de qualidade. — 464 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`
 
 ## Etapa 5 — Rede
 

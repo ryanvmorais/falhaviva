@@ -226,6 +226,10 @@ Nada é renomeado nem removido; `eh_identificador_cve` continua igual.
 3. **Barreira (RF-12):** o `conftest.py` barra também o `socket.socket.connect_ex`, que não estava na lista e abre conexão.
 4. **Conferência de campos (RF-02, RF-04):** um texto em branco conta como campo que falta. A exceção são as notas do KEV, que podem ser vazias.
 5. **Links (RF-09):** os endereços das notas são únicos e têm host com ponto e só os caracteres da RFC 3986. O que não casa fica de fora, como o design já previa para o endereço que não é analisável.
+6. **Ordem do mapa (RF-06):** a ordem alfabética de cada grupo ignora maiúsculas, e um teste a confere; `dotCMS` e `vBulletin` ficam entre os vizinhos da letra, e não no fim como na tabela.
+7. **Ordem dos itens (RF-09):** o texto da CVE desempata duas sequências iguais a menos dos zeros à esquerda, que a forma aceita permite. Sem isso, a ordem delas seria a da fonte.
+8. **Momentos no JSON (RF-09):** saem em UTC, com milissegundos e `Z` (`2026-11-27T18:03:12.573Z`), sempre da mesma largura; o resto da fração é cortado.
+9. **Gravação (RF-10):** o arquivo temporário nasce com nome aleatório, e um nome que já existe é recusado em vez de sobrescrito. A pasta de destino precisa existir.
 
 ## Notas de implementação
 
@@ -233,3 +237,6 @@ Nada é renomeado nem removido; `eh_identificador_cve` continua igual.
 - **Etapa 2:** 105 sabotagens (catálogo, período, datas, CWEs, tetos, links e avisos). Quatro passaram na primeira rodada: três viraram casos de teste (fuso com segundos, nome de pacote em branco, faixa em branco) e uma é equivalente (`match` no lugar de `fullmatch` na data de entrada, porque o `date.fromisoformat` recusa qualquer sobra). A quinta falha da rodada era um erro de sintaxe na própria sabotagem, refeita e vista falhando.
 - **Etapas 1 e 2, por teste:** um cruzamento mostrou oito testes novos que nenhuma dessas sabotagens derrubava; cada um ganhou a sua e foi visto falhando. São 80 testes novos, todos vistos falhando.
 - **Dados reais, lidos fora da suíte em 30/11/2026:** 1.808 itens no catálogo, 344 no período e 34 CVEs com 89 pacotes, sem nenhuma recusa; a leitura do catálogo leva 0,14 s. Dos endereços das notas, fora os das diretivas, 854 entram e 2 ficam de fora (um `http` e um com aspas no fim).
+- **Etapas 3 e 4:** 148 sabotagens (comparação, precedência e regras do mapa, classificação, pendências, montagem, serialização e gravação), todas vistas falhando; o cruzamento por teste não achou nenhum dos 98 testes novos que elas não derrubem.
+- **Defeito achado antes do commit:** na primeira versão da gravação, a limpeza do temporário apagava um arquivo de outro com o mesmo nome. O teste que pede a recusa pegou, e a limpeza passou a valer só para o arquivo que a própria gravação criou.
+- **Classificação dos dados reais, fora da suíte, em 30/11/2026:** as 238 regras dão as contagens da seção "Mapa inicial" (100 itens em 37 semanas, 34 com os dois motivos e 66 só com o mapa), sem item a conferir, regra sem uso nem ecossistema desconhecido. Classificar leva 0,18 s, levantar as pendências, 0,16 s, e o modelo tem 339 KB.
