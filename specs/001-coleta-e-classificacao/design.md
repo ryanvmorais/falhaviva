@@ -231,4 +231,5 @@ Nada é renomeado nem removido; `eh_identificador_cve` continua igual.
 
 - **Etapa 1:** 57 sabotagens (barreira, identificadores, campos e tecnologias), todas vistas falhando.
 - **Etapa 2:** 105 sabotagens (catálogo, período, datas, CWEs, tetos, links e avisos). Quatro passaram na primeira rodada: três viraram casos de teste (fuso com segundos, nome de pacote em branco, faixa em branco) e uma é equivalente (`match` no lugar de `fullmatch` na data de entrada, porque o `date.fromisoformat` recusa qualquer sobra). A quinta falha da rodada era um erro de sintaxe na própria sabotagem, refeita e vista falhando.
+- **Etapas 1 e 2, por teste:** um cruzamento mostrou oito testes novos que nenhuma dessas sabotagens derrubava; cada um ganhou a sua e foi visto falhando. São 80 testes novos, todos vistos falhando.
 - **Dados reais, lidos fora da suíte em 30/11/2026:** 1.808 itens no catálogo, 344 no período e 34 CVEs com 89 pacotes, sem nenhuma recusa; a leitura do catálogo leva 0,14 s. Dos endereços das notas, fora os das diretivas, 854 entram e 2 ficam de fora (um `http` e um com aspas no fim).
