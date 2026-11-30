@@ -1,6 +1,6 @@
 ---
 feature: Explicações em português do que atinge quem programa
-status: aprovado
+status: em andamento
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -254,3 +254,16 @@ Resultado esperado nos 100 itens de 30/11/2026: 91 com tipo, sete sem CWE e dois
 - **Falha antes da rede:** com um texto malformado, o comando termina com código 1, o arquivo anterior fica intacto e nenhum pedido sai; o controle é o mesmo comando com o texto válido, que faz os pedidos.
 - **Relatório:** um `##[` no produto de um item "a explicar" sai desfeito.
 - **Sabotagem:** cada guarda é quebrada uma vez antes do commit, e o teste correspondente é visto falhando, com o cruzamento dos testes que nenhuma sabotagem derrubou.
+
+## Desvios
+
+1. **Ordem dos resumos (RF-08):** no exemplo da seção "Nos arquivos de texto", as duas CVEs estão na ordem do texto. No arquivo, a CVE-2026-45321 vem antes da CVE-2026-123158, que é a ordem numérica que a leitura exige.
+2. **Espaços (RF-08):** a recusa alcança também o espaço que não é o comum (como o sem quebra), que não se distingue na revisão.
+3. **Resumo duplicado (RF-08):** a tabela repetida é recusada pelo `tomllib` antes de haver um registro a citar; a mensagem aponta o arquivo e a linha, e não repete a chave.
+4. **Teto do código (ADR-3):** o código de um verbete tem no máximo 40 caracteres, o que o design não fixava.
+5. **Layout (RF-08):** `ordem_da_cve` e `ordem_do_cwe` ficam em `identificador.py`, e `modelo.py` passa a usar a primeira, que já estava escrita lá.
+
+## Notas de implementação
+
+- **Etapas 1 e 2:** 221 sabotagens (impressão, leitura do TOML, chaves, tetos, marcação, endereço, espaços, códigos, CWEs, ordens, arquivos, tipos, resumo, ação, suporte e pendências), todas vistas falhando. Duas passaram na primeira rodada e apertaram os testes: a ordem dos códigos sem contar o hífen e a impressão comparada só pelo primeiro dígito. O cruzamento por teste mostrou um que elas não derrubavam, o do item sem CWE, que ganhou a sua. Os 257 testes novos foram vistos falhando.
+- **Dados reais, lidos fora da suíte em 30/11/2026, com os textos de exemplo:** as ações são as da seção "Glossário inicial" (`aviso` 65, `atualizar` 28, `conter` 4 e `sem-correcao` 3), sete itens têm a marca `sem_suporte`, e os dois resumos valem, com as impressões do design.

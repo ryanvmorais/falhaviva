@@ -1,8 +1,10 @@
 """
-Testes do reconhecimento de identificadores CVE, GHSA e CWE.
+Testes do reconhecimento e da ordem de identificadores CVE, GHSA e CWE.
 
 Isolamento: funções puras; nada é lido do disco nem da rede.
 """
+
+from itertools import pairwise
 
 import pytest
 
@@ -10,6 +12,8 @@ from falhaviva.identificador import (
     eh_identificador_cve,
     eh_identificador_cwe,
     eh_identificador_ghsa,
+    ordem_da_cve,
+    ordem_do_cwe,
 )
 
 # ---------------------------------------------------------------------------
@@ -131,3 +135,19 @@ def test_aceita_a_forma_do_cwe(texto: str) -> None:
 )
 def test_recusa_o_que_nao_e_por_inteiro_um_cwe(texto: str) -> None:
     assert not eh_identificador_cwe(texto)
+
+
+# ---------------------------------------------------------------------------
+# Ordem
+# ---------------------------------------------------------------------------
+
+
+def test_a_ordem_das_cves_e_a_do_ano_e_da_sequencia_como_numeros() -> None:
+    # Em texto, 9999 viria depois de 10000. Os zeros à esquerda só desempatam.
+    em_ordem = ["CVE-2025-99999", "CVE-2026-9999", "CVE-2026-010000", "CVE-2026-10000"]
+    assert all(ordem_da_cve(antes) < ordem_da_cve(depois) for antes, depois in pairwise(em_ordem))
+
+
+def test_a_ordem_dos_cwes_e_a_do_numero() -> None:
+    em_ordem = ["CWE-9", "CWE-022", "CWE-22", "CWE-100"]
+    assert all(ordem_do_cwe(antes) < ordem_do_cwe(depois) for antes, depois in pairwise(em_ordem))

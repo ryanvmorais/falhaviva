@@ -19,12 +19,14 @@ class Etapa(StrEnum):
 
     Attributes:
         PREPARO (str): Conferência do ambiente e do caminho de saída, antes de qualquer consulta.
+        TEXTOS (str): Leitura dos textos do projeto, antes de qualquer consulta.
         CATALOGO (str): Consulta e leitura do catálogo KEV.
         AVISOS (str): Consultas e leitura dos avisos do GHSA.
         GRAVACAO (str): Gravação do modelo.
     """
 
     PREPARO = "preparo"
+    TEXTOS = "textos"
     CATALOGO = "catálogo KEV"
     AVISOS = "avisos do GHSA"
     GRAVACAO = "gravação do modelo"

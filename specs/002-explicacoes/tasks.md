@@ -1,6 +1,6 @@
 ---
 feature: Explicações em português do que atinge quem programa
-status: aprovado
+status: em andamento
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -24,22 +24,22 @@ Os textos entram depois do código, para cada um já nascer sob a conferência. 
 
 ## Etapa 1 — Leitura dos textos
 
-- [ ] `falhaviva/erros.py`: a etapa `textos`. — ADR-5
-- [ ] `falhaviva/textos/glossario.toml` e `falhaviva/textos/resumos.toml`: os exemplos do design, com um comentário que aponta o guia de contribuição. — RF-01, RF-03, ADR-1, ADR-6
-- [ ] `falhaviva/textos.py`: `Verbete`, `Resumo` e `Textos`; `ler_glossario`, com os códigos, os CWEs, a lista dos sem verbete e as ordens. — RF-01, RF-08, RNF-04, ADR-3
-- [ ] `falhaviva/textos.py`: `ler_resumos`, com a CVE, a impressão, a marca `maliciosa` e a ordem; a impressão de uma descrição. — RF-03, RF-04, RF-08, ADR-2
-- [ ] `falhaviva/textos.py`: a conferência comum dos textos (tetos, marcação, endereço, espaços e chave desconhecida) e `carregar_textos`. — RF-08, ADR-5
-- [ ] `tests/construtores.py` e `tests/test_textos.py`: cada recusa com a mensagem esperada e o controle positivo, os limites de cada teto, a impressão de um texto conhecido e os arquivos versionados, com a conferência de que não estão vazios. — RF-08, RF-10
-- [ ] Portão de qualidade.
+- [x] `falhaviva/erros.py`: a etapa `textos`. — ADR-5
+- [x] `falhaviva/textos/glossario.toml` e `falhaviva/textos/resumos.toml`: os exemplos do design, com um comentário que aponta o guia de contribuição. — RF-01, RF-03, ADR-1, ADR-6
+- [x] `falhaviva/textos.py`: `Verbete`, `Resumo` e `Textos`; `ler_glossario`, com os códigos, os CWEs, a lista dos sem verbete e as ordens. — RF-01, RF-08, RNF-04, ADR-3
+- [x] `falhaviva/textos.py`: `ler_resumos`, com a CVE, a impressão, a marca `maliciosa` e a ordem; a impressão de uma descrição. — RF-03, RF-04, RF-08, ADR-2
+- [x] `falhaviva/textos.py`: a conferência comum dos textos (tetos, marcação, endereço, espaços e chave desconhecida) e `carregar_textos`. — RF-08, ADR-5
+- [x] `tests/construtores.py` e `tests/test_textos.py`: cada recusa com a mensagem esperada e o controle positivo, os limites de cada teto, a impressão de um texto conhecido e os arquivos versionados, com a conferência de que não estão vazios. — RF-08, RF-10
+- [x] Portão de qualidade. — 824 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`
 
 ## Etapa 2 — Explicação
 
-- [ ] `falhaviva/explicacao.py`: `Acao`, `Explicacao` e os tipos de um item, na ordem da fonte e sem repetição. — RF-02
-- [ ] `falhaviva/explicacao.py`: o resumo, usado só com a impressão igual. — RF-03, RF-04, ADR-2
-- [ ] `falhaviva/explicacao.py`: a ação, na ordem das condições, e a marca `sem_suporte`. — RF-05, ADR-4
-- [ ] `falhaviva/explicacao.py`: `PendenciasDeTexto` e o que o relatório aponta. — RF-07, RNF-05
-- [ ] `tests/test_explicacao.py`: uma ação por condição e os vizinhos da precedência, a marca `maliciosa` com o resumo descartado, as quatro variações da frase de suporte e a vizinha que não marca, os espaços que não descartam e a palavra que descarta, cada pendência com o item que não a causa, e o item que não atinge sem explicação. — RF-02, RF-03, RF-04, RF-05, RF-07, RF-10
-- [ ] Portão de qualidade.
+- [x] `falhaviva/explicacao.py`: `Acao`, `Explicacao` e os tipos de um item, na ordem da fonte e sem repetição. — RF-02
+- [x] `falhaviva/explicacao.py`: o resumo, usado só com a impressão igual. — RF-03, RF-04, ADR-2
+- [x] `falhaviva/explicacao.py`: a ação, na ordem das condições, e a marca `sem_suporte`. — RF-05, ADR-4
+- [x] `falhaviva/explicacao.py`: `PendenciasDeTexto` e o que o relatório aponta. — RF-07, RNF-05
+- [x] `tests/test_explicacao.py`: uma ação por condição e os vizinhos da precedência, a marca `maliciosa` com o resumo descartado, as quatro variações da frase de suporte e a vizinha que não marca, os espaços que não descartam e a palavra que descarta, cada pendência com o item que não a causa, e o item que não atinge sem explicação. — RF-02, RF-03, RF-04, RF-05, RF-07, RF-10
+- [x] Portão de qualidade. — 887 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`
 
 ## Etapa 3 — Modelo e comando
 

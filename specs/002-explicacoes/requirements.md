@@ -1,6 +1,6 @@
 ---
 feature: Explicações em português do que atinge quem programa
-status: aprovado
+status: em andamento
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md

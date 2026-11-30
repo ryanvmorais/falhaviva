@@ -17,6 +17,7 @@ from pathlib import Path
 from falhaviva.classificacao import Classificacao, Motivo
 from falhaviva.erros import ErroDeColeta, Etapa
 from falhaviva.ghsa import AvisosDaCve, Pacote
+from falhaviva.identificador import ordem_da_cve
 from falhaviva.kev import COBERTURA_DESDE, CatalogoKev, ItemKev
 from falhaviva.tecnologias import Tecnologia
 
@@ -132,8 +133,7 @@ def _ordem(item: Item) -> tuple[int, int, int, str]:
         tuple[int, int, int, str]: A entrada, invertida, o ano e a sequência da CVE como números e
         a CVE, que desempata duas sequências iguais a menos dos zeros à esquerda.
     """
-    _, ano, sequencia = item.cve.split("-")
-    return -item.entrada.toordinal(), int(ano), int(sequencia), item.cve
+    return -item.entrada.toordinal(), *ordem_da_cve(item.cve)
 
 
 def _montar_item(item: ItemKev, avisos: AvisosDaCve, classificacao: Classificacao) -> Item:
