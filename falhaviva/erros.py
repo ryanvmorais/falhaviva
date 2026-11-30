@@ -20,10 +20,12 @@ class Etapa(StrEnum):
     Attributes:
         CATALOGO (str): Leitura do catálogo KEV.
         AVISOS (str): Leitura dos avisos do GHSA.
+        GRAVACAO (str): Gravação do modelo.
     """
 
     CATALOGO = "catálogo KEV"
     AVISOS = "avisos do GHSA"
+    GRAVACAO = "gravação do modelo"
 
 
 # ---------------------------------------------------------------------------
