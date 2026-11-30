@@ -9,11 +9,107 @@
 # regras de escrita estão no guia de contribuição (CONTRIBUTING.md).
 # =============================================================================
 
+[CVE-2015-3306]
+descricao = "12b4deff5408ac5e"
+pt = "Pode permitir, à distância, ler e gravar quaisquer arquivos por comandos SITE do FTP."
+
+[CVE-2015-5477]
+descricao = "74ed1243dc323bfd"
+pt = "Consultas TKEY podem permitir causar negação de serviço à distância."
+
+[CVE-2016-3081]
+descricao = "813b75adcbcd96c6"
+pt = "Com a invocação dinâmica de métodos ativada, uma injeção de comando pode permitir executar código à distância."
+
+[CVE-2023-22894]
+descricao = "387c07dddac33fc9"
+pt = "Dados sensíveis guardados sem cifra podem permitir que alguém com acesso ao painel descubra detalhes de usuários. Combinada com a CVE-2023-22621, pode chegar à execução de código à distância."
+
+[CVE-2026-21589]
+descricao = "3f573284ad5cd5e6"
+pt = "Em versões afetadas de vários produtos da Atlassian, pode permitir que alguém sem autenticação acesse arquivos específicos da pasta raiz da aplicação web."
+
+[CVE-2026-40217]
+descricao = "19d02071649602d6"
+pt = "Um canal alternativo sem proteção pode permitir executar código à distância, por meio da reescrita de bytecode."
+
 [CVE-2026-45321]
 descricao = "33790297f99302cd"
 maliciosa = true
 pt = "Versões maliciosas dos pacotes do TanStack foram publicadas no npm para espalhar um programa que rouba credenciais."
 
+[CVE-2026-46300]
+descricao = "9e7b5811a7490d4b"
+pt = "Pode permitir a alteração indevida de dados mantidos no cache de páginas. Combinada com outras duas falhas, pode servir para instalar webshells PHP e executar comandos como root."
+
+[CVE-2026-48356]
+descricao = "49ef52759a6c4882"
+pt = "O envio de arquivos de tipo perigoso pode resultar em execução de código com as permissões do usuário atual e, possivelmente, em controle da conta ou da sessão da vítima."
+
+[CVE-2026-90436]
+descricao = "2bab76f4aeb11c5f"
+pt = "Uma mensagem de erro SOAP preparada pode permitir executar código à distância, sem autenticação, quando há uma classe adequada no classpath da aplicação."
+
+[CVE-2026-97229]
+descricao = "6086769eba9d2692"
+pt = "Uma expressão regular preparada na configuração de CI/CD pode permitir que um usuário sem autenticação execute código no servidor do GitLab."
+
+[CVE-2026-102895]
+descricao = "c79da1d207fd7787"
+pt = "Pode permitir acesso de administrador sem autenticação, com mudança de usuários e modelos, criação de chaves de API de administrador, exposição de segredos e execução de código."
+
+[CVE-2026-109618]
+descricao = "8ea256acb6724442"
+pt = "Uma corrupção de memória, em situação de falta de memória, permite executar código à distância, sem autenticação."
+
+[CVE-2026-109619]
+descricao = "f4f94b716b1cd5a3"
+pt = "Um estado interno desatualizado da requisição permite executar código à distância, sem autenticação."
+
+[CVE-2026-111497]
+descricao = "0a02a08c6aec9b4a"
+pt = "Um fluxo Brotli preparado permite, à distância e sem autenticação, corromper a memória do decodificador, expor dados sensíveis da memória, causar negação de serviço ou, possivelmente, executar código."
+
+[CVE-2026-115731]
+descricao = "114be63b706691e0"
+pt = "Permite que um cliente com certificado de agente assinado pela CA execute código no Puppet Server. Se a CA assina pedidos sem conferência forte, até quem não tem autenticação pode obter o certificado."
+
+[CVE-2026-119977]
+descricao = "ef61b3fab53e6bff"
+pt = "Durante a atualização completa do WordPress, pastas temporárias previsíveis e acessíveis pela web podem permitir que alguém sem autenticação execute código no servidor."
+
+[CVE-2026-120705]
+descricao = "4d37979cbd1f05ba"
+pt = "Permite, sem autenticação, fazer o servidor ler arquivos de texto locais ou acessar endereços web escolhidos por quem ataca. Combinada com outras quatro falhas, pode chegar à execução de código."
+
 [CVE-2026-123158]
 descricao = "55c7635bcaff1f18"
-pt = "No Linux, um retorno tratado de forma errada pode permitir acesso sem autenticação."
+pt = "No Linux, um retorno tratado de forma errada pode permitir contornar a autenticação."
+
+[CVE-2026-129243]
+descricao = "70215447e1a6a8c6"
+pt = "Permite, sem autenticação, contornar a conferência de papéis por serviço e usar operações protegidas só por ela. Combinada com outras quatro falhas, pode chegar à execução de código."
+
+[CVE-2026-129448]
+descricao = "ad1459632892efba"
+pt = "Permite executar código à distância, sem autenticação, pelo XML-RPC. É a mesma falha da CVE-2026-82384, em uma faixa maior de versões."
+
+[CVE-2026-131914]
+descricao = "3ffb7ff4ee0ce53b"
+pt = "A desserialização de dados não confiáveis permite executar código à distância, sem autenticação."
+
+[CVE-2026-132165]
+descricao = "f5a28986605e8e41"
+pt = "Em condições específicas, alguém sem autenticação pode tentar reinstalar o Drupal pelo instalador, o que pode permitir assumir o site ou executar código."
+
+[CVE-2026-133469]
+descricao = "45cfc9086ac25fc6"
+pt = "Um token preparado pode permitir que alguém sem login contorne a autenticação e aja com privilégios de administrador."
+
+[CVE-2026-133968]
+descricao = "7dd1aa269a6976be"
+pt = "Permite, à distância e sem autenticação, gravar arquivos fora da pasta de dados prevista, o que pode resultar em execução de código."
+
+[CVE-2026-136716]
+descricao = "84e35d3059cc6b71"
+pt = "Permite, sem autenticação, assumir o controle do site pelo instalador exposto, quando a instalação está em um dos estados incomuns ou incompletos afetados."
