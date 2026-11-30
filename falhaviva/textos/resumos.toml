@@ -9,9 +9,17 @@
 # regras de escrita estão no guia de contribuição (CONTRIBUTING.md).
 # =============================================================================
 
+[CVE-2015-3246]
+descricao = "1c6716a0f1001668"
+pt = "Uma condição de corrida permite que um usuário local autenticado corrompa o arquivo /etc/passwd e, com isso, cause negação de serviço ou eleve privilégios."
+
 [CVE-2015-3306]
 descricao = "12b4deff5408ac5e"
 pt = "Pode permitir, à distância, ler e gravar quaisquer arquivos por comandos SITE do FTP."
+
+[CVE-2015-5287]
+descricao = "e0d6bb035b919e53"
+pt = "Um link simbólico no lugar de um arquivo de nome previsível pode permitir que um usuário local com certas permissões eleve privilégios."
 
 [CVE-2015-5477]
 descricao = "74ed1243dc323bfd"
@@ -21,17 +29,69 @@ pt = "Consultas TKEY podem permitir causar negação de serviço à distância."
 descricao = "813b75adcbcd96c6"
 pt = "Com a invocação dinâmica de métodos ativada, uma injeção de comando pode permitir executar código à distância."
 
+[CVE-2019-1068]
+descricao = "19f7f7561d1c34b3"
+pt = "Pode permitir executar código à distância, com a conta de serviço do mecanismo de banco de dados do SQL Server."
+
+[CVE-2021-23758]
+descricao = "7435cefe159c2be1"
+pt = "A desserialização de dados não confiáveis pode permitir executar código à distância, por meio de classes .NET quaisquer."
+
+[CVE-2022-0995]
+descricao = "f0822f5fb761f0d4"
+pt = "Uma escrita fora dos limites da memória pode permitir que um usuário local obtenha acesso privilegiado ou cause negação de serviço."
+
 [CVE-2023-22894]
 descricao = "387c07dddac33fc9"
 pt = "Dados sensíveis guardados sem cifra podem permitir que alguém com acesso ao painel descubra detalhes de usuários. Combinada com a CVE-2023-22621, pode chegar à execução de código à distância."
+
+[CVE-2023-49105]
+descricao = "91dc1f1a807210ce"
+pt = "Permite acessar, alterar ou apagar qualquer arquivo sem autenticação, se o nome de usuário da vítima for conhecido e ela não tiver uma chave de assinatura configurada."
+
+[CVE-2025-39682]
+descricao = "18a028d5ba6b4412"
+pt = "Na recepção de TLS, um registro de tamanho zero escapa do tratamento previsto, o que pode fazer os registros seguintes serem processados com suposições erradas de cópia e de fila."
+
+[CVE-2025-39964]
+descricao = "1b6dac964989f2d9"
+pt = "Uma condição de corrida permite gravações simultâneas no mesmo socket AF_ALG, o que mistura os dados de forma imprevisível e deixa o estado interno do socket inconsistente."
+
+[CVE-2025-62593]
+descricao = "9347e89ed45a4078"
+pt = "Pode permitir executar código à distância. Quem usa o Ray como ferramenta de desenvolvimento pode estar exposto a ataques por meio do Firefox e do Safari."
+
+[CVE-2026-5430]
+descricao = "57b483e436df34b6"
+pt = "Uma travessia de diretório pode permitir o envio de arquivos sem restrição e levar à execução de código à distância."
+
+[CVE-2026-9198]
+descricao = "7be96e94441894de"
+pt = "Permite executar código à distância, sem autenticação, nas implantações padrão do Langflow."
 
 [CVE-2026-21589]
 descricao = "3f573284ad5cd5e6"
 pt = "Em versões afetadas de vários produtos da Atlassian, pode permitir que alguém sem autenticação acesse arquivos específicos da pasta raiz da aplicação web."
 
+[CVE-2026-21962]
+descricao = "4485b78c692791f9"
+pt = "Pode resultar em criação, alteração ou exclusão não autorizada de dados críticos e em acesso indevido a eles ou a todos os dados ao alcance do produto."
+
+[CVE-2026-34486]
+descricao = "47c05c83ccfa92c3"
+pt = "A falta de cifra em dados sensíveis permite contornar o EncryptInterceptor. Pode ser combinada com a CVE-2025-24813."
+
 [CVE-2026-40217]
 descricao = "19d02071649602d6"
 pt = "Um canal alternativo sem proteção pode permitir executar código à distância, por meio da reescrita de bytecode."
+
+[CVE-2026-42016]
+descricao = "e8debd6dede24a37"
+pt = "Permite elevar privilégios, porque a conferência olha a assinatura ou o emissor do token, e não o escopo dele."
+
+[CVE-2026-42018]
+descricao = "7ea92db601b494f3"
+pt = "Pode entregar um token interno de usuário anônimo a quem não se autenticou, com o acesso anônimo desativado, e assim possivelmente expor recursos sensíveis."
 
 [CVE-2026-45321]
 descricao = "33790297f99302cd"
@@ -45,6 +105,66 @@ pt = "Pode permitir a alteração indevida de dados mantidos no cache de página
 [CVE-2026-48356]
 descricao = "49ef52759a6c4882"
 pt = "O envio de arquivos de tipo perigoso pode resultar em execução de código com as permissões do usuário atual e, possivelmente, em controle da conta ou da sessão da vítima."
+
+[CVE-2026-48710]
+descricao = "4ae236f19cd54d26"
+pt = "Pode permitir injetar caminhos na parte do host, o que leva, por exemplo, ao desvio da autenticação que depende do caminho da URL reconstruída. Pode ser combinada com a CVE-2026-42271."
+
+[CVE-2026-49869]
+descricao = "d9130d5f68cd298a"
+pt = "Uma injeção de comando pode permitir que alguém à distância, sem credenciais, crie e execute fluxos de trabalho quaisquer."
+
+[CVE-2026-53266]
+descricao = "8c149b673f7e76bb"
+pt = "No alvo SNAT do ebtables, a reescrita de um endereço ARP permite gravar fora dos limites, direto em um fragmento de memória associado à página de um arquivo."
+
+[CVE-2026-53362]
+descricao = "1d92135511868605"
+pt = "Pode permitir elevar privilégios pelo subsistema de rede IPv6 do kernel, o que pode atingir vários produtos que usam Linux."
+
+[CVE-2026-59822]
+descricao = "493ad871bae0e4ef"
+pt = "No endpoint MCP, pode permitir que alguém sem autenticação abra uma sessão autenticada com um token qualquer."
+
+[CVE-2026-60004]
+descricao = "ac0afb423f6769bf"
+pt = "Permite que alguém com permissão de escrita no repositório use um patch malicioso para executar comandos com a conta de serviço do Gitea."
+
+[CVE-2026-63077]
+descricao = "ab08ae615cc1d062"
+pt = "A desserialização de dados não confiáveis pode permitir executar código à distância, sem autenticação, pelo protocolo de consulta dos agentes."
+
+[CVE-2026-64849]
+descricao = "f37ea76cd980b7d0"
+pt = "Uma requisição forjada no servidor pode permitir alcançar serviços internos ou de metadados da nuvem e receber o status e o corpo da resposta."
+
+[CVE-2026-66384]
+descricao = "21fd444e5b0459d5"
+pt = "Em condições específicas de repositórios remotos, pode permitir que um usuário autenticado grave dados fora da pasta prevista para o cache do Docker."
+
+[CVE-2026-71362]
+descricao = "14c075d74225dd02"
+pt = "Uma autorização incorreta pode permitir acesso elevado a recursos sensíveis, sem depender da ação de um usuário."
+
+[CVE-2026-72898]
+descricao = "c15e2e56893b4380"
+pt = "Permite, à distância e sem autenticação, injetar SQL no banco da aplicação, o que pode dar acesso de administrador, às credenciais guardadas e aos dados dos bancos conectados."
+
+[CVE-2026-75650]
+descricao = "411aee32c05ed688"
+pt = "Uma injeção no mecanismo de templates pode permitir executar código."
+
+[CVE-2026-82329]
+descricao = "a74391b3f818dd80"
+pt = "Na configuração padrão, pode permitir que alguém sem autenticação, com acesso à rede, obtenha privilégios de administrador."
+
+[CVE-2026-85706]
+descricao = "c3c0bd6d55fdf167"
+pt = "Permite que um usuário sem autenticação leia quaisquer arquivos pela API de commits dos repositórios."
+
+[CVE-2026-87902]
+descricao = "fc4815da3b4039fa"
+pt = "Pode permitir que alguém sem autenticação faça o WordPress incluir um arquivo PHP local e legível, fora das pastas do tema ativo, e assim chegar à execução de código à distância."
 
 [CVE-2026-90436]
 descricao = "2bab76f4aeb11c5f"
