@@ -1,6 +1,6 @@
 ---
 feature: Coleta dos dados públicos e classificação do que atinge quem programa
-status: em andamento
+status: concluído
 date: 2026-11-30
 related: []
 origin: conception
@@ -72,12 +72,12 @@ Todo teste novo é visto falhando uma vez antes de a tarefa ser marcada: quebre 
 
 ## Etapa 7 — Documentação e conferência
 
-- [ ] `.gitignore`: a pasta `dados/`. — RF-10
-- [ ] `README.md` e `README.en.md`, juntos: o comando de coleta e o `GITHUB_TOKEN`. — RF-10
-- [ ] `CLAUDE.md`: comandos, arquitetura, variável de ambiente e armadilhas. — RNF-02, RNF-03
-- [ ] `CONTRIBUTING.md`: como propor uma regra do mapa. — RF-06
-- [ ] `docs/stack.md`: `urllib`, a API do GitHub e as fontes. — ADR-1, ADR-6
-- [ ] `specs/README.md`: a tabela de specs, com a 001. — RF-09
-- [ ] Coleta real, uma vez, fora da suíte: contagens comparadas com as do design, tempo e tamanho do arquivo anotados nas notas de implementação, e nenhuma dependência em `[project]`. — RF-10, RNF-01, RNF-04
-- [ ] Rastreabilidade conferida e `status: concluído` nos três arquivos. — RF-12
-- [ ] Portão de qualidade.
+- [x] `.gitignore`: a pasta `dados/`. — RF-10
+- [x] `README.md` e `README.en.md`, juntos: o comando de coleta e o `GITHUB_TOKEN`. — RF-10
+- [x] `CLAUDE.md`: comandos, arquitetura, variável de ambiente e armadilhas. — RNF-02, RNF-03
+- [x] `CONTRIBUTING.md`: como propor uma regra do mapa. — RF-06
+- [x] `docs/stack.md`: `urllib`, a API do GitHub e as fontes. — ADR-1, ADR-6
+- [x] `specs/README.md`: a tabela de specs, com a 001. — RF-09
+- [x] Coleta real, uma vez, fora da suíte: contagens comparadas com as do design, tempo e tamanho do arquivo anotados nas notas de implementação, e nenhuma dependência em `[project]`. — RF-10, RNF-01, RNF-04
+- [x] Rastreabilidade conferida e `status: concluído` nos três arquivos. — RF-12
+- [x] Portão de qualidade. — 630 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`

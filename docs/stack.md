@@ -3,6 +3,9 @@
 Cada tecnologia que sustenta o FalhaViva: o que faz, por que foi escolhida no lugar da alternativa e os conceitos que valem estudar primeiro. O grafo de versões está no `uv.lock`, e as decisões de cada funcionalidade ficam nos blocos `### ADR-N` de `specs/*/design.md`.
 
 ```text
+Fontes públicas (KEV e GHSA, pela API do GitHub)
+  └─► coleta (urllib) ─► classificação (mapa.py) ─► modelo em JSON
+
 Código (falhaviva/ + tests/)
   └─► portão local (.githooks/pre-commit): ruff · black · mypy · pytest
         └─► o mesmo portão no CI (ci.yml)
@@ -33,6 +36,50 @@ Gerenciador de pacotes e de ambientes virtuais. O `exclude-newer = "7 days"` só
 **Estudar:** `uv sync`, `uv run`, `uv lock` e `[dependency-groups]`.
 
 **Docs:** <https://docs.astral.sh/uv/>
+
+---
+
+## Coleta e dados
+
+### urllib.request
+
+O cliente HTTPS da coleta, da biblioteca-padrão. O `OpenerDirector` é montado à mão, só com o tratador de HTTPS e os de erro.
+
+**Por que este:** o `urlopen` comum segue redirecionamento, proxy e `file:`; o que não é posto no abridor não existe. Requests e httpx seriam dependências de runtime para dois endereços fixos (ADR-6 da spec 001).
+
+**Estudar:** `OpenerDirector`, `HTTPSHandler`, `ssl.create_default_context` e `urllib.parse.urlencode`.
+
+**Docs:** <https://docs.python.org/3.15/library/urllib.request.html>
+
+### API REST do GitHub
+
+Entrega as duas fontes da coleta: o arquivo do catálogo KEV, guardado num repositório oficial da CISA, e os avisos do GHSA de cada CVE. Um token só vale para as duas, e a cota do token do GitHub Actions é de 1.000 consultas por hora e por repositório.
+
+**Por que esta:** o espelho oficial do KEV tem os mesmos bytes do arquivo de cisa.gov, e a coleta fala com um endereço só, autenticada; em troca, o espelho atrasa algumas horas (ADR-1 da spec 001).
+
+**Estudar:** tokens fine-grained, cabeçalhos de cota, `Retry-After` e versão da API por cabeçalho.
+
+**Docs:** <https://docs.github.com/rest>
+
+### Catálogo KEV
+
+A lista da CISA de vulnerabilidades com exploração confirmada. Diz o que entra no modelo.
+
+**Por que este:** é público, em CC0, e só lista o que já foi explorado; o NVD lista tudo, e o EPSS estima uma probabilidade.
+
+**Estudar:** os campos `vendorProject`, `product`, `cwes` e `notes`, e a diferença entre CVE e CWE.
+
+**Docs:** <https://www.cisa.gov/known-exploited-vulnerabilities-catalog>
+
+### GitHub Advisory Database (GHSA)
+
+Os avisos revisados que ligam uma CVE a um pacote, com as faixas de versões afetadas. O que não é publicado num registro de pacotes fica com o mapa de fabricantes (`mapa.py`).
+
+**Por que este:** identifica o pacote com precisão, em CC BY 4.0. O OSV acrescentaria 22 itens em 344, quase todos já cobertos pelo mapa.
+
+**Estudar:** aviso revisado, não revisado e retirado; ecossistema; faixa de versões.
+
+**Docs:** <https://docs.github.com/rest/security-advisories/global-advisories>
 
 ---
 
@@ -108,4 +155,4 @@ Propõe atualizações semanais de `uv` e de Actions, com 7 dias de espera e agr
 
 - **Dependência de runtime:** o pacote usa só a biblioteca-padrão.
 - **NVD, EPSS e OSV:** as fontes são o KEV e o GitHub Advisory Database; as outras acrescentariam pouco ao recorte do projeto.
-- **Banco de dados:** os dados são públicos e cabem em arquivos.
+- **Banco de dados:** os dados são públicos e cabem em arquivos; cada coleta parte do zero, sem cache (ADR-8 da spec 001).

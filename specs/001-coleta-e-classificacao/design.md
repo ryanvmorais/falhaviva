@@ -1,6 +1,6 @@
 ---
 feature: Coleta dos dados públicos e classificação do que atinge quem programa
-status: em andamento
+status: concluído
 date: 2026-11-30
 related: []
 origin: conception
@@ -248,3 +248,4 @@ Nada é renomeado nem removido; `eh_identificador_cve` continua igual.
 - **Defeito achado antes do commit:** na primeira versão da gravação, a limpeza do temporário apagava um arquivo de outro com o mesmo nome. O teste que pede a recusa pegou, e a limpeza passou a valer só para o arquivo que a própria gravação criou.
 - **Classificação dos dados reais, fora da suíte, em 30/11/2026:** as 238 regras dão as contagens da seção "Mapa inicial" (100 itens em 37 semanas, 34 com os dois motivos e 66 só com o mapa), sem item a conferir, regra sem uso nem ecossistema desconhecido. Classificar leva 0,18 s, levantar as pendências, 0,16 s, e o modelo tem 339 KB.
 - **Etapas 5 e 6:** 150 sabotagens (abridor, pedido, julgamento da resposta, novas tentativas, teto, prazo, token, encadeamento, comando e relatório), todas vistas falhando. O cruzamento por teste mostrou dois que as 148 primeiras não derrubavam, o do token no tempo esgotado e o do token no certificado recusado; as duas últimas sabotagens são para eles. Os 166 testes novos foram vistos falhando.
+- **Etapa 7, coleta real em 30/11/2026, pelo comando e fora da suíte:** código 0 em 147 segundos, com um token fine-grained sem nenhuma permissão. O modelo tem 339.246 bytes, com 344 itens; 100 atingem quem programa, em 37 semanas (34 com os dois motivos, 66 só com o mapa), e 34 CVEs trazem 89 pacotes. As contagens por tecnologia são as da seção "Mapa inicial", sem item a conferir, regra sem uso nem ecossistema desconhecido. O token não aparece no modelo nem no relatório, e `[project]` segue sem dependência.

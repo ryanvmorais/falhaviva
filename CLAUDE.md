@@ -28,6 +28,10 @@ uv run black .
 uv run pytest tests/test_identificador.py
 uv run pytest tests/test_identificador.py::test_aceita_a_forma_oficial
 
+# Coleta os dados e grava o modelo (precisa do GITHUB_TOKEN; a pasta tem de existir)
+mkdir -p dados
+uv run python -m falhaviva coletar --saida dados/modelo.json
+
 # Auditoria dos workflows, como o job `workflows` do CI
 uvx --exclude-newer "7 days" zizmor .github/workflows
 
@@ -35,7 +39,7 @@ uvx --exclude-newer "7 days" zizmor .github/workflows
 uv lock --upgrade-package <pacote>
 ```
 
-A coleta lê uma variável de ambiente, `GITHUB_TOKEN`: um token de leitura do GitHub.
+A coleta lê uma variável de ambiente, `GITHUB_TOKEN`: um token de leitura do GitHub. Ela consulta a rede de verdade por alguns minutos e gasta uma consulta da cota por CVE do período; a suíte de testes não precisa dela nem do token.
 
 ## Arquitetura
 
@@ -61,6 +65,7 @@ falhaviva/
   modelo.py                   monta, serializa e grava o modelo de dados
   rede.py                     cliente HTTPS restrito à API do GitHub
   tecnologias.py              os códigos das tecnologias e os ecossistemas do GHSA
+dados/                        destino sugerido da coleta, fora do git (gerado)
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
                               impessoalidade dos arquivos versionados
 specs/                        convenções e specs (requirements, design, tasks)
@@ -69,15 +74,24 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 
 ### Vai mexer em… leia antes
 
-| Vai mexer em…                  | Leia antes                                                          |
-| ------------------------------ | ------------------------------------------------------------------- |
-| um workflow                    | a seção "Mudando um workflow" do [CONTRIBUTING.md](CONTRIBUTING.md) |
-| uma ferramenta ou uma versão   | [docs/stack.md](docs/stack.md)                                      |
-| um texto sobre vulnerabilidade | a seção "Convenções" do [CONTRIBUTING.md](CONTRIBUTING.md)          |
+| Vai mexer em…                  | Leia antes                                                                                   |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| um workflow                    | a seção "Mudando um workflow" do [CONTRIBUTING.md](CONTRIBUTING.md)                          |
+| uma ferramenta ou uma versão   | [docs/stack.md](docs/stack.md)                                                               |
+| um texto sobre vulnerabilidade | a seção "Convenções" do [CONTRIBUTING.md](CONTRIBUTING.md)                                   |
+| uma regra do mapa              | a seção "Propondo uma regra do mapa" do [CONTRIBUTING.md](CONTRIBUTING.md)                   |
+| a coleta ou a classificação    | o [design da spec 001](specs/001-coleta-e-classificacao/design.md), com os ADRs e os desvios |
 
 ### Não regredir
 
 - ⚠️ Dado de fonte externa que vira nome de arquivo, endereço ou consulta passa antes por conferência de forma fechada (`eh_identificador_cve`), sem limpeza nem conversão.
+- ⚠️ Campo de fonte fora da forma é **recusado** e derruba a coleta: nunca cortar, limpar, pular o item nem gravar modelo parcial.
+- ⚠️ A rede só sai por `rede.py`, com o abridor montado à mão: `urlopen` e `build_opener` seguem redirecionamento, proxy e `file:`.
+- ⚠️ O token fica fora do `repr`, das mensagens e do relatório, e a exceção da rede vira `ErroDeColeta` **sem encadear** a original.
+- ⚠️ Referência externa de aviso do GHSA não entra no modelo: pode apontar para código de exploração.
+- ⚠️ A data inicial da cobertura é fixa, nunca uma janela móvel.
+- ⚠️ Os códigos de `tecnologias.py` são estáveis: renomear um quebra quem lê o modelo.
+- ⚠️ Linha do relatório com dado de fonte passa por `_linha`: o log do GitHub Actions lê `::` e `##[` como comando.
 - ⚠️ Toda Action fixada por **SHA completo** com `# vX.Y.Z`: o repositório exige (`sha_pinning_required`), e um `uses:` por tag faz o workflow falhar.
 - ⚠️ Runner sempre `ubuntu-26.04`, nunca `ubuntu-latest`.
 - ⚠️ `permissions:` de leitura no topo; cada job declara só o que usa.

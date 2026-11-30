@@ -24,6 +24,24 @@ O projeto usa o [uv](https://docs.astral.sh/uv/). Os comandos para criar o ambie
 - **Testes:** nenhum teste fala com a rede real, e nenhum espera de verdade (sleep, backoff, timeout).
 - **Textos sobre vulnerabilidades:** descreva a falha, quem é atingido e a correção. Nunca inclua passo a passo de ataque, código de exploração nem dado real de vítima.
 
+## Propondo uma regra do mapa
+
+O mapa, em [falhaviva/mapa.py](falhaviva/mapa.py), diz quais fabricantes atingem quem programa (inclusão, com a tecnologia) e quais já foram descartados (exclusão, com `None`). Ele cobre o que não é publicado num registro de pacotes; um item com pacote revisado no GitHub Advisory Database já entra sozinho e não precisa de regra. Cada regra é uma linha:
+
+```python
+Regra("Drupal", "", Tecnologia.PHP),
+Regra("Microsoft", "SQL Server", Tecnologia.DADOS),
+Regra("Microsoft", "Windows", None),
+```
+
+- **Fabricante:** escrito como no campo `vendorProject` do [catálogo KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog). Maiúsculas e tipo de espaço não fazem diferença.
+- **Produto:** o começo do campo `product`; vazio vale para todos os produtos do fabricante. Prefira o texto mais curto que ainda separa o que entra do que fica de fora.
+- **Tecnologia:** um código de [falhaviva/tecnologias.py](falhaviva/tecnologias.py), ou `None` na exclusão.
+- **Duas regras que casam:** vence a de produto mais longo (`Apache` é Java, e `Apache: Airflow` é Python).
+- **Lugar:** no grupo da tecnologia, em ordem alfabética; `tests/test_mapa.py` confere a ordem, a repetição e a contradição.
+
+No pull request, cite uma CVE do catálogo que a regra decide e diga por que o produto atinge, ou não, quem programa. Uma regra que não casa com nenhum item do catálogo aparece no relatório da coleta como regra sem uso.
+
 ## Mudando um workflow
 
 - toda Action fixada por **SHA completo**, com a versão num comentário (`# v7.0.1`), numa versão publicada há pelo menos 7 dias;

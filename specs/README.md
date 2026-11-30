@@ -2,6 +2,12 @@
 
 O FalhaViva é desenvolvido por specs: toda funcionalidade que não é trivial é descrita aqui antes de ser construída, em três documentos (requisitos, design e tarefas). As specs são Markdown comum, legíveis sem nenhuma ferramenta específica.
 
+## Índice
+
+| Spec                                              | O que entrega                                                                       | Status    |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- | --------- |
+| [001](001-coleta-e-classificacao/requirements.md) | Coleta do KEV e do GHSA, classificação do que atinge quem programa e modelo em JSON | concluído |
+
 ## Convenções
 
 - **Pasta:** `specs/NNN-nome-curto/`, com `NNN` sequencial de três dígitos e o nome em kebab-case, estável depois de criado.
