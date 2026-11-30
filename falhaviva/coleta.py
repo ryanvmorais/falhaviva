@@ -1,8 +1,8 @@
 """
 A coleta, do catálogo ao modelo.
 
-Encadeia as etapas, sem cache e sem resultado parcial: a primeira falha derruba tudo. A rede e o
-relógio entram por parâmetro.
+Encadeia as etapas, sem cache e sem resultado parcial: a primeira falha derruba tudo. A rede, os
+textos do projeto e o relógio entram por parâmetro.
 """
 
 from collections.abc import Callable
@@ -12,9 +12,11 @@ from typing import Protocol
 
 from falhaviva.classificacao import Pendencias, classificar_itens, levantar_pendencias
 from falhaviva.erros import ErroDeColeta, Etapa
+from falhaviva.explicacao import PendenciasDeTexto, explicar, levantar_pendencias_de_texto
 from falhaviva.ghsa import ler_avisos
 from falhaviva.kev import ler_catalogo
 from falhaviva.modelo import Modelo, montar_modelo
+from falhaviva.textos import Textos
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -60,10 +62,12 @@ class Coleta:
     Attributes:
         modelo (Modelo): O modelo, pronto para gravar.
         pendencias (Pendencias): O que o relatório aponta a quem mantém o mapa.
+        pendencias_de_texto (PendenciasDeTexto): O que ele aponta a quem mantém os textos.
     """
 
     modelo: Modelo
     pendencias: Pendencias
+    pendencias_de_texto: PendenciasDeTexto
 
 
 # ---------------------------------------------------------------------------
@@ -71,12 +75,13 @@ class Coleta:
 # ---------------------------------------------------------------------------
 
 
-def coletar(fonte: Fonte, agora: Callable[[], datetime]) -> Coleta:
+def coletar(fonte: Fonte, textos: Textos, agora: Callable[[], datetime]) -> Coleta:
     """
-    Coleta, confere e classifica.
+    Coleta, confere, classifica e explica.
 
     Args:
         fonte (Fonte): De onde vêm as respostas.
+        textos (Textos): Os textos do projeto, já conferidos.
         agora (Callable[[], datetime]): O momento atual, com fuso.
 
     Returns:
@@ -100,7 +105,19 @@ def coletar(fonte: Fonte, agora: Callable[[], datetime]) -> Coleta:
         item.cve: ler_avisos(fonte.baixar_avisos(item.cve), item.cve) for item in catalogo.itens
     }
     classificacoes = classificar_itens(catalogo, avisos)
+    explicacoes = {
+        item.cve: explicar(
+            item,
+            avisos[item.cve].pacotes,
+            atinge=bool(classificacoes[item.cve].motivos),
+            textos=textos,
+        )
+        for item in catalogo.itens
+    }
     return Coleta(
-        modelo=montar_modelo(catalogo, avisos, classificacoes, coletado_em),
+        modelo=montar_modelo(
+            catalogo, avisos, classificacoes, explicacoes, textos.verbetes, coletado_em
+        ),
         pendencias=levantar_pendencias(catalogo, avisos, classificacoes),
+        pendencias_de_texto=levantar_pendencias_de_texto(catalogo, classificacoes, textos),
     )

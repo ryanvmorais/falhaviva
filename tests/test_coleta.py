@@ -1,8 +1,8 @@
 """
 Testes do encadeamento da coleta.
 
-Isolamento: uma fonte falsa, que devolve respostas montadas e anota cada consulta; o momento da
-coleta é fixo.
+Isolamento: uma fonte falsa, que devolve respostas montadas e anota cada consulta; os textos são
+montados à mão, e o momento da coleta é fixo.
 """
 
 from datetime import UTC, date, datetime
@@ -12,9 +12,11 @@ import pytest
 from falhaviva.classificacao import Motivo
 from falhaviva.coleta import coletar
 from falhaviva.erros import ErroDeColeta, Etapa
+from falhaviva.explicacao import Acao
 from falhaviva.ghsa import Faixa, Pacote
 from falhaviva.modelo import Catalogo, Item
 from falhaviva.tecnologias import Tecnologia
+from falhaviva.textos import Resumo, Textos, Verbete
 from tests.construtores import aviso_ghsa, catalogo_kev, em_bytes, faixa_ghsa, item_kev
 
 # ---------------------------------------------------------------------------
@@ -22,6 +24,17 @@ from tests.construtores import aviso_ghsa, catalogo_kev, em_bytes, faixa_ghsa, i
 # ---------------------------------------------------------------------------
 
 _AGORA = datetime(2026, 11, 30, 9, 8, 7, tzinfo=UTC)
+
+# O tipo e o resumo do item_kev(), um verbete que ninguém usa e dois resumos a apontar: o de um item
+# que não atinge quem programa e o de uma CVE de fora do período.
+_VERBETE = Verbete("desserializacao", ("CWE-502",), "a", "b", "c", "d")
+_RESUMO = Resumo("df4bef4bd77886a1", maliciosa=False, texto="O resumo.")
+_TEXTOS = Textos(
+    (Verbete("caminho", ("CWE-22",), "a", "b", "c", "d"), _VERBETE),
+    frozenset({"CWE-19"}),
+    {"CVE-2020-0001": _RESUMO, "CVE-2026-10001": _RESUMO, "CVE-2026-10002": _RESUMO},
+)
+_SEM_TEXTOS = Textos((), frozenset(), {})
 
 # ---------------------------------------------------------------------------
 # Auxiliares
@@ -111,6 +124,7 @@ def test_o_fluxo_inteiro() -> None:
                 dateAdded="2026-11-25",
                 vendorProject="Drupal",
                 product="Core",
+                cwes=["CWE-19", "CWE-999"],
             ),
             item_kev(
                 cveID="CVE-2026-10004",
@@ -122,7 +136,7 @@ def test_o_fluxo_inteiro() -> None:
         ),
         {"CVE-2026-10001": em_bytes([aviso_ghsa(vulnerabilities=[faixa_ghsa("julia")])])},
     )
-    coleta = coletar(fonte, lambda: _AGORA)
+    coleta = coletar(fonte, _TEXTOS, lambda: _AGORA)
 
     modelo = coleta.modelo
     assert modelo.coletado_em == _AGORA
@@ -148,13 +162,21 @@ def test_o_fluxo_inteiro() -> None:
         motivos=(Motivo.PACOTE,),
         tecnologias=(Tecnologia.OUTRAS,),
         pacotes=(Pacote("julia", "exemplo", (Faixa("< 1.2.3", "1.2.3"),)),),
+        tipos=("desserializacao",),
+        resumo="O resumo.",
+        acao=Acao.ATUALIZAR,
+        sem_suporte=False,
     )
     assert (excluido.cve, excluido.motivos) == ("CVE-2026-10002", ())
+    # Tem CWE com verbete e resumo: o que falta é atingir quem programa.
+    assert (excluido.tipos, excluido.resumo, excluido.acao) == ((), None, None)
     assert (do_mapa.cve, do_mapa.motivos, do_mapa.tecnologias) == (
         "CVE-2026-10003",
         (Motivo.MAPA,),
         (Tecnologia.PHP,),
     )
+    assert (do_mapa.tipos, do_mapa.resumo, do_mapa.acao) == ((), None, Acao.AVISO)
+    assert modelo.glossario == (_VERBETE,)
     assert (a_conferir.cve, a_conferir.motivos) == ("CVE-2026-10004", ())
 
     pendencias = coleta.pendencias
@@ -164,10 +186,41 @@ def test_o_fluxo_inteiro() -> None:
     assert "Zyxel" in sem_uso
     assert not sem_uso & {"Cisco", "Drupal"}
 
+    de_texto = coleta.pendencias_de_texto
+    assert [item.cve for item in de_texto.a_explicar] == ["CVE-2026-10003"]
+    assert de_texto.a_rever == ()
+    assert de_texto.cwes_sem_decisao == ("CWE-999",)
+    assert de_texto.resumos_sem_item == ("CVE-2020-0001", "CVE-2026-10002")
+
+
+def test_o_resumo_de_outra_descricao_nao_vai_ao_modelo_e_fica_a_rever() -> None:
+    fonte = _Fonte(
+        catalogo_kev(item_kev(shortDescription="Outra.")),
+        {"CVE-2026-10001": em_bytes([aviso_ghsa()])},
+    )
+    coleta = coletar(fonte, _TEXTOS, lambda: _AGORA)
+    (item,) = coleta.modelo.itens
+    assert (item.tipos, item.resumo, item.acao) == (("desserializacao",), None, Acao.ATUALIZAR)
+    assert [pendente.cve for pendente in coleta.pendencias_de_texto.a_rever] == ["CVE-2026-10001"]
+
+
+@pytest.mark.parametrize(
+    ("textos", "resumo"),
+    [
+        pytest.param(_TEXTOS, "O resumo.", id="com-textos"),
+        pytest.param(_SEM_TEXTOS, None, id="sem-textos"),
+    ],
+)
+def test_explicar_nao_consulta(textos: Textos, resumo: str | None) -> None:
+    fonte = _Fonte(catalogo_kev(), {"CVE-2026-10001": em_bytes([aviso_ghsa()])})
+    (item,) = coletar(fonte, textos, lambda: _AGORA).modelo.itens
+    assert (item.resumo, item.acao) == (resumo, Acao.ATUALIZAR)
+    assert fonte.consultas == ["catálogo", "CVE-2026-10001"]
+
 
 def test_uma_consulta_por_cve_do_periodo_na_ordem_da_fonte() -> None:
     fonte = _Fonte(_catalogo(3))
-    coletar(fonte, lambda: _AGORA)
+    coletar(fonte, _TEXTOS, lambda: _AGORA)
     assert fonte.consultas == [
         "catálogo",
         "CVE-2026-20000",
@@ -184,7 +237,7 @@ def test_o_momento_da_coleta_e_anterior_a_primeira_consulta() -> None:
         vistas.append(len(fonte.consultas))
         return _AGORA
 
-    coletar(fonte, agora)
+    coletar(fonte, _TEXTOS, agora)
     assert vistas == [0]
     assert len(fonte.consultas) == 2
 
@@ -196,7 +249,7 @@ def test_o_momento_da_coleta_e_anterior_a_primeira_consulta() -> None:
 
 def test_aceita_900_cves() -> None:
     fonte = _Fonte(_catalogo(900))
-    assert len(coletar(fonte, lambda: _AGORA).modelo.itens) == 900
+    assert len(coletar(fonte, _TEXTOS, lambda: _AGORA).modelo.itens) == 900
     assert len(fonte.consultas) == 901
 
 
@@ -205,7 +258,7 @@ def test_recusa_901_cves_antes_da_primeira_consulta_ao_ghsa() -> None:
     with pytest.raises(
         ErroDeColeta, match=r"^avisos do GHSA: o período tem 901 CVEs, e o máximo é 900$"
     ):
-        coletar(fonte, lambda: _AGORA)
+        coletar(fonte, _TEXTOS, lambda: _AGORA)
     assert fonte.consultas == ["catálogo"]
 
 
@@ -217,7 +270,7 @@ def test_recusa_901_cves_antes_da_primeira_consulta_ao_ghsa() -> None:
 def test_o_catalogo_recusado_encerra_a_coleta() -> None:
     fonte = _Fonte(catalogo_kev(count=7))
     with pytest.raises(ErroDeColeta) as falha:
-        coletar(fonte, lambda: _AGORA)
+        coletar(fonte, _TEXTOS, lambda: _AGORA)
     assert falha.value.etapa is Etapa.CATALOGO
     assert fonte.consultas == ["catálogo"]
 
@@ -232,6 +285,6 @@ def test_o_catalogo_recusado_encerra_a_coleta() -> None:
 def test_os_avisos_de_uma_cve_que_falham_encerram_a_coleta(resposta: bytes | ErroDeColeta) -> None:
     fonte = _Fonte(_catalogo(3), {"CVE-2026-20001": resposta})
     with pytest.raises(ErroDeColeta) as falha:
-        coletar(fonte, lambda: _AGORA)
+        coletar(fonte, _TEXTOS, lambda: _AGORA)
     assert falha.value.etapa is Etapa.AVISOS
     assert fonte.consultas == ["catálogo", "CVE-2026-20000", "CVE-2026-20001"]
