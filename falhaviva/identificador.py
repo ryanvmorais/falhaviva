@@ -1,5 +1,5 @@
 """
-Reconhecimento de identificadores CVE, GHSA e CWE.
+Reconhecimento e ordem de identificadores CVE, GHSA e CWE.
 
 O identificador vem de fontes externas e vira nome de arquivo, endereço de página e parâmetro de
 consulta. Por isso a forma aceita é fechada: o que não casa inteiro com ela é recusado, sem
@@ -68,3 +68,38 @@ def eh_identificador_cwe(texto: str) -> bool:
         antes nem depois.
     """
     return _FORMA_CWE.fullmatch(texto) is not None
+
+
+# ---------------------------------------------------------------------------
+# Ordem
+# ---------------------------------------------------------------------------
+
+
+def ordem_da_cve(cve: str) -> tuple[int, int, str]:
+    """
+    Dá a chave da ordem de uma CVE.
+
+    Args:
+        cve (str): O identificador, já conferido.
+
+    Returns:
+        tuple[int, int, str]: O ano e a sequência como números e a CVE, que desempata duas
+        sequências iguais a menos dos zeros à esquerda.
+    """
+    _, ano, sequencia = cve.split("-")
+    return int(ano), int(sequencia), cve
+
+
+def ordem_do_cwe(cwe: str) -> tuple[int, str]:
+    """
+    Dá a chave da ordem de um CWE.
+
+    Args:
+        cwe (str): O identificador, já conferido.
+
+    Returns:
+        tuple[int, str]: O número e o CWE, que desempata dois números iguais a menos dos zeros à
+        esquerda.
+    """
+    _, numero = cwe.split("-")
+    return int(numero), cwe

@@ -1,0 +1,21 @@
+# =============================================================================
+# Glossário dos tipos de falha, com textos escritos para o projeto.
+#
+#   sem_verbete    CWEs genéricos demais para explicar algo, por decisão
+#   [[verbete]]    código estável, CWEs que reúne e, sob o idioma, os textos
+#
+# Verbetes em ordem de código, CWEs em ordem numérica. O tamanho máximo de cada texto e as regras
+# de escrita estão no guia de contribuição (CONTRIBUTING.md).
+# =============================================================================
+
+sem_verbete = ["CWE-19", "CWE-669"]
+
+[[verbete]]
+codigo = "travessia-de-diretorio"
+cwes = ["CWE-22", "CWE-23", "CWE-24", "CWE-35"]
+
+[verbete.pt]
+nome = "travessia de diretório"
+o_que_e = "O programa monta um caminho de arquivo com um dado recebido e não confere se o resultado continua dentro da pasta prevista."
+o_que_permite = "Ler ou gravar arquivos fora dessa pasta, como configurações e chaves; quando dá para gravar, pode chegar à execução de código."
+como_evitar = "Resolva o caminho completo e recuse o que sair da pasta base. Sempre que der, use um identificador próprio em vez do nome recebido."

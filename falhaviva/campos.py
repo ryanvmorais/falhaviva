@@ -1,5 +1,5 @@
 """
-Conferência de campo de um JSON que veio de fora.
+Conferência de campo de um JSON que veio de fora ou de um TOML do projeto.
 
 Cada função confere a presença, o tipo, o tamanho e os caracteres de um valor, e recusa o que não
 passa. Nada é cortado, limpo nem convertido: um dado fora da forma derruba a coleta.
@@ -70,10 +70,10 @@ def ler_json(corpo: bytes, etapa: Etapa) -> object:
 @dataclass(frozen=True, slots=True)
 class Leitor:
     """
-    Tira campos conferidos de um objeto JSON.
+    Tira campos conferidos de um objeto JSON ou de uma tabela TOML.
 
     Attributes:
-        valores (dict[str, object]): O objeto JSON, ainda sem conferência.
+        valores (dict[str, object]): O objeto, ainda sem conferência.
         etapa (Etapa): A etapa citada na falha.
         onde (str): O lugar do objeto na fonte (``"item 3"``, uma CVE conferida), citado na falha.
     """

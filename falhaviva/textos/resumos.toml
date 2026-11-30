@@ -1,0 +1,19 @@
+# =============================================================================
+# Resumos das vulnerabilidades que atingem quem programa, um por CVE.
+#
+#   descricao    impressão da descrição da fonte de que o resumo partiu
+#   maliciosa    só `true`: a fonte diz que uma versão maliciosa foi publicada, sem dar o CWE-506
+#   pt           o resumo
+#
+# Em ordem de CVE (ano e sequência como números). O tamanho máximo, o cálculo da impressão e as
+# regras de escrita estão no guia de contribuição (CONTRIBUTING.md).
+# =============================================================================
+
+[CVE-2026-45321]
+descricao = "33790297f99302cd"
+maliciosa = true
+pt = "Versões maliciosas dos pacotes do TanStack foram publicadas no npm para espalhar um programa que rouba credenciais."
+
+[CVE-2026-123158]
+descricao = "55c7635bcaff1f18"
+pt = "No Linux, um retorno tratado de forma errada pode permitir acesso sem autenticação."

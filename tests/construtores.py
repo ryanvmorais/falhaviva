@@ -1,7 +1,7 @@
 """
-Respostas mínimas e válidas das fontes, com um campo trocável por vez.
+Respostas das fontes e arquivos de textos, mínimos e válidos, com um campo trocável por vez.
 
-Os textos são inventados; nenhum catálogo real é versionado. Cada construtor monta a resposta
+Os textos são inventados; nenhum catálogo real é versionado. Cada construtor monta a forma
 aceita, que é o controle positivo, e recebe por nome o que o teste quer trocar.
 """
 
@@ -158,3 +158,128 @@ def aviso_ghsa(**campos: object) -> dict[str, object]:
         "vulnerabilities": [faixa_ghsa()],
     }
     return _trocar(base, campos)
+
+
+# ---------------------------------------------------------------------------
+# Textos
+# ---------------------------------------------------------------------------
+
+
+def _valor_em_toml(valor: object) -> str:
+    """
+    Escreve um valor em TOML.
+
+    Args:
+        valor (object): O valor; as tabelas saem na forma de uma linha só.
+
+    Returns:
+        str: O valor em TOML.
+    """
+    if isinstance(valor, dict):
+        pares = (f"{_valor_em_toml(chave)} = {_valor_em_toml(v)}" for chave, v in valor.items())
+        return "{" + ", ".join(pares) + "}"
+    if isinstance(valor, list):
+        return "[" + ", ".join(_valor_em_toml(item) for item in valor) + "]"
+    # Texto, número e booleano se escrevem em TOML como em JSON.
+    return json.dumps(valor, ensure_ascii=False)
+
+
+def em_toml(tabela: dict[str, object]) -> bytes:
+    """
+    Codifica uma tabela como um arquivo TOML.
+
+    Args:
+        tabela (dict[str, object]): A tabela da raiz.
+
+    Returns:
+        bytes: O TOML em UTF-8.
+    """
+    linhas = (
+        f"{_valor_em_toml(chave)} = {_valor_em_toml(valor)}\n" for chave, valor in tabela.items()
+    )
+    return "".join(linhas).encode()
+
+
+def textos_do_verbete(**campos: object) -> dict[str, object]:
+    """
+    Monta os textos de um verbete num idioma.
+
+    Args:
+        **campos (object): Os textos a trocar.
+
+    Returns:
+        dict[str, object]: Os textos.
+    """
+    base: dict[str, object] = {
+        "nome": "exemplo de falha",
+        "o_que_e": "O programa faz o que não devia.",
+        "o_que_permite": "Ler o que não devia.",
+        "como_evitar": "Confira antes.",
+    }
+    return _trocar(base, campos)
+
+
+def verbete(**campos: object) -> dict[str, object]:
+    """
+    Monta um verbete do glossário.
+
+    Args:
+        **campos (object): Os campos a trocar.
+
+    Returns:
+        dict[str, object]: O verbete.
+    """
+    base: dict[str, object] = {
+        "codigo": "exemplo",
+        "cwes": ["CWE-9", "CWE-22"],
+        "pt": textos_do_verbete(),
+    }
+    return _trocar(base, campos)
+
+
+def glossario(*verbetes: object, **campos: object) -> bytes:
+    """
+    Monta o arquivo do glossário.
+
+    Args:
+        *verbetes (object): Os verbetes. Sem nenhum, o glossário tem um ``verbete()``.
+        **campos (object): Os campos da raiz a trocar.
+
+    Returns:
+        bytes: O arquivo.
+    """
+    base: dict[str, object] = {
+        "sem_verbete": ["CWE-19", "CWE-669"],
+        "verbete": list(verbetes) or [verbete()],
+    }
+    return em_toml(_trocar(base, campos))
+
+
+def resumo(**campos: object) -> dict[str, object]:
+    """
+    Monta o resumo de uma CVE, partido da descrição do ``item_kev()``.
+
+    Args:
+        **campos (object): Os campos a trocar.
+
+    Returns:
+        dict[str, object]: O resumo, sem a marca ``maliciosa``.
+    """
+    base: dict[str, object] = {
+        "descricao": "df4bef4bd77886a1",
+        "pt": "O servidor de exemplo tem uma falha.",
+    }
+    return _trocar(base, campos)
+
+
+def resumos(**campos: object) -> bytes:
+    """
+    Monta o arquivo dos resumos.
+
+    Args:
+        **campos (object): O resumo de cada CVE a acrescentar ou trocar.
+
+    Returns:
+        bytes: O arquivo, com o resumo da CVE do ``item_kev()``.
+    """
+    return em_toml(_trocar({"CVE-2026-10001": resumo()}, campos))
