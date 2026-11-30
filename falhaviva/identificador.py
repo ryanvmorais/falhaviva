@@ -1,5 +1,5 @@
 """
-Reconhecimento de identificadores CVE.
+Reconhecimento de identificadores CVE, GHSA e CWE.
 
 O identificador vem de fontes externas e vira nome de arquivo, endereço de página e parâmetro de
 consulta. Por isso a forma aceita é fechada: o que não casa inteiro com ela é recusado, sem
@@ -15,6 +15,13 @@ import re
 # A forma do esquema oficial do CVE: ano de 4 dígitos e sequência de 4 a 19. A classe [0-9] é
 # explícita porque \d aceitaria dígitos de outros alfabetos.
 _FORMA_CVE = re.compile(r"CVE-[0-9]{4}-[0-9]{4,19}")
+
+# A forma documentada pelo GitHub: três grupos de 4, num alfabeto sem vogais nem caracteres que se
+# confundem.
+_FORMA_GHSA = re.compile(r"GHSA(?:-[23456789cfghjmpqrvwx]{4}){3}")
+
+# Os CWEs em uso têm até 4 dígitos; a folga de 2 não muda o que o identificador pode conter.
+_FORMA_CWE = re.compile(r"CWE-[0-9]{1,6}")
 
 # ---------------------------------------------------------------------------
 # Identificadores
@@ -33,3 +40,31 @@ def eh_identificador_cve(texto: str) -> bool:
         nada antes nem depois.
     """
     return _FORMA_CVE.fullmatch(texto) is not None
+
+
+def eh_identificador_ghsa(texto: str) -> bool:
+    """
+    Diz se um texto é, por inteiro, um identificador do GitHub Advisory Database.
+
+    Args:
+        texto (str): O texto a conferir, como veio da fonte.
+
+    Returns:
+        bool: ``True`` só quando o texto todo tem a forma ``GHSA-xxxx-xxxx-xxxx``, com o alfabeto
+        do GitHub e sem nada antes nem depois.
+    """
+    return _FORMA_GHSA.fullmatch(texto) is not None
+
+
+def eh_identificador_cwe(texto: str) -> bool:
+    """
+    Diz se um texto é, por inteiro, um identificador CWE.
+
+    Args:
+        texto (str): O texto a conferir, como veio da fonte.
+
+    Returns:
+        bool: ``True`` só quando o texto todo tem a forma ``CWE-N``, em maiúsculas e sem nada
+        antes nem depois.
+    """
+    return _FORMA_CWE.fullmatch(texto) is not None

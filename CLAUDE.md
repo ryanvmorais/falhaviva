@@ -49,7 +49,12 @@ Não há variável de ambiente: o projeto não lê nenhuma.
     dependency-review.yml     barra dependência vulnerável que o PR acrescenta
     pip-audit.yml             auditoria semanal do lock inteiro
 falhaviva/
-  identificador.py            reconhece um identificador CVE (forma fechada)
+  campos.py                   confere presença, tipo, tamanho e caracteres de um campo
+  erros.py                    a falha que derruba a coleta, com a etapa
+  ghsa.py                     lê os avisos do GHSA já baixados
+  identificador.py            reconhece identificadores CVE, GHSA e CWE (forma fechada)
+  kev.py                      lê o catálogo KEV já baixado
+  tecnologias.py              os códigos das tecnologias e os ecossistemas do GHSA
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
                               impessoalidade dos arquivos versionados
 specs/                        convenções e specs (requirements, design, tasks)

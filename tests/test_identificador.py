@@ -1,15 +1,19 @@
 """
-Testes do reconhecimento de identificadores CVE.
+Testes do reconhecimento de identificadores CVE, GHSA e CWE.
 
-Isolamento: função pura; nada é lido do disco nem da rede.
+Isolamento: funções puras; nada é lido do disco nem da rede.
 """
 
 import pytest
 
-from falhaviva.identificador import eh_identificador_cve
+from falhaviva.identificador import (
+    eh_identificador_cve,
+    eh_identificador_cwe,
+    eh_identificador_ghsa,
+)
 
 # ---------------------------------------------------------------------------
-# Identificadores
+# CVE
 # ---------------------------------------------------------------------------
 
 
@@ -50,3 +54,80 @@ def test_aceita_a_forma_oficial(texto: str) -> None:
 )
 def test_recusa_o_que_nao_e_por_inteiro_um_cve(texto: str) -> None:
     assert not eh_identificador_cve(texto)
+
+
+# ---------------------------------------------------------------------------
+# GHSA
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "GHSA-jfh8-c2jp-5v3q",
+        # Os 23 caracteres do alfabeto, em três posições.
+        "GHSA-2345-6789-cfgh",
+        "GHSA-jmpq-rvwx-2345",
+    ],
+)
+def test_aceita_a_forma_do_ghsa(texto: str) -> None:
+    assert eh_identificador_ghsa(texto)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "",
+        "CVE-2021-44228",
+        "ghsa-jfh8-c2jp-5v3q",
+        "GHSA-JFH8-c2jp-5v3q",
+        # Um caractere fora do alfabeto, em cada grupo.
+        "GHSA-afh8-c2jp-5v3q",
+        "GHSA-jfh8-c1jp-5v3q",
+        "GHSA-jfh8-c2jp-5v3l",
+        # Um caractere e um grupo a menos ou a mais.
+        "GHSA-jfh8-c2jp-5v3",
+        "GHSA-jfh8-c2jp-5v3qq",
+        "GHSA-jfh8-c2jp",
+        "GHSA-jfh8-c2jp-5v3q-5v3q",
+        # Texto antes ou depois: o endereço do aviso sai daqui.
+        "GHSA-jfh8-c2jp-5v3q/../x",
+        "../GHSA-jfh8-c2jp-5v3q",
+        "GHSA-jfh8-c2jp-5v3q\n",
+        " GHSA-jfh8-c2jp-5v3q",
+        "GHSA-jfh8-c2jp-5v3٢",
+    ],
+)
+def test_recusa_o_que_nao_e_por_inteiro_um_ghsa(texto: str) -> None:
+    assert not eh_identificador_ghsa(texto)
+
+
+# ---------------------------------------------------------------------------
+# CWE
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("texto", ["CWE-1", "CWE-502", "CWE-123456"])
+def test_aceita_a_forma_do_cwe(texto: str) -> None:
+    assert eh_identificador_cwe(texto)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "",
+        "CWE-",
+        "CWE-1234567",
+        "cwe-502",
+        "CWE 502",
+        "CWE-502a",
+        "NVD-CWE-noinfo",
+        "CWE-502/../x",
+        "xCWE-502",
+        "CWE-502\n",
+        " CWE-502",
+        "CWE-٥٠٢",
+    ],
+)
+def test_recusa_o_que_nao_e_por_inteiro_um_cwe(texto: str) -> None:
+    assert not eh_identificador_cwe(texto)
