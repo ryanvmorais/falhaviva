@@ -52,9 +52,9 @@ Os textos entram depois do código, para cada um já nascer sob a conferência. 
 
 ## Etapa 4 — Glossário
 
-- [ ] `falhaviva/textos/glossario.toml`: os 41 verbetes da seção "Glossário inicial" do design, escritos sem copiar nem traduzir a lista CWE, e os dois CWEs sem verbete. — RF-01, RNF-01, RNF-02, ADR-3
-- [ ] Conferência fora da suíte, contra o modelo de 30/11/2026: os 61 CWEs decididos e 91 itens com tipo. — RF-01, RF-02
-- [ ] Portão de qualidade.
+- [x] `falhaviva/textos/glossario.toml`: os 41 verbetes da seção "Glossário inicial" do design, escritos sem copiar nem traduzir a lista CWE, e os dois CWEs sem verbete. — RF-01, RNF-01, RNF-02, ADR-3
+- [x] Conferência fora da suíte, contra o modelo de 30/11/2026: os 61 CWEs decididos e 91 itens com tipo. — RF-01, RF-02
+- [x] Portão de qualidade. — 909 passed; ruff/black/mypy verdes; 100% de linhas e ramos de `falhaviva/`
 
 ## Etapa 5 — Resumos
 

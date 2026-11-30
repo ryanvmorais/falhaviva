@@ -11,6 +11,376 @@
 sem_verbete = ["CWE-19", "CWE-669"]
 
 [[verbete]]
+codigo = "alocacao-descontrolada"
+cwes = ["CWE-1325"]
+
+[verbete.pt]
+nome = "alocação descontrolada de memória"
+o_que_e = "Um pedido pode trazer milhares de itens pequenos, e a memória reservada para eles só cresce, porque nenhum limite vale para a soma."
+o_que_permite = "Esgotar a memória e derrubar o serviço. Se o programa não trata bem a falta de memória, pode abrir caminho para outras falhas, como a corrupção de dados."
+como_evitar = "Fixe um teto para o total de cada pedido, e não só para cada item, e confira-o antes de reservar. Limite também a memória do processo."
+
+[[verbete]]
+codigo = "assinatura-nao-conferida"
+cwes = ["CWE-347"]
+
+[verbete.pt]
+nome = "assinatura não conferida"
+o_que_e = "O programa usa o conteúdo de um token, de um pacote ou de uma atualização sem ter certeza de que a assinatura vale e de quem a fez."
+o_que_permite = "Passar um dado forjado por legítimo, como entrar com um token inventado ou instalar um pacote adulterado."
+como_evitar = "Confira a assinatura com uma biblioteca consolidada antes de usar o conteúdo, com a chave e o algoritmo definidos no programa, e não lidos do próprio dado. Recuse o que vier sem assinatura."
+
+[[verbete]]
+codigo = "autenticacao-falha"
+cwes = ["CWE-287", "CWE-290"]
+
+[verbete.pt]
+nome = "autenticação falha"
+o_que_e = "O programa tenta conferir quem faz o pedido, mas a conferência pode ser contornada ou confia em algo que dá para falsificar, como um cabeçalho ou um endereço de rede."
+o_que_permite = "Agir como outra pessoa, às vezes como quem administra, sem ter a credencial dela."
+como_evitar = "Use a autenticação do framework e negue por padrão. Não aceite como prova de identidade um valor que quem pede pode escolher. Teste a recusa com credencial vazia, de outro tipo e vencida."
+
+[[verbete]]
+codigo = "autorizacao-incorreta"
+cwes = ["CWE-639", "CWE-862", "CWE-863"]
+
+[verbete.pt]
+nome = "autorização incorreta"
+o_que_e = "O pedido chega a uma ação ou a um registro que não é de quem pediu, e nada no servidor o barra."
+o_que_permite = "Ler, mudar ou apagar dados de outras pessoas e usar funções restritas, às vezes só com a troca de um identificador."
+como_evitar = "Confira a permissão no servidor, a cada pedido, e busque o registro já filtrado por quem pede. Negue por padrão e teste cada ação com a conta de outra pessoa."
+
+[[verbete]]
+codigo = "canal-sem-protecao"
+cwes = ["CWE-420"]
+
+[verbete.pt]
+nome = "canal alternativo sem proteção"
+o_que_e = "A porta da frente pede credencial, mas uma rota de teste, uma porta de administração ou uma API antiga leva à mesma função e não pede, ou pede menos."
+o_que_permite = "Usar a função pelo caminho desprotegido e contornar as defesas do principal."
+como_evitar = "Proteja a própria função, e não só uma das entradas. Mantenha um inventário de rotas e portas e tire de produção as de teste e as antigas."
+
+[[verbete]]
+codigo = "codigo-dinamico"
+cwes = ["CWE-913"]
+
+[verbete.pt]
+nome = "código dinâmico sem controle"
+o_que_e = "Um dado recebido consegue mexer no que a linguagem monta durante a execução: chega a um atributo interno, troca uma função ou cria um objeto que não devia."
+o_que_permite = "Mudar o comportamento do programa e alcançar objetos internos dele, o que pode chegar à execução de código."
+como_evitar = "Liste os nomes que o dado pode alcançar e recuse o resto. Para avaliar expressões de usuários, use um interpretador feito para isso e isolado do programa, e não o avaliador da linguagem."
+
+[[verbete]]
+codigo = "codigo-malicioso"
+cwes = ["CWE-506"]
+
+[verbete.pt]
+nome = "código malicioso embutido"
+o_que_e = "Uma versão de um pacote, de uma extensão ou de uma ferramenta foi publicada com código que age contra quem a instala, muitas vezes depois da invasão de uma conta do projeto."
+o_que_permite = "Roubar credenciais da máquina ou da automação que usou a versão e, com elas, entrar em outros sistemas. Atualizar não desfaz o que já foi roubado."
+como_evitar = "Trave as versões num arquivo de lock, espere alguns dias antes de adotar uma versão nova e limite os scripts de instalação. Ao publicar, use credenciais de curta duração e dois fatores."
+
+[[verbete]]
+codigo = "condicao-de-corrida"
+cwes = ["CWE-362", "CWE-367"]
+
+[verbete.pt]
+nome = "condição de corrida"
+o_que_e = "O programa supõe que nada mais mexe naquele arquivo ou registro enquanto trabalha, mas outra operação, ao mesmo tempo, muda o que ele acabou de conferir ou grava por cima."
+o_que_permite = "Passar pela conferência com um estado e agir com outro: trocar um arquivo, repetir uma operação única ou corromper dados."
+como_evitar = "Junte a conferência e o uso numa operação só, com transação, trava ou operação atômica. Com arquivos, abra uma vez e confira o que foi aberto, e não o caminho."
+
+[[verbete]]
+codigo = "condicao-nao-verificada"
+cwes = ["CWE-252", "CWE-394", "CWE-754"]
+
+[verbete.pt]
+nome = "condição não verificada"
+o_que_e = "A operação falhou, respondeu algo fora do esperado ou encontrou uma situação rara, e o programa segue como se tudo tivesse dado certo."
+o_que_permite = "Levar o programa a um estado que ele não previu. Conforme o ponto, isso pula uma conferência de acesso, corrompe a memória ou derruba o serviço."
+como_evitar = "Confira todo retorno e trate como falha qualquer valor fora dos previstos. Teste as situações raras: resposta vazia, operação incompleta, instalação pela metade."
+
+[[verbete]]
+codigo = "conflito-de-interpretacao"
+cwes = ["CWE-436"]
+
+[verbete.pt]
+nome = "conflito de interpretação"
+o_que_e = "Duas partes do sistema leem o mesmo dado de formas diferentes: a que confere vê uma coisa, e a que usa vê outra."
+o_que_permite = "Esconder da conferência um dado que a outra parte aceita, como uma injeção que o filtro não reconhece."
+como_evitar = "Interprete o dado uma vez só, na entrada, e passe adiante o resultado já interpretado. Recuse o que é ambíguo, em vez de tentar corrigir."
+
+[[verbete]]
+codigo = "contrabando-de-requisicao"
+cwes = ["CWE-444"]
+
+[verbete.pt]
+nome = "contrabando de requisição HTTP"
+o_que_e = "Dois programas no mesmo caminho, como um proxy e a aplicação, discordam sobre onde uma requisição HTTP começa e termina ou sobre o que ela pede."
+o_que_permite = "Fazer passar pelo primeiro um pedido que ele não reconhece: contornar filtros e regras de acesso ou interferir nos pedidos de outras pessoas."
+como_evitar = "Mantenha o proxy e o servidor atualizados, recuse requisições ambíguas e prefira HTTP/2 no caminho inteiro. Na aplicação, não decida o acesso por um trecho que o proxy pode ler de outro jeito."
+
+[[verbete]]
+codigo = "controle-de-acesso-falho"
+cwes = ["CWE-284"]
+
+[verbete.pt]
+nome = "controle de acesso falho"
+o_que_e = "Uma função ou um dado que era para poucos fica ao alcance de quem não devia. É um tipo amplo, que reúne vários problemas de autenticação e de autorização."
+o_que_permite = "Ler, gravar ou executar o que deveria ser restrito; a gravidade depende da função exposta."
+como_evitar = "Negue por padrão e libere caso a caso, no servidor, num ponto por onde todo pedido passa. Teste cada função sem login e com uma conta sem permissão."
+
+[[verbete]]
+codigo = "csrf"
+cwes = ["CWE-352"]
+
+[verbete.pt]
+nome = "requisição forjada entre sites (CSRF)"
+o_que_e = "O programa aceita um pedido do navegador da vítima sem conferir se ele partiu do próprio site ou de outra página que ela abriu."
+o_que_permite = "Fazer a vítima executar ações sem perceber, só por visitar uma página: mudar dados, trocar configurações ou comandar uma ferramenta que roda na máquina dela."
+como_evitar = "Use a proteção contra CSRF do framework, cookies com SameSite e a conferência da origem do pedido. Não mude dados em resposta a um GET. Proteja também os servidores locais de desenvolvimento."
+
+[[verbete]]
+codigo = "dados-sem-cifra"
+cwes = ["CWE-311", "CWE-312"]
+
+[verbete.pt]
+nome = "dados sensíveis sem cifra"
+o_que_e = "Uma credencial ou um dado pessoal fica legível onde é guardado ou no caminho que percorre: quem chega lá não precisa de chave para ler."
+o_que_permite = "Ler o dado onde ele está ou por onde passa: no banco, num backup, num log ou na rede. Sem proteção no caminho, às vezes também alterá-lo."
+como_evitar = "Guarde senhas só com uma função de hash própria para senhas, cifre os outros segredos e use TLS em toda conexão, inclusive entre servidores internos. Não guarde o que não precisa."
+
+[[verbete]]
+codigo = "desserializacao-insegura"
+cwes = ["CWE-502"]
+
+[verbete.pt]
+nome = "desserialização insegura"
+o_que_e = "O programa reconstrói objetos a partir de dados recebidos, num formato que deixa os próprios dados escolherem quais objetos criar."
+o_que_permite = "Criar objetos que disparam ações ao serem montados, o que com frequência chega à execução de código no servidor."
+como_evitar = "Receba os dados num formato que só descreve valores, como JSON, e valide-os contra um esquema. Se o formato nativo for inevitável, confira uma assinatura antes de ler e aceite só uma lista fechada de tipos."
+
+[[verbete]]
+codigo = "entidade-externa-de-xml"
+cwes = ["CWE-611"]
+
+[verbete.pt]
+nome = "entidade externa de XML (XXE)"
+o_que_e = "O leitor de XML segue referências que o próprio documento faz a arquivos ou endereços de fora dele."
+o_que_permite = "Ler arquivos do servidor, fazê-lo enviar requisições a outros endereços, inclusive da rede interna, ou derrubá-lo."
+como_evitar = "Desligue no leitor as entidades externas e a DTD, que algumas bibliotecas deixam ligadas por padrão, ou use uma biblioteca que já as recuse. Se der, receba outro formato."
+
+[[verbete]]
+codigo = "entrada-nao-validada"
+cwes = ["CWE-20", "CWE-1287"]
+
+[verbete.pt]
+nome = "entrada não validada"
+o_que_e = "O código supõe que o dado recebido tem certo tipo, tamanho ou forma, e nada garante isso antes do uso."
+o_que_permite = "Levar o programa a um estado que ele não previu; conforme o ponto, contornar uma conferência, injetar código ou derrubar o serviço."
+como_evitar = "Confira tipo, tamanho, formato e faixa logo na entrada, no servidor, contra o que é aceito. Recuse o que não se encaixa, em vez de tentar limpar."
+
+[[verbete]]
+codigo = "erro-mal-tratado"
+cwes = ["CWE-755"]
+
+[verbete.pt]
+nome = "erro mal tratado"
+o_que_e = "Um erro acontece no meio da execução, e o programa continua com dados pela metade, não desfaz o que começou ou para num ponto inseguro."
+o_que_permite = "Provocar o erro de propósito e deixar o programa num estado inconsistente; conforme o ponto, derrubá-lo, expor dados ou corromper a memória."
+como_evitar = "Trate cada erro onde dá para decidir o que fazer, desfaça o que ficou incompleto e, na dúvida, interrompa a operação. Teste os caminhos de falha, como memória esgotada e conexão interrompida."
+
+[[verbete]]
+codigo = "escrita-fora-dos-limites"
+cwes = ["CWE-787"]
+
+[verbete.pt]
+nome = "escrita fora dos limites"
+o_que_e = "O programa erra o tamanho ou a posição e grava em memória que não pertence à área reservada para aquele dado."
+o_que_permite = "Corromper dados vizinhos: derrubar o programa, mudar o que ele faz e, em muitos casos, executar código."
+como_evitar = "Prefira linguagens que conferem os limites. Em C e C++, confira tamanho e posição antes de cada gravação, use funções com limite e rode os testes com os sanitizadores do compilador."
+
+[[verbete]]
+codigo = "estouro-de-inteiro"
+cwes = ["CWE-190"]
+
+[verbete.pt]
+nome = "estouro de inteiro"
+o_que_e = "Uma conta passa do maior valor que o tipo do número guarda, e o resultado dá a volta sem aviso: um número grande vira pequeno ou negativo."
+o_que_permite = "Enganar uma conferência de tamanho ou fazer o programa reservar menos memória do que vai usar, o que pode corromper a memória ou derrubar o serviço."
+como_evitar = "Confira os limites antes da conta, prefira operações que acusam o estouro e use um tipo em que o maior valor possível caiba. Desconfie de todo tamanho que vem de fora."
+
+[[verbete]]
+codigo = "exposicao-de-dados"
+cwes = ["CWE-200", "CWE-552"]
+
+[verbete.pt]
+nome = "exposição de dados"
+o_que_e = "Um dado interno sai por onde não devia: numa resposta, numa mensagem de erro ou num arquivo que se consegue abrir de fora."
+o_que_permite = "Ler código, configurações, credenciais ou dados pessoais, que podem abrir caminho para uma invasão maior."
+como_evitar = "Deixe fora da pasta pública o que não é para publicar, devolva só os campos necessários e não mostre erros internos. Não exponha à rede um servidor de desenvolvimento."
+
+[[verbete]]
+codigo = "falha-que-nao-bloqueia"
+cwes = ["CWE-636"]
+
+[verbete.pt]
+nome = "falha que não bloqueia"
+o_que_e = "Quando uma proteção não consegue decidir, por um erro ou por uma situação incomum, o programa libera em vez de negar ou cai num modo mais fraco."
+o_que_permite = "Contornar a proteção ao provocar ou aproveitar a situação em que ela falha."
+como_evitar = "Faça da recusa o padrão: só libere depois de uma conferência bem-sucedida. Trate erro, demora e resposta ausente como negativa e teste cada um desses casos."
+
+[[verbete]]
+codigo = "falta-de-autenticacao"
+cwes = ["CWE-306"]
+
+[verbete.pt]
+nome = "falta de autenticação"
+o_que_e = "Uma função que deveria ser restrita pode ser usada sem que o programa confira quem faz o pedido."
+o_que_permite = "Usar essa função sem se identificar; conforme o que ela faz, criar contas, ler dados ou executar comandos."
+como_evitar = "Exija autenticação em toda rota por padrão e liste as públicas uma a uma. Um teste que percorre as rotas sem login aponta a que ficou aberta. Endereço difícil de adivinhar não é proteção."
+
+[[verbete]]
+codigo = "inclusao-de-codigo"
+cwes = ["CWE-98", "CWE-829"]
+
+[verbete.pt]
+nome = "inclusão de código não confiável"
+o_que_e = "Parte do que o programa executa vem de fora do controle dele: o nome do arquivo sai de um dado recebido, como num include de PHP, ou o script é buscado num lugar sem garantia."
+o_que_permite = "Fazer o programa executar código de quem ataca ou um arquivo que não deveria ser executado."
+como_evitar = "Escolha o que carregar numa lista fixa, nunca pelo caminho recebido. Só carregue código de origem confiável, com versão travada e integridade conferida, e desligue a inclusão por endereço remoto."
+
+[[verbete]]
+codigo = "inicializacao-ausente"
+cwes = ["CWE-456", "CWE-824", "CWE-1419"]
+
+[verbete.pt]
+nome = "inicialização ausente ou incorreta"
+o_que_e = "O programa usa uma variável, um ponteiro ou outro recurso sem antes lhe dar um valor inicial correto."
+o_que_permite = "Aproveitar o valor que estava ali: ler restos de memória, levar o programa a um estado errado, derrubá-lo e, em alguns casos, executar código."
+como_evitar = "Dê um valor inicial a tudo já na declaração e, ao reaproveitar um recurso, limpe o estado anterior. Ligue os avisos do compilador e rode os testes com sanitizadores."
+
+[[verbete]]
+codigo = "injecao-de-codigo"
+cwes = ["CWE-94", "CWE-95"]
+
+[verbete.pt]
+nome = "injeção de código"
+o_que_e = "O programa monta código com um dado recebido e o executa, na linguagem em que foi escrito ou em outra que ele interpreta."
+o_que_permite = "Executar código com as permissões do programa: ler dados, mudar arquivos e até tomar o servidor."
+como_evitar = "Não passe dado recebido a funções que avaliam código, como o eval: escolha o comportamento numa lista fixa. Se executar código de terceiros for o propósito, isole-o num ambiente próprio."
+
+[[verbete]]
+codigo = "injecao-de-comando"
+cwes = ["CWE-77", "CWE-78", "CWE-88"]
+
+[verbete.pt]
+nome = "injeção de comando"
+o_que_e = "O programa monta um comando, ou os argumentos dele, com um dado recebido, e parte do dado passa a valer como comando ou como opção."
+o_que_permite = "Executar comandos no servidor com as permissões do programa ou mudar o que o comando previsto faz."
+como_evitar = "Prefira uma biblioteca ao comando. Se ele for inevitável, chame-o sem shell, com os argumentos numa lista, valide cada um e impeça que um valor seja lido como opção."
+
+[[verbete]]
+codigo = "injecao-de-sql"
+cwes = ["CWE-89"]
+
+[verbete.pt]
+nome = "injeção de SQL"
+o_que_e = "O programa monta uma consulta ao banco juntando texto com um dado recebido, e parte do dado passa a valer como SQL."
+o_que_permite = "Ler, mudar ou apagar dados do banco e contornar um login; conforme o banco e as permissões, chegar à execução de código."
+como_evitar = "Use sempre consultas parametrizadas. Nomes de tabela e de coluna, que não aceitam parâmetro, saem de uma lista fixa. Dê à conta do banco só as permissões de que o programa precisa."
+
+[[verbete]]
+codigo = "injecao-de-template"
+cwes = ["CWE-1336"]
+
+[verbete.pt]
+nome = "injeção de template"
+o_que_e = "O programa junta um dado recebido ao texto do template, e o motor o interpreta como instrução em vez de o mostrar como texto."
+o_que_permite = "Ler os dados que o template alcança e, em muitos motores, executar código no servidor."
+como_evitar = "Passe o dado como variável, nunca como parte do template. Se usuários precisam escrever templates, use um motor sem lógica ou um modo restrito e isole a execução."
+
+[[verbete]]
+codigo = "injecao-de-xml"
+cwes = ["CWE-91"]
+
+[verbete.pt]
+nome = "injeção de XML"
+o_que_e = "O programa monta um documento ou uma consulta em XML juntando texto com um dado recebido, e parte do dado passa a valer como estrutura."
+o_que_permite = "Mudar o sentido do documento: acrescentar ou trocar elementos, contornar uma conferência ou alcançar outras falhas do programa que o lê."
+como_evitar = "Monte o XML com uma biblioteca que escapa os valores, nunca juntando texto. Valide o dado antes e confira o documento contra um esquema."
+
+[[verbete]]
+codigo = "link-simbolico"
+cwes = ["CWE-61"]
+
+[verbete.pt]
+nome = "link simbólico seguido"
+o_que_e = "O caminho que o programa abre parece um arquivo comum, mas outra pessoa pôs ali um link simbólico, e a operação acontece em outro lugar."
+o_que_permite = "Levar um programa com mais permissões a ler, gravar ou mudar um arquivo que quem ataca não alcançaria; pode chegar ao controle do sistema."
+como_evitar = "Abra com a opção que recusa links, confira o arquivo já aberto e não trabalhe com privilégio em pastas em que outras pessoas gravam. Crie arquivos temporários com a função própria da linguagem."
+
+[[verbete]]
+codigo = "lista-de-bloqueio-incompleta"
+cwes = ["CWE-184"]
+
+[verbete.pt]
+nome = "lista de bloqueio incompleta"
+o_que_e = "O filtro barra as formas perigosas em que alguém pensou, e o mesmo valor, escrito de outro jeito, passa."
+o_que_permite = "Passar pela proteção com o que a lista não previu e chegar à falha que ela deveria barrar, como uma injeção."
+como_evitar = "Liste o que é permitido e recuse o resto. Ponha o dado numa forma única antes de o conferir e corrija a causa: a lista de bloqueio serve, no máximo, de reforço."
+
+[[verbete]]
+codigo = "origem-nao-conferida"
+cwes = ["CWE-346"]
+
+[verbete.pt]
+nome = "origem não conferida"
+o_que_e = "O programa confia no remetente sem prova: basta o pedido ou a mensagem dizer de onde veio, ou nem isso."
+o_que_permite = "Fazer uma página maliciosa agir em nome de quem a visita ou passar um dado falso por um de origem confiável."
+como_evitar = "Compare a origem com uma lista fixa, por igualdade e não por trecho. No CORS, nunca libere qualquer origem junto com credenciais. Confira também em WebSocket e em postMessage."
+
+[[verbete]]
+codigo = "privilegio-excessivo"
+cwes = ["CWE-266"]
+
+[verbete.pt]
+nome = "privilégio excessivo"
+o_que_e = "O programa dá a uma pessoa, a um processo ou a uma tarefa mais permissões do que a função exige."
+o_que_permite = "Usar essas permissões para fazer o que deveria ser restrito, até executar comandos como administrador do sistema."
+como_evitar = "Dê só a permissão que cada função exige e abra mão da mais alta assim que ela deixar de ser necessária. Separe a parte privilegiada num componente pequeno, que confere cada pedido."
+
+[[verbete]]
+codigo = "reflexao-insegura"
+cwes = ["CWE-470"]
+
+[verbete.pt]
+nome = "reflexão insegura"
+o_que_e = "O nome da classe ou do método a chamar chega no próprio pedido, e o programa carrega o que vier."
+o_que_permite = "Criar objetos ou chamar métodos que não estavam previstos; conforme as classes disponíveis, chegar à execução de código."
+como_evitar = "Use o nome recebido só como chave de uma lista fixa de classes e métodos, e recuse o que não está nela. Tire do programa as bibliotecas sem uso, que ampliam o que dá para alcançar."
+
+[[verbete]]
+codigo = "ssrf"
+cwes = ["CWE-918"]
+
+[verbete.pt]
+nome = "requisição forjada no servidor (SSRF)"
+o_que_e = "O servidor faz uma requisição a um endereço que um dado recebido escolhe ou altera, sem limitar os destinos."
+o_que_permite = "Alcançar, por meio do servidor, serviços internos que não são expostos, como painéis, bancos e o serviço de metadados da nuvem, que pode entregar credenciais."
+como_evitar = "Escolha o destino numa lista fixa. Se o endereço vier de fora, confira o IP resolvido e conecte-se a ele, recuse redes internas, não siga redirecionamentos e restrinja também a saída na rede."
+
+[[verbete]]
+codigo = "tamanho-inconsistente"
+cwes = ["CWE-130"]
+
+[verbete.pt]
+nome = "tamanho inconsistente"
+o_que_e = "O programa acredita no tamanho que o dado diz ter, e o conteúdo é maior ou menor do que isso."
+o_que_permite = "Ler memória além do dado, que pode trazer senhas e dados de outras pessoas, gravar fora da área reservada ou derrubar o serviço."
+como_evitar = "Antes de usar o tamanho declarado, compare-o com o recebido e com um teto, e recuse quando não bate. Depois de descomprimir, use o tamanho que de fato saiu."
+
+[[verbete]]
 codigo = "travessia-de-diretorio"
 cwes = ["CWE-22", "CWE-23", "CWE-24", "CWE-35"]
 
@@ -19,3 +389,33 @@ nome = "travessia de diretório"
 o_que_e = "O programa monta um caminho de arquivo com um dado recebido e não confere se o resultado continua dentro da pasta prevista."
 o_que_permite = "Ler ou gravar arquivos fora dessa pasta, como configurações e chaves; quando dá para gravar, pode chegar à execução de código."
 como_evitar = "Resolva o caminho completo e recuse o que sair da pasta base. Sempre que der, use um identificador próprio em vez do nome recebido."
+
+[[verbete]]
+codigo = "upload-perigoso"
+cwes = ["CWE-434"]
+
+[verbete.pt]
+nome = "upload de arquivo perigoso"
+o_que_e = "O programa aceita um arquivo enviado sem restringir o tipo, e o servidor ou o navegador pode executá-lo."
+o_que_permite = "Enviar um script e fazê-lo rodar no servidor, o que costuma dar o controle dele, ou servir um arquivo malicioso a outras pessoas."
+como_evitar = "Aceite só os tipos previstos, conferidos pelo conteúdo, e limite o tamanho. Dê ao arquivo um nome próprio e guarde-o fora da pasta pública ou em outro domínio, onde nada é executado."
+
+[[verbete]]
+codigo = "uso-apos-liberacao"
+cwes = ["CWE-416"]
+
+[verbete.pt]
+nome = "uso após liberação"
+o_que_e = "Depois de devolver uma área de memória, uma parte do programa ainda guarda o endereço dela e o usa, quando ali pode já estar outro dado."
+o_que_permite = "Derrubar o programa, ler dados que passaram a ocupar a área ou, se quem ataca controla o que entra nela, executar código."
+como_evitar = "Prefira linguagens que gerenciam a memória ou conferem o tempo de vida. Em C e C++, defina um dono para cada área, anule a referência ao liberar e rode os testes com sanitizadores."
+
+[[verbete]]
+codigo = "xss"
+cwes = ["CWE-79"]
+
+[verbete.pt]
+nome = "script injetado na página (XSS)"
+o_que_e = "O programa põe um dado recebido na página sem o tratar para aquele ponto do HTML, e o navegador o executa como script."
+o_que_permite = "Agir dentro do site no navegador da vítima: ler o que ela vê, usar a sessão dela e fazer pedidos em nome dela."
+como_evitar = "Deixe ligado o escape automático do framework e não monte HTML juntando texto. Se precisar aceitar HTML, passe-o por um sanitizador mantido. Uma Content Security Policy serve de reforço."
