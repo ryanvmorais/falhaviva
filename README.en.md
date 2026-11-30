@@ -8,7 +8,7 @@
 
 **FalhaViva is a dashboard of the vulnerabilities that are already being exploited and affect people who write software**, explained in Portuguese and in English, built from public data.
 
-> **Status:** under construction. The repository collects and classifies the data; the dashboard is not online.
+> **Status:** under construction. The repository collects, classifies and explains the data; the dashboard is not online.
 
 ## Where the data comes from
 
@@ -18,11 +18,11 @@
 | [GitHub Advisory Database](https://github.com/advisories)                          | Which packages each vulnerability affects | [CC BY 4.0](https://github.com/github/advisory-database) |
 | [CVE Program](https://www.cve.org/)                                                | The identifier of each vulnerability      | [Terms of use](https://www.cve.org/Legal/TermsOfUse)     |
 
-The project is not affiliated with CISA, GitHub or MITRE. It only reads public sources: it does not scan systems and does not publish exploit code. CVE is a trademark of MITRE.
+The project is not affiliated with CISA, GitHub or MITRE. It only reads public sources: it does not scan systems and does not publish exploit code. CVE and CWE are trademarks of MITRE.
 
 ## Collecting the data
 
-The `coletar` (collect) command downloads the KEV catalog, queries the GitHub Advisory Database once per vulnerability, classifies each one and writes a JSON file. It covers what entered the catalog since December 1, 2025, and the collection takes a few minutes.
+The `coletar` (collect) command downloads the KEV catalog, queries the GitHub Advisory Database once per vulnerability, classifies each one, explains those that affect people who write software and writes a JSON file. It covers what entered the catalog since December 1, 2025, and the collection takes a few minutes.
 
 It needs a GitHub token in the `GITHUB_TOKEN` variable. A [fine-grained access token](https://github.com/settings/personal-access-tokens/new) with no permissions is enough: every token can already read public repositories.
 
@@ -37,13 +37,35 @@ mkdir -p dados
 uv run python -m falhaviva coletar --saida dados/modelo.json
 ```
 
-At the end, the command shows the counts per technology and what needs checking in the vendor map. If a step fails, nothing is written, and the file that already existed stays as it was.
+At the end, the command shows the counts per technology and what needs checking in the vendor map and in the texts. If a step fails, nothing is written, and the file that already existed stays as it was.
 
 | Exit code | What it means                                                                  |
 | --------- | ------------------------------------------------------------------------------ |
-| `0`       | The model was written, even with items to check                                |
+| `0`       | The model was written, even with items to check or to explain                  |
 | `1`       | A step failed; the message says which, and the previous file is left untouched |
 | `2`       | Wrong command-line argument                                                    |
+
+## What the model explains
+
+Each vulnerability that affects people who write software brings, besides the data from the sources, four fields:
+
+| Field                       | What it holds                                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `tipos` (types)             | The types of the flaw, the main one first; empty when the source gives no CWE that the glossary explains  |
+| `resumo` (summary)          | What the flaw allows, in Portuguese; empty without a summary written for the source's current description |
+| `acao` (action)             | What to do, as one of the four codes in the next table                                                    |
+| `sem_suporte` (unsupported) | Whether the source warns that the product may be out of support                                           |
+
+| Action                  | What it means                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `conter` (contain)      | Remove the malicious version, rotate the exposed credentials and only then update              |
+| `atualizar` (update)    | Update the package to the fixed version                                                        |
+| `sem-correcao` (no fix) | Check the advisory: the GitHub Advisory Database records no fix for the package                |
+| `aviso` (advisory)      | Look for the fixed versions, if any, in the advisory the source points to: there is no package |
+
+The file also holds the `glossario` (glossary), with one entry for each type of flaw in use: what it is, what it allows an attacker to do and how to avoid it in code.
+
+The summaries and the glossary entries are written in Portuguese for the project and reviewed before they go in; nothing is generated or translated during the collection. To propose or fix one, see [the contribution guide](CONTRIBUTING.md#propondo-um-resumo-ou-um-verbete).
 
 ## Development
 
@@ -75,4 +97,4 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a v
 
 ## License
 
-Code under [Apache-2.0](LICENSE). The data follows each source's license, in the table above.
+The project's code and texts are under [Apache-2.0](LICENSE). The data follows each source's license, in the table under [Where the data comes from](#where-the-data-comes-from).

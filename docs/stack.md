@@ -4,7 +4,9 @@ Cada tecnologia que sustenta o FalhaViva: o que faz, por que foi escolhida no lu
 
 ```text
 Fontes públicas (KEV e GHSA, pela API do GitHub)
-  └─► coleta (urllib) ─► classificação (mapa.py) ─► modelo em JSON
+  └─► coleta (urllib) ─► classificação (mapa.py) ─► explicação ─► modelo em JSON
+                                                        ▲
+Textos do projeto (textos/*.toml, por tomllib) ─────────┘
 
 Código (falhaviva/ + tests/)
   └─► portão local (.githooks/pre-commit): ruff · black · mypy · pytest
@@ -80,6 +82,30 @@ Os avisos revisados que ligam uma CVE a um pacote, com as faixas de versões afe
 **Estudar:** aviso revisado, não revisado e retirado; ecossistema; faixa de versões.
 
 **Docs:** <https://docs.github.com/rest/security-advisories/global-advisories>
+
+---
+
+## Textos e explicação
+
+### tomllib
+
+Lê o glossário e os resumos, dois arquivos TOML versionados. É da biblioteca-padrão e já recusa a tabela repetida.
+
+**Por que este:** os textos são prosa. Num módulo Python, cada frase seria quebrada em pedaços de 100 colunas; em JSON, não haveria comentário. No TOML, a frase cabe numa linha, e quem contribui não edita código (ADR-1 da spec 002).
+
+**Estudar:** tabela, array de tabelas (`[[verbete]]`) e leitura contra escrita de TOML (o `tomllib` só lê).
+
+**Docs:** <https://docs.python.org/3.15/library/tomllib.html>
+
+### CWE
+
+A lista da MITRE de tipos de fraqueza de software. O KEV dá os códigos CWE de cada item, e o glossário do projeto reúne os que são o mesmo erro para quem programa.
+
+**Por que este:** é o código que a fonte já traz. O projeto cita só o código e escreve os próprios textos, porque os termos de uso pedem o copyright e a licença em cada cópia e não tratam de tradução (RNF-02 e ADR-3 da spec 002).
+
+**Estudar:** CVE contra CWE, e os níveis da lista (categoria, classe, base e variante).
+
+**Docs:** <https://cwe.mitre.org/>
 
 ---
 
