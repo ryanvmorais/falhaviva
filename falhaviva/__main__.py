@@ -1,0 +1,195 @@
+"""
+Comando do projeto: ``python -m falhaviva coletar --saida CAMINHO``.
+
+Lê o token de leitura do GitHub na variável ``GITHUB_TOKEN``, coleta, grava o modelo e mostra o
+relatório. O código de saída é 0 no sucesso, 1 na falha de uma etapa e 2 no argumento errado.
+"""
+
+import argparse
+import os
+import sys
+import time
+from collections import Counter
+from collections.abc import Iterable, Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+
+from falhaviva.coleta import Coleta, coletar
+from falhaviva.erros import ErroDeColeta, Etapa
+from falhaviva.modelo import gravar
+from falhaviva.rede import Cliente
+from falhaviva.tecnologias import Tecnologia
+
+# ---------------------------------------------------------------------------
+# Constantes
+# ---------------------------------------------------------------------------
+
+_VARIAVEL_DO_TOKEN = "GITHUB_TOKEN"  # noqa: S105 - é o nome da variável, não o token
+
+_SUCESSO = 0
+_FALHA = 1
+
+# ---------------------------------------------------------------------------
+# Relatório
+# ---------------------------------------------------------------------------
+
+
+def _linha(texto: str) -> str:
+    """
+    Escreve uma linha do relatório que tem dado de fonte.
+
+    O log do GitHub Actions lê como comando a linha que começa por ``::`` e a que tem ``##[`` em
+    qualquer ponto. O marcador tira o dado do começo da linha, e o espaço desfaz a segunda forma.
+
+    Args:
+        texto (str): O texto da linha, já sem caractere de controle.
+
+    Returns:
+        str: A linha.
+    """
+    return f"- {texto.replace('##[', '## [')}"
+
+
+def _bloco(titulo: str, textos: Iterable[str]) -> list[str]:
+    """
+    Escreve um bloco do relatório: o título, com a contagem, e uma linha por texto.
+
+    Args:
+        titulo (str): O título.
+        textos (Iterable[str]): O texto de cada linha.
+
+    Returns:
+        list[str]: As linhas, com uma em branco antes.
+    """
+    linhas = [_linha(texto) for texto in textos]
+    return ["", f"{titulo}: {len(linhas)}", *linhas]
+
+
+def montar_relatorio(coleta: Coleta) -> str:
+    """
+    Monta o relatório de uma coleta.
+
+    Args:
+        coleta (Coleta): O resultado da coleta.
+
+    Returns:
+        str: O relatório, com as contagens e o que há a conferir no mapa.
+    """
+    modelo = coleta.modelo
+    pendencias = coleta.pendencias
+    atingem = [item for item in modelo.itens if item.atinge]
+    por_tecnologia = Counter(tecnologia for item in atingem for tecnologia in item.tecnologias)
+
+    linhas = [
+        f"Itens desde {modelo.cobertura_desde.isoformat()}: {len(modelo.itens)}",
+        f"Atingem quem programa: {len(atingem)}",
+        _linha(f"catálogo {modelo.catalogo.versao}"),
+        "",
+        # Um item com mais de uma tecnologia conta em cada uma.
+        "Por tecnologia:",
+        *(f"- {tecnologia}: {por_tecnologia[tecnologia]}" for tecnologia in Tecnologia),
+    ]
+    linhas += _bloco(
+        "A conferir, sem pacote nem regra do mapa",
+        (f"{item.cve}: {item.fabricante}: {item.produto}" for item in pendencias.a_conferir),
+    )
+    linhas += _bloco(
+        "Regras do mapa sem uso",
+        (
+            f"{regra.fabricante}: {regra.produto}" if regra.produto else regra.fabricante
+            for regra in pendencias.regras_sem_uso
+        ),
+    )
+    linhas += _bloco("Ecossistemas desconhecidos", pendencias.ecossistemas_desconhecidos)
+    return "\n".join(linhas)
+
+
+# ---------------------------------------------------------------------------
+# Comando
+# ---------------------------------------------------------------------------
+
+
+def _ler_argumentos(argumentos: Sequence[str] | None) -> Path:
+    """
+    Lê a linha de comando. Um argumento errado encerra o processo com o código 2.
+
+    Args:
+        argumentos (Sequence[str] | None): Os argumentos, ou ``None`` para os do processo.
+
+    Returns:
+        Path: O caminho do arquivo de saída.
+    """
+    leitor = argparse.ArgumentParser(
+        prog="python -m falhaviva",
+        description="Painel de vulnerabilidades (CVEs) exploradas que atingem quem programa.",
+        allow_abbrev=False,
+    )
+    comandos = leitor.add_subparsers(required=True, metavar="comando")
+    comando = comandos.add_parser(
+        "coletar",
+        help="coleta os dados públicos e grava o modelo em JSON",
+        description=f"Coleta os dados públicos com o token da variável {_VARIAVEL_DO_TOKEN}.",
+        allow_abbrev=False,
+    )
+    comando.add_argument(
+        "--saida",
+        required=True,
+        type=Path,
+        metavar="CAMINHO",
+        help="o arquivo JSON a gravar, numa pasta que já existe",
+    )
+    saida: Path = leitor.parse_args(argumentos).saida
+    return saida
+
+
+def _executar(saida: Path) -> Coleta:
+    """
+    Confere o que dá para conferir sem rede, coleta e grava.
+
+    Args:
+        saida (Path): O caminho do arquivo de saída.
+
+    Returns:
+        Coleta: O resultado, já gravado.
+
+    Raises:
+        ErroDeColeta: Se uma etapa falhar.
+    """
+    token = os.environ.get(_VARIAVEL_DO_TOKEN)
+    if not token:
+        raise ErroDeColeta(Etapa.PREPARO, f"falta a variável {_VARIAVEL_DO_TOKEN}")
+    # Sem isto, a falta da pasta só apareceria na gravação, depois de minutos de consultas.
+    if not saida.parent.is_dir():
+        raise ErroDeColeta(Etapa.PREPARO, "a pasta do arquivo de saída não existe")
+    if saida.is_dir():
+        raise ErroDeColeta(Etapa.PREPARO, "o caminho de saída é uma pasta")
+
+    cliente = Cliente(token, relogio=time.monotonic, esperar=time.sleep)
+    coleta = coletar(cliente, lambda: datetime.now(UTC))
+    gravar(coleta.modelo, saida)
+    return coleta
+
+
+def main(argumentos: Sequence[str] | None = None) -> int:
+    """
+    Roda o comando.
+
+    Args:
+        argumentos (Sequence[str] | None, optional): Os argumentos da linha de comando. Padrão:
+            ``None``, que usa os do processo.
+
+    Returns:
+        int: O código de saída.
+    """
+    saida = _ler_argumentos(argumentos)
+    try:
+        coleta = _executar(saida)
+    except ErroDeColeta as erro:
+        print(f"Falha na coleta: {erro}", file=sys.stderr)
+        return _FALHA
+    print(montar_relatorio(coleta))
+    return _SUCESSO
+
+
+if __name__ == "__main__":
+    sys.exit(main())
