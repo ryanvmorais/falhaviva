@@ -20,11 +20,15 @@ venv/
 coverage.xml
 htmlcov/
 
-# --- 4. SEGREDOS E CONFIGURAÇÃO LOCAL ---
+# --- 4. DADOS COLETADOS ---
+# Saída do comando `coletar`: gerada de fontes públicas, e cada coleta a refaz inteira.
+/dados/
+
+# --- 5. SEGREDOS E CONFIGURAÇÃO LOCAL ---
 # Segredo de verdade mora no cofre do CI (secrets do GitHub), nunca num arquivo do repositório.
 .env
 
-# --- 5. EDITOR E SISTEMA OPERACIONAL ---
+# --- 6. EDITOR E SISTEMA OPERACIONAL ---
 # Preferências do editor e arquivos do sistema, pessoais de cada máquina.
 .idea/
 .vscode/

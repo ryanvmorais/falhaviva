@@ -1,6 +1,6 @@
 ---
 feature: Coleta dos dados públicos e classificação do que atinge quem programa
-status: em andamento
+status: concluído
 date: 2026-11-30
 related: []
 origin: conception

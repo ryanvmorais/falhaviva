@@ -8,7 +8,7 @@
 
 **FalhaViva is a dashboard of the vulnerabilities that are already being exploited and affect people who write software**, explained in Portuguese and in English, built from public data.
 
-> **Status:** under construction. The repository holds the project's foundation; the dashboard is not online.
+> **Status:** under construction. The repository collects and classifies the data; the dashboard is not online.
 
 ## Where the data comes from
 
@@ -19,6 +19,31 @@
 | [CVE Program](https://www.cve.org/)                                                | The identifier of each vulnerability      | [Terms of use](https://www.cve.org/Legal/TermsOfUse)     |
 
 The project is not affiliated with CISA, GitHub or MITRE. It only reads public sources: it does not scan systems and does not publish exploit code. CVE is a trademark of MITRE.
+
+## Collecting the data
+
+The `coletar` (collect) command downloads the KEV catalog, queries the GitHub Advisory Database once per vulnerability, classifies each one and writes a JSON file. It covers what entered the catalog since December 1, 2025, and the collection takes a few minutes.
+
+It needs a GitHub token in the `GITHUB_TOKEN` variable. A [fine-grained access token](https://github.com/settings/personal-access-tokens/new) with no permissions is enough: every token can already read public repositories.
+
+```bash
+# Read the token without showing it on screen or saving it to the history
+read -rs GITHUB_TOKEN && export GITHUB_TOKEN
+
+# Create the destination folder: the command writes the file but does not create the folder
+mkdir -p dados
+
+# Collect, classify and write the model
+uv run python -m falhaviva coletar --saida dados/modelo.json
+```
+
+At the end, the command shows the counts per technology and what needs checking in the vendor map. If a step fails, nothing is written, and the file that already existed stays as it was.
+
+| Exit code | What it means                                                                  |
+| --------- | ------------------------------------------------------------------------------ |
+| `0`       | The model was written, even with items to check                                |
+| `1`       | A step failed; the message says which, and the previous file is left untouched |
+| `2`       | Wrong command-line argument                                                    |
 
 ## Development
 

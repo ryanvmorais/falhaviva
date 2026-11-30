@@ -8,7 +8,7 @@
 
 **O FalhaViva é um painel das vulnerabilidades que já estão sendo exploradas e atingem quem programa**, com explicação em português e em inglês, a partir de dados públicos.
 
-> **Status:** em construção. O repositório tem a fundação do projeto; o painel não está no ar.
+> **Status:** em construção. O repositório coleta e classifica os dados; o painel não está no ar.
 
 ## De onde vêm os dados
 
@@ -19,6 +19,31 @@
 | [Programa CVE](https://www.cve.org/)                                                  | O identificador de cada vulnerabilidade    | [Termos de uso](https://www.cve.org/Legal/TermsOfUse)    |
 
 O projeto não tem vínculo com a CISA, o GitHub nem a MITRE. Ele só lê fontes públicas: não escaneia sistemas e não publica código de exploração. CVE é marca da MITRE.
+
+## Coletar os dados
+
+O comando `coletar` baixa o catálogo KEV, consulta o GitHub Advisory Database uma vez por vulnerabilidade, classifica cada uma e grava um arquivo JSON. Ele cobre o que entrou no catálogo desde 1º de dezembro de 2025, e a coleta leva alguns minutos.
+
+Ele precisa de um token do GitHub na variável `GITHUB_TOKEN`. Basta um [token de acesso fine-grained](https://github.com/settings/personal-access-tokens/new) sem nenhuma permissão: todo token já lê os repositórios públicos.
+
+```bash
+# Leia o token sem mostrá-lo na tela nem gravá-lo no histórico
+read -rs GITHUB_TOKEN && export GITHUB_TOKEN
+
+# Crie a pasta de destino: o comando grava o arquivo, mas não cria a pasta
+mkdir -p dados
+
+# Colete, classifique e grave o modelo
+uv run python -m falhaviva coletar --saida dados/modelo.json
+```
+
+No fim, o comando mostra as contagens por tecnologia e o que há a conferir no mapa de fabricantes. Se uma etapa falhar, nada é gravado, e o arquivo que já existia fica como estava.
+
+| Código de saída | O que quer dizer                                                         |
+| --------------- | ------------------------------------------------------------------------ |
+| `0`             | O modelo foi gravado, mesmo com itens a conferir                         |
+| `1`             | Uma etapa falhou; a mensagem diz qual, e o arquivo anterior fica intacto |
+| `2`             | Argumento errado na linha de comando                                     |
 
 ## Desenvolvimento
 
