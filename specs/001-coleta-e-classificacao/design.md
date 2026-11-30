@@ -230,6 +230,13 @@ Nada é renomeado nem removido; `eh_identificador_cve` continua igual.
 7. **Ordem dos itens (RF-09):** o texto da CVE desempata duas sequências iguais a menos dos zeros à esquerda, que a forma aceita permite. Sem isso, a ordem delas seria a da fonte.
 8. **Momentos no JSON (RF-09):** saem em UTC, com milissegundos e `Z` (`2026-11-27T18:03:12.573Z`), sempre da mesma largura; o resto da fração é cortado.
 9. **Gravação (RF-10):** o arquivo temporário nasce com nome aleatório, e um nome que já existe é recusado em vez de sobrescrito. A pasta de destino precisa existir.
+10. **Conexão que não se completa (RF-11):** toda falha de conexão é passageira (nome não resolvido, recusa, corte, TLS interrompido), e não só a interrupção e o tempo esgotado. A exceção é o certificado recusado, que falha na hora. Um corpo menor que o `Content-Length` conta como conexão interrompida.
+11. **Prazo (RNF-02):** os 30 segundos são conferidos a cada bloco lido, e cada operação da conexão tem limite próprio de 10 segundos, porque a biblioteca-padrão não interrompe uma leitura pelo prazo total. Os cabeçalhos gastam o prazo, mas ele só é conferido quando o corpo começa.
+12. **`Retry-After` e cota (RF-11):** só vale o `Retry-After` em segundos; uma data falha na hora, como a espera maior que o teto. Um 429 que não informa a cota espera 60 segundos, e a espera pedida vale mesmo com a cota zerada. Num 5xx, valem as esperas crescentes.
+13. **Teste da rede (RF-12):** no lugar do abridor falso, só a conexão é trocada (`tests/servidor.py`). O abridor, os tratadores e o `http.client` são os de verdade, e o token é conferido no pedido que sairia da máquina.
+14. **Etapa de preparo (RF-10):** o `ErroDeColeta` ganhou a etapa `preparo`, do token e do caminho de saída. A pasta de destino é conferida antes da primeira consulta, e a falta dela é código 1.
+15. **Relatório (RF-08):** além do `- ` no começo, um `##[` num dado de fonte sai como `## [`. O runner do GitHub Actions lê `##[` como comando em qualquer ponto da linha; o modelo leva o texto da fonte, sem essa troca.
+16. **Layout da coleta (RF-10):** `coleta.py` devolve o modelo e as pendências, e a gravação fica em `__main__.py`. O momento da coleta é o de antes da primeira consulta.
 
 ## Notas de implementação
 
@@ -240,3 +247,4 @@ Nada é renomeado nem removido; `eh_identificador_cve` continua igual.
 - **Etapas 3 e 4:** 148 sabotagens (comparação, precedência e regras do mapa, classificação, pendências, montagem, serialização e gravação), todas vistas falhando; o cruzamento por teste não achou nenhum dos 98 testes novos que elas não derrubem.
 - **Defeito achado antes do commit:** na primeira versão da gravação, a limpeza do temporário apagava um arquivo de outro com o mesmo nome. O teste que pede a recusa pegou, e a limpeza passou a valer só para o arquivo que a própria gravação criou.
 - **Classificação dos dados reais, fora da suíte, em 30/11/2026:** as 238 regras dão as contagens da seção "Mapa inicial" (100 itens em 37 semanas, 34 com os dois motivos e 66 só com o mapa), sem item a conferir, regra sem uso nem ecossistema desconhecido. Classificar leva 0,18 s, levantar as pendências, 0,16 s, e o modelo tem 339 KB.
+- **Etapas 5 e 6:** 150 sabotagens (abridor, pedido, julgamento da resposta, novas tentativas, teto, prazo, token, encadeamento, comando e relatório), todas vistas falhando. O cruzamento por teste mostrou dois que as 148 primeiras não derrubavam, o do token no tempo esgotado e o do token no certificado recusado; as duas últimas sabotagens são para eles. Os 166 testes novos foram vistos falhando.

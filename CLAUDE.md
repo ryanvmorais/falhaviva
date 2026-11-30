@@ -35,7 +35,7 @@ uvx --exclude-newer "7 days" zizmor .github/workflows
 uv lock --upgrade-package <pacote>
 ```
 
-Não há variável de ambiente: o projeto não lê nenhuma.
+A coleta lê uma variável de ambiente, `GITHUB_TOKEN`: um token de leitura do GitHub.
 
 ## Arquitetura
 
@@ -49,14 +49,17 @@ Não há variável de ambiente: o projeto não lê nenhuma.
     dependency-review.yml     barra dependência vulnerável que o PR acrescenta
     pip-audit.yml             auditoria semanal do lock inteiro
 falhaviva/
+  __main__.py                 o comando `coletar`: token, relatório e código de saída
   campos.py                   confere presença, tipo, tamanho e caracteres de um campo
   classificacao.py            decide o que atinge quem programa e levanta as pendências
+  coleta.py                   encadeia as etapas, do catálogo ao modelo
   erros.py                    a falha que derruba a coleta, com a etapa
   ghsa.py                     lê os avisos do GHSA já baixados
   identificador.py            reconhece identificadores CVE, GHSA e CWE (forma fechada)
   kev.py                      lê o catálogo KEV já baixado
   mapa.py                     as regras de inclusão e de exclusão por fabricante e produto
   modelo.py                   monta, serializa e grava o modelo de dados
+  rede.py                     cliente HTTPS restrito à API do GitHub
   tecnologias.py              os códigos das tecnologias e os ecossistemas do GHSA
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
                               impessoalidade dos arquivos versionados
