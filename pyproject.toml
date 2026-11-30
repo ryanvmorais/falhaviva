@@ -1,0 +1,113 @@
+# =============================================================================
+# Configuração do projeto (PEP 621): aplicação gerenciada com uv, sem pacote publicado.
+#
+#   [project]                 metadados; sem dependência de runtime
+#   [dependency-groups] dev   ferramentas de lint, formatação, tipos e testes
+#   [tool.*]                  configuração de uv, ruff, black, mypy, coverage e pytest
+#
+# As versões exatas de todo o grafo ficam no uv.lock (`uv lock`); as linhas abaixo são só
+# pisos.
+# =============================================================================
+
+[project]
+name = "falhaviva"
+# O projeto não tem versão numerada: nada é publicado como pacote nem como release. O campo existe
+# porque a PEP 621 o exige.
+version = "0.0.0"
+description = "Painel de vulnerabilidades (CVEs) exploradas que atingem quem programa."
+readme = "README.md"
+# Aplicação que só roda no CI do próprio projeto: uma versão de Python, a estável mais nova.
+requires-python = ">=3.15"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Ryan Morais" }]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/ryanvmorais/falhaviva"
+Issues = "https://github.com/ryanvmorais/falhaviva/issues"
+
+[dependency-groups]
+dev = [
+    # Lint, formatação e tipos.
+    "ruff>=0.17.6",
+    "black>=26.10.1",
+    "mypy>=2.4.1",
+    # Testes e cobertura.
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
+
+# --- Resolução (uv) ----------------------------------------------------------
+[tool.uv]
+# Aplicação: o uv não empacota nem instala o projeto; o pacote é importado da raiz.
+package = false
+# O `uv lock` só aceita uma versão publicada há pelo menos uma semana: o mesmo cooldown do
+# Dependabot, para que uma versão sequestrada costume ser retirada antes de chegar ao lock. Uma
+# correção de segurança mais nova entra, só para o pacote dela, por `exclude-newer-package`.
+exclude-newer = "7 days"
+# Piso sem teto: um uv antigo que não entende a duração relativa acima falha com mensagem clara,
+# em vez de resolver sem corte.
+required-version = ">=0.13"
+
+# --- Lint (ruff) -------------------------------------------------------------
+[tool.ruff]
+# 100 colunas: cabe um diff lado a lado sem quebrar a maior parte das assinaturas anotadas.
+line-length = 100
+# A mesma versão do requires-python.
+target-version = "py315"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, pyupgrade, bugbear, flake8-simplify, flake8-comprehensions,
+# ruff-native, pydocstyle (D213 pelo nome: a convenção google o desliga) e flake8-bandit
+# (segurança).
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF", "D", "D213", "S"]
+ignore = [
+    "D212",  # a docstring abre com `"""` sozinho e o resumo vem na linha seguinte (D213)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# O nome do teste diz o que ele prova (D103), e o `assert` é a forma do pytest (S101).
+"tests/**" = ["D103", "S101"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["falhaviva"]
+
+[tool.ruff.lint.pydocstyle]
+# Seções do Google (`Args:`, `Returns:`, `Raises:`), como nas docstrings.
+convention = "google"
+
+# --- Formatação (black) ------------------------------------------------------
+[tool.black]
+line-length = 100
+target-version = ["py315"]
+
+# --- Tipos (mypy, strict) ----------------------------------------------------
+[tool.mypy]
+python_version = "3.15"
+strict = true
+# O `strict` deixa estes de fora; o conjunto pega bug real com pouco ruído.
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
+# Os testes também são tipados: são pequenos o bastante para isso sair barato.
+files = ["falhaviva", "tests"]
+
+# --- Cobertura (pytest-cov) --------------------------------------------------
+# Fora da rodada padrão do `pytest`: `uv run pytest --cov` mede.
+[tool.coverage.run]
+source = ["falhaviva"]
+# Mede também os ramos (o `else` que nunca rodou), não só as linhas.
+branch = true
+
+# O relatório mostra só o que falta: as linhas sem teste de cada arquivo, sem listar os completos.
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+# --- Testes (pytest) ---------------------------------------------------------
+[tool.pytest]
+strict = true  # strict_config, strict_markers, strict_xfail, strict_parametrization_ids
+addopts = ["-ra", "--durations=15"]  # os 15 testes mais lentos fecham toda rodada
+testpaths = ["tests"]  # o `pytest` sem argumento não desce em .venv/
+pythonpath = ["."]  # o pacote não é instalado (package = false): os testes o importam da raiz
+filterwarnings = ["error"]  # aviso vira falha; uma exceção pontual vem com o motivo
