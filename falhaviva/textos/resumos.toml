@@ -29,13 +29,29 @@ pt = "Consultas TKEY podem permitir causar negação de serviço à distância."
 descricao = "813b75adcbcd96c6"
 pt = "Com a invocação dinâmica de métodos ativada, uma injeção de comando pode permitir executar código à distância."
 
+[CVE-2018-14634]
+descricao = "ea036b30e2af65c1"
+pt = "Um estouro de inteiro pode permitir que um usuário local sem privilégios, com acesso a um binário SUID ou privilegiado, eleve os próprios privilégios."
+
 [CVE-2019-1068]
 descricao = "19f7f7561d1c34b3"
 pt = "Pode permitir executar código à distância, com a conta de serviço do mecanismo de banco de dados do SQL Server."
 
+[CVE-2021-22175]
+descricao = "48d982255eba45ed"
+pt = "Permite forjar requisições a partir do servidor quando as requisições de webhooks à rede interna estão ativadas."
+
 [CVE-2021-23758]
 descricao = "7435cefe159c2be1"
 pt = "A desserialização de dados não confiáveis pode permitir executar código à distância, por meio de classes .NET quaisquer."
+
+[CVE-2021-39935]
+descricao = "82d2d5314f56ee39"
+pt = "Pode permitir que usuários externos não autorizados façam requisições a partir do servidor, pela API de CI Lint."
+
+[CVE-2022-0492]
+descricao = "fcfdcf9656d25caa"
+pt = "Uma autenticação incorreta pode permitir elevar privilégios pelo recurso release_agent dos cgroups v1."
 
 [CVE-2022-0995]
 descricao = "f0822f5fb761f0d4"
@@ -49,6 +65,42 @@ pt = "Dados sensíveis guardados sem cifra podem permitir que alguém com acesso
 descricao = "91dc1f1a807210ce"
 pt = "Permite acessar, alterar ou apagar qualquer arquivo sem autenticação, se o nome de usuário da vítima for conhecido e ela não tiver uma chave de assinatura configurada."
 
+[CVE-2024-21182]
+descricao = "df5589e158b66ed6"
+pt = "Pode permitir que alguém sem autenticação, com acesso à rede por T3 ou IIOP, comprometa o WebLogic Server e acesse dados críticos ou todos os dados ao alcance dele."
+
+[CVE-2024-27199]
+descricao = "4a32e6d9001d3ce5"
+pt = "Uma travessia de diretório pode permitir a execução de ações limitadas de administrador."
+
+[CVE-2025-2749]
+descricao = "91b142ae7554cab1"
+pt = "Uma travessia de diretório pode permitir que o Staging Sync Server de um usuário autenticado envie dados quaisquer para locais indicados por caminhos relativos."
+
+[CVE-2025-8110]
+descricao = "46bcf8ff64ee74be"
+pt = "O tratamento incorreto de links simbólicos na API PutContents pode permitir executar código."
+
+[CVE-2025-11953]
+descricao = "382143736a4a5e55"
+pt = "Pode permitir que alguém na rede, sem autenticação, rode executáveis por meio do servidor de desenvolvimento Metro. No Windows, também é possível executar comandos do shell."
+
+[CVE-2025-14847]
+descricao = "a432f6cae6d88de0"
+pt = "Pode permitir que um cliente sem autenticação leia memória não inicializada do servidor, por tamanhos inconsistentes em cabeçalhos comprimidos com Zlib."
+
+[CVE-2025-31125]
+descricao = "bd39033fd03d728a"
+pt = "Expõe o conteúdo de arquivos não permitidos. Só atinge aplicações que expõem o servidor de desenvolvimento do Vite à rede por configuração explícita."
+
+[CVE-2025-32432]
+descricao = "6e07326920770ef7"
+pt = "Uma injeção de código permite executar código à distância."
+
+[CVE-2025-34291]
+descricao = "aa1507894dfa90ab"
+pt = "Um CORS permissivo demais e um cookie com SameSite=None permitem que uma página maliciosa faça requisições com credenciais, o que pode levar, pelos tokens obtidos, à execução de código e ao controle do sistema."
+
 [CVE-2025-39682]
 descricao = "18a028d5ba6b4412"
 pt = "Na recepção de TLS, um registro de tamanho zero escapa do tratamento previsto, o que pode fazer os registros seguintes serem processados com suposições erradas de cópia e de fila."
@@ -57,13 +109,49 @@ pt = "Na recepção de TLS, um registro de tamanho zero escapa do tratamento pre
 descricao = "1b6dac964989f2d9"
 pt = "Uma condição de corrida permite gravações simultâneas no mesmo socket AF_ALG, o que mistura os dados de forma imprevisível e deixa o estado interno do socket inconsistente."
 
+[CVE-2025-49113]
+descricao = "54f1740752108aa1"
+pt = "A desserialização de dados não confiáveis permite que usuários autenticados executem código à distância, porque um parâmetro da URL não é validado."
+
+[CVE-2025-54068]
+descricao = "6dd65c4686d605c0"
+pt = "Em cenários específicos, uma injeção de código pode permitir executar comandos à distância, sem autenticação."
+
+[CVE-2025-54313]
+descricao = "e98dd6ae10eaa4ba"
+pt = "A instalação de um pacote afetado executa um arquivo que inicia um programa malicioso no Windows."
+
+[CVE-2025-55182]
+descricao = "9ceaacd5ffc23eca"
+pt = "Pode permitir executar código à distância, sem autenticação, por uma falha na decodificação dos dados enviados às React Server Functions."
+
+[CVE-2025-58360]
+descricao = "f607dd611df854d9"
+pt = "Ao aceitar XML na operação GetMap do WMS, pode permitir que quem ataca defina entidades externas na requisição."
+
 [CVE-2025-62593]
 descricao = "9347e89ed45a4078"
 pt = "Pode permitir executar código à distância. Quem usa o Ray como ferramenta de desenvolvimento pode estar exposto a ataques por meio do Firefox e do Safari."
 
+[CVE-2025-68461]
+descricao = "584e6b0e62d6d49f"
+pt = "Permite injetar script na página por meio da tag animate de um documento SVG."
+
+[CVE-2025-68613]
+descricao = "54afabe21ff2d6b6"
+pt = "A avaliação de expressões dos fluxos de trabalho permite executar código à distância."
+
+[CVE-2026-0770]
+descricao = "6e17d652206fa379"
+pt = "A inclusão de funcionalidade de origem não confiável permite executar código à distância nas instalações afetadas."
+
 [CVE-2026-5430]
 descricao = "57b483e436df34b6"
 pt = "Uma travessia de diretório pode permitir o envio de arquivos sem restrição e levar à execução de código à distância."
+
+[CVE-2026-9082]
+descricao = "b7adbc70eab882e2"
+pt = "Uma injeção de SQL pela API de abstração de banco de dados pode permitir elevar privilégios e executar código à distância."
 
 [CVE-2026-9198]
 descricao = "7be96e94441894de"
@@ -77,13 +165,41 @@ pt = "Em versões afetadas de vários produtos da Atlassian, pode permitir que a
 descricao = "4485b78c692791f9"
 pt = "Pode resultar em criação, alteração ou exclusão não autorizada de dados críticos e em acesso indevido a eles ou a todos os dados ao alcance do produto."
 
+[CVE-2026-24061]
+descricao = "bf496ce2ccb2e380"
+pt = "Uma injeção de argumento no telnetd pode permitir contornar a autenticação à distância."
+
+[CVE-2026-31431]
+descricao = "edb3cf03b369ece0"
+pt = "A transferência incorreta de um recurso entre contextos pode permitir elevar privilégios."
+
+[CVE-2026-33017]
+descricao = "c2cee6b37013f057"
+pt = "Uma injeção de código pode permitir construir fluxos públicos sem autenticação."
+
+[CVE-2026-33634]
+descricao = "553f408f366333cf"
+pt = "Um código malicioso embutido pode dar a quem ataca acesso a tudo no ambiente de CI/CD: tokens, chaves SSH, credenciais de nuvem, senhas de banco e configurações sensíveis em memória."
+
+[CVE-2026-34197]
+descricao = "21a1935a9ae07414"
+pt = "A validação incorreta da entrada permite injetar código."
+
 [CVE-2026-34486]
 descricao = "47c05c83ccfa92c3"
 pt = "A falta de cifra em dados sensíveis permite contornar o EncryptInterceptor. Pode ser combinada com a CVE-2025-24813."
 
+[CVE-2026-39987]
+descricao = "87552dff8339b8f4"
+pt = "Permite que alguém sem autenticação obtenha acesso ao shell e execute comandos quaisquer do sistema."
+
 [CVE-2026-40217]
 descricao = "19d02071649602d6"
 pt = "Um canal alternativo sem proteção pode permitir executar código à distância, por meio da reescrita de bytecode."
+
+[CVE-2026-41940]
+descricao = "e8f85c157e5c1e0f"
+pt = "Uma falha no fluxo de login permite que alguém à distância, sem autenticação, acesse o painel de controle."
 
 [CVE-2026-42016]
 descricao = "e8debd6dede24a37"
@@ -92,6 +208,18 @@ pt = "Permite elevar privilégios, porque a conferência olha a assinatura ou o 
 [CVE-2026-42018]
 descricao = "7ea92db601b494f3"
 pt = "Pode entregar um token interno de usuário anônimo a quem não se autenticou, com o acesso anônimo desativado, e assim possivelmente expor recursos sensíveis."
+
+[CVE-2026-42208]
+descricao = "c0333fe3a122cc0d"
+pt = "Permite ler dados do banco do proxy e possivelmente alterá-los, o que leva ao acesso não autorizado ao proxy e às credenciais que ele gerencia."
+
+[CVE-2026-42271]
+descricao = "557fb2ee855c914d"
+pt = "Pode permitir que qualquer usuário autenticado, mesmo com uma chave de poucos privilégios, execute comandos na máquina que hospeda o LiteLLM."
+
+[CVE-2026-45247]
+descricao = "f981f07f8872ec64"
+pt = "A desserialização de um objeto PHP preparado, recebido em um cookie, pode permitir executar código à distância, sem autenticação."
 
 [CVE-2026-45321]
 descricao = "33790297f99302cd"
@@ -102,6 +230,18 @@ pt = "Versões maliciosas dos pacotes do TanStack foram publicadas no npm para e
 descricao = "9e7b5811a7490d4b"
 pt = "Pode permitir a alteração indevida de dados mantidos no cache de páginas. Combinada com outras duas falhas, pode servir para instalar webshells PHP e executar comandos como root."
 
+[CVE-2026-48027]
+descricao = "02cd1c08b91291af"
+pt = "Uma versão maliciosa da extensão foi publicada. Ela baixava um código ofuscado que podia coletar credenciais do disco e da memória."
+
+[CVE-2026-48172]
+descricao = "37d8f166e24d7a70"
+pt = "Permite que qualquer conta de usuário do cPanel execute scripts com privilégios de root, por meio do plugin da área do usuário."
+
+[CVE-2026-48282]
+descricao = "bcea2a80038003a1"
+pt = "Uma travessia de diretório pode levar à execução de código com as permissões do usuário atual."
+
 [CVE-2026-48356]
 descricao = "49ef52759a6c4882"
 pt = "O envio de arquivos de tipo perigoso pode resultar em execução de código com as permissões do usuário atual e, possivelmente, em controle da conta ou da sessão da vítima."
@@ -109,6 +249,18 @@ pt = "O envio de arquivos de tipo perigoso pode resultar em execução de códig
 [CVE-2026-48710]
 descricao = "4ae236f19cd54d26"
 pt = "Pode permitir injetar caminhos na parte do host, o que leva, por exemplo, ao desvio da autenticação que depende do caminho da URL reconstruída. Pode ser combinada com a CVE-2026-42271."
+
+[CVE-2026-48907]
+descricao = "f6a77fe2870c4329"
+pt = "Pode permitir enviar e executar código PHP, por meio da criação de perfis do editor para usuários não autenticados."
+
+[CVE-2026-48908]
+descricao = "e40bbb00326bd8e9"
+pt = "Permite que usuários sem autenticação enviem quaisquer arquivos, o que leva ao envio e à execução de código PHP."
+
+[CVE-2026-48939]
+descricao = "542dde4351a1ef66"
+pt = "Permite enviar quaisquer arquivos pelo recurso de anexos, o que leva ao envio e à execução de código PHP."
 
 [CVE-2026-49869]
 descricao = "d9130d5f68cd298a"
@@ -122,6 +274,22 @@ pt = "No alvo SNAT do ebtables, a reescrita de um endereço ARP permite gravar f
 descricao = "1d92135511868605"
 pt = "Pode permitir elevar privilégios pelo subsistema de rede IPv6 do kernel, o que pode atingir vários produtos que usam Linux."
 
+[CVE-2026-54420]
+descricao = "b30eb4be16ca0da9"
+pt = "Em hospedagem compartilhada com CloudLinux/CageFS, um link simbólico permite que um usuário com acesso por FTP ou web shell eleve privilégios até root."
+
+[CVE-2026-55255]
+descricao = "b7f110f87435e96a"
+pt = "Permite que alguém autenticado execute qualquer fluxo de outro usuário, a partir do identificador desse fluxo."
+
+[CVE-2026-56290]
+descricao = "ae1a9c8ab300ab06"
+pt = "O envio de quaisquer arquivos sem autenticação pode permitir executar código à distância."
+
+[CVE-2026-56291]
+descricao = "8e1840c319a62a4e"
+pt = "Permite enviar quaisquer arquivos sem autenticação, o que pode incluir executáveis e levar à execução de código à distância."
+
 [CVE-2026-59822]
 descricao = "493ad871bae0e4ef"
 pt = "No endpoint MCP, pode permitir que alguém sem autenticação abra uma sessão autenticada com um token qualquer."
@@ -129,6 +297,14 @@ pt = "No endpoint MCP, pode permitir que alguém sem autenticação abra uma ses
 [CVE-2026-60004]
 descricao = "ac0afb423f6769bf"
 pt = "Permite que alguém com permissão de escrita no repositório use um patch malicioso para executar comandos com a conta de serviço do Gitea."
+
+[CVE-2026-60137]
+descricao = "bdb1d5ca878acc54"
+pt = "Permite injetar SQL quando um plugin ou tema repassa dados não confiáveis a um parâmetro. Combinada com a CVE-2026-63030, pode permitir executar código à distância, sem autenticação, em instalações padrão."
+
+[CVE-2026-63030]
+descricao = "d258d73ad0210738"
+pt = "Um conflito de interpretação pode permitir injetar SQL e chegar à execução de código à distância. Pode ser combinada com a CVE-2026-60137."
 
 [CVE-2026-63077]
 descricao = "ab08ae615cc1d062"
