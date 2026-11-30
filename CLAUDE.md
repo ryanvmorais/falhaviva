@@ -1,0 +1,105 @@
+# CLAUDE.md
+
+Orientação para o Claude Code (claude.ai/code) ao trabalhar neste repositório.
+
+## Visão geral
+
+O FalhaViva é um painel das vulnerabilidades (CVEs) que já estão sendo exploradas e atingem quem programa, em português e em inglês. O pacote `falhaviva/` cuida da coleta e da classificação dos dados públicos e produz um modelo de dados independente da página. O projeto não escaneia sistemas de ninguém.
+
+## Comandos
+
+```bash
+# Cria ou atualiza o ambiente a partir do pyproject.toml + uv.lock (inclui o grupo dev)
+uv sync
+
+# Liga o hook de pre-commit versionado (uma vez por clone)
+git config core.hooksPath .githooks
+
+# O portão de qualidade, na mesma ordem do hook e do CI
+uv run ruff check .
+uv run black --check .
+uv run mypy
+uv run pytest --cov
+
+# Formata o que você mudou (o portão só confere)
+uv run black .
+
+# Um arquivo de teste, depois um teste só
+uv run pytest tests/test_identificador.py
+uv run pytest tests/test_identificador.py::test_aceita_a_forma_oficial
+
+# Auditoria dos workflows, como o job `workflows` do CI
+uvx --exclude-newer "7 days" zizmor .github/workflows
+
+# Sobe um pacote no lock (o cooldown de 7 dias do [tool.uv] vale aqui também)
+uv lock --upgrade-package <pacote>
+```
+
+Não há variável de ambiente: o projeto não lê nenhuma.
+
+## Arquitetura
+
+```text
+.githooks/pre-commit          portão local: a mesma sequência do job `qualidade` do CI
+.github/
+  dependabot.yml              uv + github-actions, semanal, cooldown de 7 dias
+  workflows/
+    ci.yml                    qualidade, seguranca (pip-audit) e workflows (zizmor)
+    codeql.yml                CodeQL de actions e python
+    dependency-review.yml     barra dependência vulnerável que o PR acrescenta
+    pip-audit.yml             auditoria semanal do lock inteiro
+falhaviva/
+  identificador.py            reconhece um identificador CVE (forma fechada)
+tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
+                              impessoalidade dos arquivos versionados
+specs/                        convenções e specs (requirements, design, tasks)
+docs/stack.md                 o que cada ferramenta faz e por que está aqui
+```
+
+### Vai mexer em… leia antes
+
+| Vai mexer em…                  | Leia antes                                                          |
+| ------------------------------ | ------------------------------------------------------------------- |
+| um workflow                    | a seção "Mudando um workflow" do [CONTRIBUTING.md](CONTRIBUTING.md) |
+| uma ferramenta ou uma versão   | [docs/stack.md](docs/stack.md)                                      |
+| um texto sobre vulnerabilidade | a seção "Convenções" do [CONTRIBUTING.md](CONTRIBUTING.md)          |
+
+### Não regredir
+
+- ⚠️ Dado de fonte externa que vira nome de arquivo, endereço ou consulta passa antes por conferência de forma fechada (`eh_identificador_cve`), sem limpeza nem conversão.
+- ⚠️ Toda Action fixada por **SHA completo** com `# vX.Y.Z`: o repositório exige (`sha_pinning_required`), e um `uses:` por tag faz o workflow falhar.
+- ⚠️ Runner sempre `ubuntu-26.04`, nunca `ubuntu-latest`.
+- ⚠️ `permissions:` de leitura no topo; cada job declara só o que usa.
+- ⚠️ Todo `setup-uv` com `version: latest-known`: sem ele, a Action instala o uv mais novo do dia, fora da espera de 7 dias.
+- ⚠️ O nome do job `Qualidade` é check obrigatório da `main`: renomeá-lo trava todo PR.
+- ⚠️ O `dependency-review` **não** é check obrigatório, de propósito: uma CVE publicada depois de o PR abrir não pode travar o PR que a corrige.
+- ⚠️ O `[tool.uv] exclude-newer = "7 days"` e o `--exclude-newer "7 days"` dos `uvx` são o cooldown contra versão sequestrada; não os tire para "pegar a versão de hoje" (correção de segurança entra por `exclude-newer-package`).
+
+## Convenções
+
+- **Idioma:** projeto educativo em português. Código, identificadores, comentários, docstrings, commits, branches e documentação em **português**. Exceções: keywords, nomes impostos por ferramenta (`test_` do pytest, dunders), termos técnicos sem tradução natural (API, CVE, CI, SHA, lock) e as seções das docstrings no padrão Google (`Args:`, `Returns:`, `Raises:`), que o ruff confere.
+- **README bilíngue:** `README.md` em português e `README.en.md`, a tradução fiel, mudam no mesmo commit.
+- **Formatação:** black, 100 colunas. O hook e o CI só conferem.
+- **Docstrings:** estilo Google, resumo na linha seguinte ao `"""` (D213).
+- **Tipos:** mypy strict em `falhaviva/` e `tests/`; um `# type: ignore` só com o código do erro.
+- **Commits:** Conventional Commits; os PRs entram por squash.
+- **Versão:** o projeto não tem versão numerada nem tag; o `version` do `pyproject.toml` existe só porque a PEP 621 o exige.
+- **Python:** uma versão só, a 3.15 (`.python-version`, `requires-python`, ruff, black e mypy andam juntos).
+
+## Testes
+
+- Todo teste novo ou mudado é **visto falhando uma vez** antes do commit: quebre a linha que ele protege, rode, desfaça. O PR diz o que foi quebrado.
+- Teste negativo ("não acontece X") vem com o controle positivo e confere que o caminho rodou.
+- Nenhum teste fala com a rede real, e nenhum espera de verdade (sleep, backoff, timeout).
+- `filterwarnings = ["error"]`: um aviso vira falha; uma exceção pontual vem com o motivo.
+- Cobertura é medida (com ramos), sem meta numérica.
+
+## Specs
+
+O que não é trivial nasce como spec em [specs/](specs/) (requirements → design → tasks) antes do código; as convenções estão em [specs/README.md](specs/README.md).
+
+## Dependências
+
+- Nenhuma dependência de runtime: só a biblioteca-padrão.
+- As ferramentas ficam em `[dependency-groups] dev` só com piso (`>=`); o `uv.lock` trava o grafo.
+- As ferramentas de linha de comando do CI (pip-audit, zizmor) rodam por `uvx`, fora do lock, com o mesmo cooldown.
