@@ -45,7 +45,7 @@ from falhaviva.paginas.idiomas import ETIQUETAS, Idioma
 from falhaviva.paginas.inicio import semanas_da_inicial
 from falhaviva.paginas.interface import Interface, textos_dos_verbetes
 from falhaviva.paginas.marcacao import Marcado, html
-from falhaviva.paginas.moldura import Folha, Site
+from falhaviva.paginas.moldura import ESPACO, Folha, Site
 from falhaviva.paginas.registro import (
     QUADRO_DA_FALHA,
     SEMANAS,
@@ -119,7 +119,8 @@ def _abertura(item: Item, modelo: Modelo, interface: Interface) -> Marcado:
         t'<div class="abertura"><div class="coluna">'
         t'<p><a class="alvo" href="{_caminho_da_semana(item, modelo, idioma)}">'
         t"{interface.texto('semana.titulo', semana=semana)}</a></p>"
-        t'<h1 class="titulo">{nome_do_item(item)} <span class="codigo">{item.cve}</span></h1>'
+        t'<h1 class="titulo">{nome_do_item(item)}{ESPACO}'
+        t'<span class="codigo">{item.cve}</span></h1>'
         t'<p class="resumo" lang="{ETIQUETAS[do_resumo]}">{resumo}</p>'
         t'<p class="apoio">{entrada}</p>{alertas}</div></div>'
     )
@@ -364,7 +365,7 @@ def _fonte(endereco: str, nome: str) -> Marcado:
         Marcado: O ``<li>``, com o endereço à vista.
     """
     return html(
-        t'<li><a href="{endereco}"><span class="nome">{nome}</span>'
+        t'<li><a href="{endereco}"><span class="nome">{nome}</span>{ESPACO}'
         t'<span class="apoio">{endereco.removeprefix(_ESQUEMA)}</span></a></li>'
     )
 
@@ -415,7 +416,8 @@ def _outra(item: Item, verbetes: Mapping[str, TextosDoVerbete], interface: Inter
     )
     return html(
         t'<li><a href="{caminho_da_falha(item.cve, interface.idioma)}">'
-        t'<span class="codigo nome">{item.cve}</span><span class="apoio">{texto}</span></a></li>'
+        t'<span class="codigo nome">{item.cve}</span>{ESPACO}<span class="apoio">{texto}</span>'
+        t"</a></li>"
     )
 
 

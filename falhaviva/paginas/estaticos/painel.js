@@ -45,6 +45,26 @@ const escrever = (elemento, texto) => {
 };
 
 /**
+ * Faz na hora: ao abrir a página, antes da primeira pintura.
+ *
+ * @param {() => void} fazer - O que fazer.
+ * @returns {void}
+ */
+const agora = (fazer) => fazer();
+
+/**
+ * Faz depois de a página ser pintada com o filtro novo.
+ *
+ * O leitor de tela perde a frase que muda no mesmo quadro em que boa parte da lista some ou volta.
+ *
+ * @param {() => void} fazer - O que fazer.
+ * @returns {void}
+ */
+const depoisDeFiltrar = (fazer) => {
+  requestAnimationFrame(() => requestAnimationFrame(fazer));
+};
+
+/**
  * Diz à folha de estilo o que mostrar.
  *
  * @param {string[]} codigos - Os códigos à vista; nenhum tira o filtro.
@@ -95,7 +115,8 @@ const nomesDasMarcadas = () =>
  * Prepara a inicial.
  *
  * @param {HTMLElement} lista - A lista das semanas.
- * @returns {() => void} O que aplica a escolha à página.
+ * @returns {(quando?: (fazer: () => void) => void) => void} O que aplica a escolha à página;
+ *   `quando` diz em que momento muda a frase que o leitor de tela anuncia.
  */
 const prepararInicial = (lista) => {
   const botoes = [...document.querySelectorAll("[data-tecnologia]")];
@@ -104,7 +125,7 @@ const prepararInicial = (lista) => {
   // Sem falha anterior às semanas da lista, a ligação não existe.
   const anteriores = lista.querySelector("[data-anteriores]");
 
-  const aplicar = () => {
+  const aplicar = (quando = depoisDeFiltrar) => {
     const marcadas = escolha.atual();
     const ha = marcadas.length > 0;
     const soma = somar(lista.dataset.contagens, marcadas);
@@ -113,7 +134,7 @@ const prepararInicial = (lista) => {
     for (const botao of botoes) {
       botao.setAttribute("aria-pressed", String(marcadas.includes(botao.dataset.tecnologia)));
     }
-    escrever(resposta, ha ? frase(resposta.dataset, soma.semana) : null);
+    quando(() => escrever(resposta, ha ? frase(resposta.dataset, soma.semana) : null));
     escrever(apoio, ha ? frase(apoio.dataset, soma.periodo, { tecnologias }) : null);
     for (const semana of lista.querySelectorAll(".da-semana")) {
       contar(semana, marcadas);
@@ -146,17 +167,18 @@ const prepararInicial = (lista) => {
  * Prepara a lista completa.
  *
  * @param {HTMLElement} faixa - A faixa da escolha.
- * @returns {() => void} O que aplica a escolha à página.
+ * @returns {(quando?: (fazer: () => void) => void) => void} O que aplica a escolha à página;
+ *   `quando` diz em que momento muda a frase que o leitor de tela anuncia.
  */
 const prepararLista = (faixa) => {
   const meses = [...document.querySelectorAll(".dobra")];
   const tracos = document.querySelector("[data-tracos]").dataset.tracos.split("|");
   const botao = faixa.querySelector("[data-trocar]");
-  const textos = [faixa.querySelector("[data-estado]"), faixa.querySelector("[data-apoio]"), botao];
+  const anunciados = [faixa.querySelector("[data-estado]"), faixa.querySelector("[data-apoio]")];
   // "Ver todas" vale só para a página aberta: a escolha continua guardada.
   let todas = false;
 
-  const aplicar = () => {
+  const aplicar = (quando = depoisDeFiltrar) => {
     const marcadas = escolha.atual();
     const filtra = marcadas.length > 0 && !todas;
     const aVista = filtra ? marcadas : [];
@@ -173,9 +195,11 @@ const prepararLista = (faixa) => {
       }
     }
     const campos = { n: total, tecnologias: nomesDasMarcadas() };
-    for (const texto of textos) {
+    const trocar = (texto) => {
       escrever(texto, preencher(todas ? texto.dataset.todas : texto.dataset.marcadas, campos));
-    }
+    };
+    trocar(botao);
+    quando(() => anunciados.forEach(trocar));
   };
 
   botao.addEventListener("click", () => {
@@ -223,9 +247,9 @@ const iniciar = () => {
   if (faixa) {
     aplicacoes.push(prepararLista(faixa));
   }
-  const aplicar = () => {
+  const aplicar = (quando) => {
     for (const aplicacao of aplicacoes) {
-      aplicacao();
+      aplicacao(quando);
     }
   };
 
@@ -243,7 +267,7 @@ const iniciar = () => {
   });
   addEventListener("hashchange", abrirPelaAncora);
 
-  aplicar();
+  aplicar(agora);
   abrirPelaAncora();
 };
 

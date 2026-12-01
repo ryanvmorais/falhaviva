@@ -225,7 +225,7 @@ def test_a_ordem_das_secoes() -> None:
     elementos = _ler(_outro())
     ordem = [e.texto for e in elementos if e.marca in {"h1", "h2"}]
     assert ordem == [
-        "Exemplo Servidor CVE-2026-10001",
+        "Exemplo Servidor\xa0CVE-2026-10001",
         "Atualize exemplo para a 1.2.3 ou mais nova",
         "Versões atingidas",
         "Tipo de falha: exemplo pt",
@@ -275,7 +275,8 @@ def test_a_abertura() -> None:
     assert (
         '<main class="falha"><div class="abertura"><div class="coluna">'
         '<p><a class="alvo" href="/">Semana de 23 a 29 de novembro</a></p>'
-        '<h1 class="titulo">Exemplo Servidor <span class="codigo">CVE-2026-10001</span></h1>'
+        '<h1 class="titulo">Exemplo Servidor<span class="so-para-leitor">\xa0</span>'
+        '<span class="codigo">CVE-2026-10001</span></h1>'
         '<p class="resumo" lang="pt-BR">O servidor de exemplo tem uma falha.</p>'
         '<p class="apoio">JavaScript. Entrou no catálogo de exploradas em '
         "27 de novembro de 2026.</p></div></div>"
@@ -285,7 +286,8 @@ def test_a_abertura() -> None:
 def test_a_abertura_em_ingles() -> None:
     assert (
         '<p><a class="alvo" href="/en/">Week of November 23 to 29</a></p>'
-        '<h1 class="titulo">Exemplo Servidor <span class="codigo">CVE-2026-10001</span></h1>'
+        '<h1 class="titulo">Exemplo Servidor<span class="so-para-leitor">\xa0</span>'
+        '<span class="codigo">CVE-2026-10001</span></h1>'
         '<p class="resumo" lang="en">Exemplo Servidor contains a vulnerability.</p>'
         '<p class="apoio">JavaScript. Added to the exploited list on November 27, 2026.</p>'
     ) in str(_folha(idioma=Idioma.EN).conteudo)
@@ -664,6 +666,11 @@ def test_as_fontes_na_ordem_do_modelo() -> None:
     ]
 
 
+def test_o_leitor_de_tela_separa_a_fonte_do_endereco() -> None:
+    [ligacao] = [e for e in _secao(_ler(links=[_NVD]), "Fontes") if e.atributos.get("href") == _NVD]
+    assert ligacao.texto == "Registro no NVD\xa0nvd.nist.gov/vuln/detail/CVE-2026-10001"
+
+
 def test_a_fonte_repetida_aparece_uma_vez() -> None:
     """O mesmo endereço nas notas e nos avisos; com outro, aparecem os dois."""
     assert [(nome, href) for nome, href, _ in _fontes(links=[_GHSA, _NVD, _GHSA])] == [
@@ -699,9 +706,9 @@ def test_as_outras_falhas_do_produto() -> None:
     assert [(e.atributos["href"], e.texto) for e in secao if e.marca == "a"] == [
         (
             "/falhas/CVE-2026-10003/",
-            "CVE-2026-10003exemplo pt, entrou em 2 de setembro de 2026",
+            "CVE-2026-10003\xa0exemplo pt, entrou em 2 de setembro de 2026",
         ),
-        ("/falhas/CVE-2026-10004/", "CVE-2026-10004Entrou em 8 de junho de 2026"),
+        ("/falhas/CVE-2026-10004/", "CVE-2026-10004\xa0Entrou em 8 de junho de 2026"),
     ]
     [fim] = com_classe(elementos, "fim")
     assert fim.classes == {"fim", "duas"}
@@ -713,8 +720,8 @@ def test_as_outras_falhas_em_ingles() -> None:
     )
     secao = _secao(elementos, "Other flaws in this product")
     assert [(e.atributos["href"], e.texto) for e in secao if e.marca == "a"] == [
-        ("/en/flaws/CVE-2026-10003/", "CVE-2026-10003exemplo en, added on September 2, 2026"),
-        ("/en/flaws/CVE-2026-10004/", "CVE-2026-10004Added on June 8, 2026"),
+        ("/en/flaws/CVE-2026-10003/", "CVE-2026-10003\xa0exemplo en, added on September 2, 2026"),
+        ("/en/flaws/CVE-2026-10004/", "CVE-2026-10004\xa0Added on June 8, 2026"),
     ]
 
 

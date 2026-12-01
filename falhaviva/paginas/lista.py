@@ -28,7 +28,7 @@ from falhaviva.paginas.frases import (
 from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.interface import POR_PREENCHER, Interface, textos_dos_verbetes
 from falhaviva.paginas.marcacao import Marcado, html
-from falhaviva.paginas.moldura import Folha, Site
+from falhaviva.paginas.moldura import ESPACO, Folha, Site
 from falhaviva.paginas.registro import TECNOLOGIAS_POR_PREENCHER
 from falhaviva.textos import TextosDoVerbete
 
@@ -93,7 +93,7 @@ def _falha(item: Item, verbetes: Mapping[str, TextosDoVerbete], interface: Inter
     return html(
         t'<li data-tec="{" ".join(item.tecnologias)}">'
         t'<a class="alvo" href="{caminho_da_falha(item.cve, idioma)}">'
-        t'<span class="nome">{nome_do_item(item)}</span>'
+        t'<span class="nome">{nome_do_item(item)}</span>{ESPACO}'
         t'<span class="codigo">{item.cve}</span></a>'
         t'<span class="apoio">{entrada}, {nomes_das_tecnologias(item, interface)}</span>'
         t'<span>{tipo}</span><span class="{acao}">{acao_curta(item, interface)}</span></li>'

@@ -407,9 +407,13 @@ def test_uma_falha_em_portugues() -> None:
     assert linha.atributos == {"data-tec": "js"}
     [ligacao] = [e for e in dentro(elementos, linha) if e.marca == "a"]
     assert ligacao.atributos["href"] == "/falhas/CVE-2026-20001/"
-    assert [e.texto for e in dentro(elementos, ligacao)] == ["Exemplo Servidor", "CVE-2026-20001"]
+    assert [e.texto for e in dentro(elementos, ligacao)] == [
+        "Exemplo Servidor",
+        "\xa0",
+        "CVE-2026-20001",
+    ]
     assert _celulas(_item(1)) == [
-        "Exemplo ServidorCVE-2026-20001",
+        "Exemplo Servidor\xa0CVE-2026-20001",
         "27/11, JavaScript",
         "Exemplo pt",
         "Atualizar",
@@ -421,7 +425,7 @@ def test_uma_falha_em_ingles() -> None:
     [ligacao] = [e for e in elementos if e.marca == "a" and "li" in e.dentro_de]
     assert ligacao.atributos["href"] == "/en/flaws/CVE-2026-20001/"
     assert _celulas(_item(1), idioma=Idioma.EN) == [
-        "Exemplo ServidorCVE-2026-20001",
+        "Exemplo Servidor\xa0CVE-2026-20001",
         "Nov 27, JavaScript",
         "Exemplo en",
         "Update",

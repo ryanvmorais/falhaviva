@@ -399,6 +399,24 @@
     stroke-linecap: round;
   }
 
+  /* O cartão aberto não encobre o foco: a rolagem para acima dele, e o fim da página sobe até lá.
+     A altura é a do cartão mais alto, com a margem dele. */
+  html:has(.banner:not([hidden])) {
+    scroll-padding-bottom: min(272px, 60vh + 28px);
+  }
+
+  html:has(.banner:not([hidden])) body {
+    padding-bottom: 272px;
+  }
+
+  /* Na tela baixa, como a do zoom de 400%, o cartão deixa ver a página. */
+  @media (height < 430px) {
+    .banner {
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+  }
+
   /* 5. Celular */
   @media (width < 760px) {
     .menu {
