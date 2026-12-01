@@ -78,13 +78,14 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 6 — Demais páginas
 
-- [ ] `falhaviva/paginas/lista.py`: um bloco por mês, as falhas, a tabela dos demais e a faixa da escolha. — RF-11
-- [ ] `falhaviva/paginas/glossario.py`: os verbetes na ordem, com todas as falhas de cada um. — RF-10
-- [ ] `falhaviva/paginas/erro.py`: uma por idioma. — RF-12
-- [ ] `falhaviva/paginas/feed.py`: RSS, mapa do site e `robots.txt`. — RF-13, RF-16
-- [ ] `tests/test_lista.py`, `tests/test_glossario.py`, `tests/test_erro.py` e `tests/test_feed.py`: ordens, empates, mês só com itens que não atingem, o limite de 50 do RSS, XML lido por um leitor, e o mapa sem a página de erro. — RF-10, RF-11, RF-12, RF-13, RF-16, RF-21
-- [ ] Lista, glossário e erro iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. — RF-10, RF-11, RF-12
-- [ ] Portão de qualidade.
+- [x] `falhaviva/textos/interface.toml`, `falhaviva/paginas/estaticos/estilo.css` e `falhaviva/paginas/dobra.py`: os textos, o leiaute das três páginas e o bloco que abre, da lista e do glossário. — RF-10, RF-11, RF-12, RNF-04
+- [x] `falhaviva/paginas/lista.py`: um bloco por mês, as falhas, a tabela dos demais e a faixa da escolha. — RF-11
+- [x] `falhaviva/paginas/glossario.py`: os verbetes na ordem, com todas as falhas de cada um. — RF-10
+- [x] `falhaviva/paginas/erro.py`: uma por idioma. — RF-12
+- [x] `falhaviva/paginas/feed.py`: RSS, mapa do site e `robots.txt`. — RF-13, RF-16
+- [x] `tests/test_dobra.py`, `tests/test_lista.py`, `tests/test_glossario.py`, `tests/test_erro.py` e `tests/test_feed.py`: ordens, empates, mês só com itens que não atingem, o limite de 50 do RSS, XML lido por um leitor, e o mapa sem a página de erro. — RF-10, RF-11, RF-12, RF-13, RF-16, RF-21
+- [x] Lista, glossário e erro iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. Sem diferença em 45 de 49 pares; nos outros 4, só a quebra de linha de um título, pela fonte reduzida. — RF-10, RF-11, RF-12
+- [x] Portão de qualidade. Verde: 2419 testes, com 100% de linhas e ramos do pacote.
 
 ## Etapa 7 — Conferência e comando
 

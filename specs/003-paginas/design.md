@@ -89,6 +89,7 @@ falhaviva/
     registro.py          os traços em SVG
     estaticos.py         lê os arquivos que as páginas carregam e calcula a impressão
     moldura.py           cabeça, cabeçalho, rodapé e banner
+    dobra.py             o bloco que abre e fecha, da lista e do glossário
     inicio.py  falha.py  lista.py  glossario.py  erro.py
     feed.py              RSS, mapa do site e robots.txt
     politica.py          a política de segurança de conteúdo
@@ -386,6 +387,15 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 25. **Semana da falha (RF-07):** a ligação leva à inicial enquanto ela lista a semana, e depois ao mês, na lista completa. "Ver todos os tipos no glossário" leva ao verbete principal.
 26. **Item de duas tecnologias (RF-07):** a página tem um registro por tecnologia, na mesma escala. Nenhum item tem duas, no modelo de 30/11/2026.
 27. **Fonte repetida (RF-07):** um endereço que está nas notas e nos avisos aparece uma vez, com o nome que tem nas notas.
+28. **Bloco que abre (RF-10, RF-11):** o verbete e o mês são o mesmo bloco, em `dobra.py`. Os três textos de um verbete ficam em `glossario.py` e servem também à página da falha.
+29. **Ordem do glossário (RF-10):** o empate segue o nome em português, sem os acentos e nos dois idiomas, como no desenho. Só entra o verbete de alguma falha que tem página.
+30. **Altura do tremor (RF-10, RF-11):** a fórmula do desenho ganhou um teto no glossário, onde a nona falha passaria da altura do SVG.
+31. **Tabela no celular (RF-11):** o fabricante e a data estão no HTML nas duas formas, a de coluna e a de sob o produto, e a folha de estilo mostra uma por largura. Com uma tabela só em CSS, o leitor de tela perderia as colunas.
+32. **Cor da ação na lista (RF-11):** como no desenho, só "Conferir o aviso" fica fora da cor de sinal. Na inicial e na falha, "Sem correção registrada" também fica.
+33. **Escolha na lista (RF-11):** a faixa vem vazia, e a folha de estilo só a mostra com escolha. Os textos, os nomes das tecnologias e o traço de cada quantidade vêm em atributos; o script só conta os itens da página.
+34. **Textos que o desenho não tinha:** a lista em inglês, a abertura com menos de duas falhas de um dos lados, o mês sem falha de quem programa ou sem os demais, o glossário com um tipo ou nenhum, e o título e a descrição das três páginas.
+35. **Descrição no RSS (RF-13):** é escapada para o HTML e de novo para o XML, porque quem lê o RSS a trata como HTML. O título é texto, e o idioma do resumo vai em `xml:lang`.
+36. **Mapa do site (RF-16):** é feito das páginas montadas, e por isso não lista nenhuma que não exista.
 
 ## Notas de implementação
 
@@ -402,3 +412,6 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 - **Etapa 5:** 205 sabotagens (semanas, frase, registro, escolha, contagens, lista, abertura, alertas, ação, pacotes, tipos, fontes, outras falhas, eixo, nomes e folha). Na primeira rodada, duas passaram: o idioma do eixo e o mês a 20 dias do fim; os testes foram corrigidos. Os testes novos da inicial e da falha foram vistos falhando, por caso.
 - **Desenho:** inicial e falha comparadas elemento por elemento em 57 pares (390 e 1280 px, dois temas, dois idiomas, os sete casos de falha, blocos abertos e foco), com a inicial sem nada marcado. Sem diferença: no foco de uma linha do registro, o controle tem o mesmo contorno, o mesmo tamanho e a mesma cor, em outra ordem na página. Um controle com três valores trocados foi acusado. Sem achado no axe e sem pedido para fora em 144 combinações de 320 a 1280 px, com e sem script, e nada passa da tela nas 100 páginas de falha, a 320 px.
 - **Peso (RNF-05):** comprimidas, a inicial tem 5 KB e a página com mais pacotes, 4 KB, sem os arquivos que carregam.
+- **Etapa 6:** 330 sabotagens (tremor, bloco, ordem e textos do glossário, meses, falhas, tabela, faixa, erro, RSS, mapa, folha e cada texto nos dois idiomas). Na primeira rodada, seis passaram, todas de um texto conferido só num dos idiomas ou numa das formas; os testes foram completados. Os 132 testes novos foram vistos falhando, por caso.
+- **Desenho:** lista, glossário e erro comparados elemento por elemento em 49 pares (390 e 1280 px, dois temas, blocos fechados e abertos, foco, e a lista com a escolha simulada). A única diferença está nos quatro pares do glossário em português a 390 px: "Script injetado na página (XSS)" quebra em outra palavra, porque o trecho mede 210,97 px com a fonte reduzida e 211,02 px com a original, e a coluna tem 210,97 px. A 391 px, os quatro são iguais. Um controle com quatro valores trocados foi acusado, e os 57 pares da etapa 5 continuam como estavam. Sem achado no axe e sem pedido para fora em 240 combinações de 320 a 1280 px.
+- **Peso (RNF-05):** comprimidas, a lista tem 14 KB e o glossário, 13 KB, sem os arquivos que carregam.
