@@ -41,6 +41,7 @@ type Chave = Literal[
     "tecnologia.linux",
     "tecnologia.dados",
     "tecnologia.outras",
+    "ecossistema.outro",
     "acao.atualizar.versao",
     "acao.atualizar.faixas",
     "acao.conter",
@@ -60,7 +61,59 @@ type Chave = Literal[
     "passo.voltar",
     "aviso.abrir",
     "versao.sem-correcao",
+    "registro.nome",
     "registro.sem-dados",
+    "semana.titulo",
+    "semana.vazia",
+    "semana.vazia-nas-marcadas",
+    "inicio.titulo",
+    "inicio.descricao",
+    "inicio.chamada",
+    "inicio.entraram.nenhuma",
+    "inicio.atingem.nenhuma",
+    "inicio.unica.atinge",
+    "inicio.unica.nao-atinge",
+    "inicio.marque",
+    "inicio.limpar",
+    "inicio.dados",
+    "inicio.coluna",
+    "inicio.nota",
+    "inicio.guardada",
+    "inicio.lista",
+    "resposta.todas.nenhuma",
+    "resposta.marcadas.nenhuma",
+    "resposta.marque",
+    "item.entrou",
+    "item.tipo",
+    "anteriores.uma",
+    "anteriores.varias",
+    "falha.titulo",
+    "falha.descricao",
+    "falha.entrada",
+    "falha.ransomware",
+    "falha.sem-suporte",
+    "falha.confira",
+    "pacotes.atingidas",
+    "pacotes.maliciosas",
+    "pacotes.versoes",
+    "pacotes.corrigida",
+    "pacotes.conferir",
+    "pacotes.outro",
+    "pacotes.outros",
+    "tipo.principal",
+    "tipo.tambem",
+    "tipo.o-que-e",
+    "tipo.o-que-permite",
+    "tipo.como-evitar",
+    "tipo.glossario",
+    "fontes.titulo",
+    "fontes.aviso",
+    "fontes.nvd",
+    "fontes.ghsa",
+    "fontes.original",
+    "outras.titulo",
+    "outras.com-tipo",
+    "outras.sem-tipo",
     "menu.principal",
     "menu.rodape",
     "menu.semana",
@@ -88,7 +141,14 @@ type Chave = Literal[
     "privacidade.aceitar",
     "privacidade.fechar",
 ]
-type ChaveDePlural = Literal["registro.linha"]
+type ChaveDePlural = Literal[
+    "registro.linha",
+    "inicio.entraram",
+    "inicio.atingem",
+    "resposta.todas",
+    "resposta.marcadas",
+    "resposta.total",
+]
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -106,6 +166,9 @@ _MAXIMO_TEXTO = 400
 _UM = "um"
 _VARIOS = "varios"
 _QUANTIDADE = "n"
+
+# O campo com a quantidade, como o script o procura num texto por preencher.
+POR_PREENCHER = f"{{{_QUANTIDADE}}}"
 
 # Um campo entre chaves. O que sobra de "{" ou "}" fora dele é erro de digitação.
 _CAMPO = re.compile(r"\{([a-z]+)\}")
@@ -199,6 +262,28 @@ class Interface:
         """
         forma = _UM if n == 1 else _VARIOS
         return self._preencher(f"{chave}.{forma}", {**campos, _QUANTIDADE: n})
+
+    def formas(self, chave: ChaveDePlural, **campos: str | int) -> tuple[str, str]:
+        """
+        Dá as duas formas de um plural, com o ``{n}`` por preencher.
+
+        É o que um atributo da página leva para o script, que troca o ``{n}`` pelo número.
+
+        Args:
+            chave (ChaveDePlural): A chave.
+            **campos (str | int): O valor de cada um dos outros campos.
+
+        Returns:
+            tuple[str, str]: O singular e o plural, ainda sem escape.
+
+        Raises:
+            ValueError: Se os campos dados não forem os do texto.
+        """
+        campos = {**campos, _QUANTIDADE: POR_PREENCHER}
+        return (
+            self._preencher(f"{chave}.{_UM}", campos),
+            self._preencher(f"{chave}.{_VARIOS}", campos),
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -395,3 +480,26 @@ def idiomas_completos(modelo: Modelo) -> tuple[Idioma, ...]:
         tuple[Idioma, ...]: Os idiomas a que não falta nenhum texto.
     """
     return tuple(idioma for idioma, faltam in verbetes_que_faltam(modelo).items() if not faltam)
+
+
+def textos_dos_verbetes(modelo: Modelo, idioma: Idioma) -> Mapping[str, TextosDoVerbete]:
+    """
+    Dá os textos dos verbetes usados, num idioma a que não falta nenhum.
+
+    Args:
+        modelo (Modelo): O modelo.
+        idioma (Idioma): O idioma.
+
+    Returns:
+        Mapping[str, TextosDoVerbete]: Os textos, pelo código do verbete.
+
+    Raises:
+        ValueError: Se um verbete usado não tiver texto no idioma.
+    """
+    textos: dict[str, TextosDoVerbete] = {}
+    for verbete in verbetes_usados(modelo):
+        do_idioma = textos_do_verbete(verbete, idioma)
+        if do_idioma is None:
+            raise ValueError(f"{verbete.codigo}: não tem texto em {idioma}")
+        textos[verbete.codigo] = do_idioma
+    return MappingProxyType(textos)

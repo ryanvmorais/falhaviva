@@ -5,43 +5,24 @@ Cada ausência ("sem medição não há banner") tem ao lado a página em que a 
 Isolamento: os textos e os arquivos versionados; nada é gravado nem usa a rede.
 """
 
-from collections.abc import Mapping
 from dataclasses import replace
-from datetime import date
-from html.parser import HTMLParser
-from types import MappingProxyType
-from typing import Final, override
 
 import pytest
 
 from falhaviva.paginas.enderecos import Pagina
-from falhaviva.paginas.estaticos import Estaticos
 from falhaviva.paginas.idiomas import Idioma
-from falhaviva.paginas.interface import carregar_interface
 from falhaviva.paginas.marcacao import html
 from falhaviva.paginas.moldura import Folha, Site, emoldurar
+from tests.paginas import SITE, SO_PORTUGUES, Elemento, ler
 
 # ---------------------------------------------------------------------------
 # Constantes
 # ---------------------------------------------------------------------------
 
-_INTERFACES = carregar_interface()
-
-_ARQUIVOS: Mapping[str, bytes] = MappingProxyType(
-    {
-        "estilo.css": b"",
-        "icone.svg": b"",
-        "fontes/archivo.woff2": b"",
-        "fontes/spline-sans-mono.woff2": b"",
-    }
-)
-
 _MEDICAO = "G-A1B2C3D4E5"
 
-# Os dois idiomas, sem medição; e o mesmo site com um idioma só, e com medição.
-_SITE = Site(_INTERFACES, date(2026, 11, 27), Estaticos(_ARQUIVOS, "abc"))
-_SO_PORTUGUES = replace(_SITE, interfaces={Idioma.PT: _INTERFACES[Idioma.PT]})
-_COM_MEDICAO = replace(_SITE, medicao=_MEDICAO)
+# O site dos dois idiomas, com medição.
+_COM_MEDICAO = replace(SITE, medicao=_MEDICAO)
 
 _FOLHA = Folha(
     idioma=Idioma.PT,
@@ -79,76 +60,12 @@ _ALTERNATIVAS = (
     'href="https://falhaviva.ryanmorais.com.br/falhas/">'
 )
 
-# Os elementos sem marca de fechamento que a moldura usa.
-_SEM_FECHAMENTO: Final = frozenset({"meta", "link", "path"})
-
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------
 
 
-class _Elemento:
-    """
-    Um elemento lido de uma página.
-
-    Attributes:
-        marca (str): O nome da marca.
-        atributos (dict[str, str | None]): Os atributos.
-        dentro_de (tuple[str, ...]): As marcas em volta, da de fora à de dentro.
-        texto (str): O texto dele e do que está dentro.
-    """
-
-    def __init__(
-        self, marca: str, atributos: dict[str, str | None], dentro_de: tuple[str, ...]
-    ) -> None:
-        """
-        Guarda a abertura da marca.
-
-        Args:
-            marca (str): O nome da marca.
-            atributos (dict[str, str | None]): Os atributos.
-            dentro_de (tuple[str, ...]): As marcas em volta.
-        """
-        self.marca = marca
-        self.atributos = atributos
-        self.dentro_de = dentro_de
-        self.texto = ""
-
-
-class _Leitor(HTMLParser):
-    """
-    Lê os elementos de uma página e recusa marca que não fecha.
-
-    Attributes:
-        elementos (list[_Elemento]): Os elementos, na ordem.
-    """
-
-    def __init__(self) -> None:
-        """Começa sem nenhum elemento."""
-        super().__init__()
-        self.elementos: list[_Elemento] = []
-        self._abertos: list[_Elemento] = []
-
-    @override
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        em_volta = tuple(aberto.marca for aberto in self._abertos)
-        elemento = _Elemento(tag, dict(attrs), em_volta)
-        self.elementos.append(elemento)
-        if tag not in _SEM_FECHAMENTO:
-            self._abertos.append(elemento)
-
-    @override
-    def handle_endtag(self, tag: str) -> None:
-        if tag not in _SEM_FECHAMENTO:
-            assert self._abertos.pop().marca == tag
-
-    @override
-    def handle_data(self, data: str) -> None:
-        for aberto in self._abertos:
-            aberto.texto += data
-
-
-def _ler(site: Site, folha: Folha = _FOLHA) -> list[_Elemento]:
+def _ler(site: Site, folha: Folha = _FOLHA) -> list[Elemento]:
     """
     Monta uma página e lê os elementos dela.
 
@@ -157,13 +74,9 @@ def _ler(site: Site, folha: Folha = _FOLHA) -> list[_Elemento]:
         folha (Folha, optional): A página. Padrão: a lista completa, em português.
 
     Returns:
-        list[_Elemento]: Os elementos, na ordem.
+        list[Elemento]: Os elementos, na ordem.
     """
-    leitor = _Leitor()
-    leitor.feed(str(emoldurar(site, folha)))
-    leitor.close()
-    assert leitor._abertos == []
-    return leitor.elementos
+    return ler(emoldurar(site, folha))
 
 
 def _ligacoes(site: Site, folha: Folha, em: str) -> list[tuple[str, str | None]]:
@@ -208,41 +121,41 @@ def _cabeca(site: Site, folha: Folha = _FOLHA) -> str:
 def test_a_ordem_da_pagina() -> None:
     no_corpo = [e.marca for e in _ler(_COM_MEDICAO) if e.dentro_de == ("html", "body")]
     assert no_corpo == ["section", "header", "main", "footer"]
-    assert str(emoldurar(_SITE, _FOLHA)).startswith("<!doctype html><html lang=")
+    assert str(emoldurar(SITE, _FOLHA)).startswith("<!doctype html><html lang=")
 
 
 def test_o_idioma_da_pagina() -> None:
-    assert _ler(_SITE)[0].atributos == {"lang": "pt-BR"}
-    assert _ler(_SITE, _EM_INGLES)[0].atributos == {"lang": "en"}
+    assert _ler(SITE)[0].atributos == {"lang": "pt-BR"}
+    assert _ler(SITE, _EM_INGLES)[0].atributos == {"lang": "en"}
 
 
 def test_o_conteudo_entra_como_esta() -> None:
-    assert "</header><main><h1>Conteúdo</h1></main><footer" in str(emoldurar(_SITE, _FOLHA))
+    assert "</header><main><h1>Conteúdo</h1></main><footer" in str(emoldurar(SITE, _FOLHA))
 
 
 def test_o_titulo_e_a_descricao_sao_escapados() -> None:
     folha = replace(_FOLHA, titulo="<b>T</b>", descricao='"><script>')
-    cabeca = _cabeca(_SITE, folha)
+    cabeca = _cabeca(SITE, folha)
     assert "<title>&lt;b&gt;T&lt;/b&gt;</title>" in cabeca
     assert 'content="&quot;&gt;&lt;script&gt;"' in cabeca
 
 
 def test_recusa_a_pagina_de_um_idioma_que_nao_e_gerado() -> None:
     with pytest.raises(KeyError):
-        emoldurar(_SO_PORTUGUES, _EM_INGLES)
+        emoldurar(SO_PORTUGUES, _EM_INGLES)
     # Controle: com o inglês, a mesma página é montada.
-    assert str(emoldurar(_SITE, _EM_INGLES)).endswith("</html>")
+    assert str(emoldurar(SITE, _EM_INGLES)).endswith("</html>")
 
 
 def test_recusa_a_pagina_sem_o_caminho_de_um_idioma_gerado() -> None:
     folha = replace(_FOLHA, caminhos={Idioma.PT: "/falhas/"})
     with pytest.raises(KeyError):
-        emoldurar(_SITE, folha)
+        emoldurar(SITE, folha)
     # Controle: só com o português, o caminho dele basta.
-    assert str(emoldurar(_SO_PORTUGUES, folha)).endswith("</html>")
+    assert str(emoldurar(SO_PORTUGUES, folha)).endswith("</html>")
 
 
-@pytest.mark.parametrize("site", [_SITE, _COM_MEDICAO], ids=["sem-medicao", "com-medicao"])
+@pytest.mark.parametrize("site", [SITE, _COM_MEDICAO], ids=["sem-medicao", "com-medicao"])
 @pytest.mark.parametrize("folha", [_FOLHA, _EM_INGLES], ids=["pt", "en"])
 def test_nada_inline_e_nada_de_fora(site: Site, folha: Folha) -> None:
     elementos = _ler(site, folha)
@@ -272,20 +185,20 @@ def test_nenhuma_ligacao_abre_outra_janela() -> None:
 
 
 def test_a_cabeca_com_os_dois_idiomas() -> None:
-    assert _cabeca(_SITE) == f"{_COMECO}{_CANONICO}{_ALTERNATIVAS}{_FIM}"
+    assert _cabeca(SITE) == f"{_COMECO}{_CANONICO}{_ALTERNATIVAS}{_FIM}"
 
 
 def test_a_cabeca_com_um_idioma_so() -> None:
-    assert _cabeca(_SO_PORTUGUES) == f"{_COMECO}{_CANONICO}{_FIM}"
+    assert _cabeca(SO_PORTUGUES) == f"{_COMECO}{_CANONICO}{_FIM}"
 
 
 def test_a_cabeca_da_pagina_que_nao_e_indexada() -> None:
-    cabeca = _cabeca(_SITE, replace(_FOLHA, indexar=False))
+    cabeca = _cabeca(SITE, replace(_FOLHA, indexar=False))
     assert cabeca == f'{_COMECO}<meta name="robots" content="noindex">{_FIM}'
 
 
 def test_a_cabeca_em_ingles() -> None:
-    cabeca = _cabeca(_SITE, _EM_INGLES)
+    cabeca = _cabeca(SITE, _EM_INGLES)
     assert '<link rel="canonical" href="https://falhaviva.ryanmorais.com.br/en/flaws/">' in cabeca
     # As alternativas são as mesmas nas duas páginas: é o que as faz voltar uma à outra.
     assert _ALTERNATIVAS in cabeca
@@ -298,7 +211,7 @@ def test_a_cabeca_em_ingles() -> None:
 
 
 def test_o_cabecalho_em_portugues() -> None:
-    assert _ligacoes(_SITE, _FOLHA, "header") == [
+    assert _ligacoes(SITE, _FOLHA, "header") == [
         ("FalhaViva", "/"),
         ("Semana", "/"),
         ("Todas", "/falhas/"),
@@ -309,7 +222,7 @@ def test_o_cabecalho_em_portugues() -> None:
 
 
 def test_o_cabecalho_em_ingles() -> None:
-    assert _ligacoes(_SITE, _EM_INGLES, "header") == [
+    assert _ligacoes(SITE, _EM_INGLES, "header") == [
         ("FalhaViva", "/en/"),
         ("Week", "/en/"),
         ("All", "/en/flaws/"),
@@ -320,7 +233,7 @@ def test_o_cabecalho_em_ingles() -> None:
 
 
 def test_com_um_idioma_so_o_cabecalho_nao_leva_ao_outro() -> None:
-    textos = [texto for texto, _ in _ligacoes(_SO_PORTUGUES, _FOLHA, "header")]
+    textos = [texto for texto, _ in _ligacoes(SO_PORTUGUES, _FOLHA, "header")]
     assert textos == ["FalhaViva", "Semana", "Todas", "Glossário", "RSS"]
 
 
@@ -328,7 +241,7 @@ def test_com_um_idioma_so_o_cabecalho_nao_leva_ao_outro() -> None:
     ("folha", "etiqueta"), [(_FOLHA, "en"), (_EM_INGLES, "pt-BR")], ids=["pt", "en"]
 )
 def test_a_ligacao_para_o_outro_idioma_diz_o_idioma(folha: Folha, etiqueta: str) -> None:
-    do_outro = [e for e in _ler(_SITE, folha) if e.marca == "a" and "lang" in e.atributos]
+    do_outro = [e for e in _ler(SITE, folha) if e.marca == "a" and "lang" in e.atributos]
     assert [(e.atributos["lang"], e.atributos["hreflang"]) for e in do_outro] == [
         (etiqueta, etiqueta)
     ]
@@ -345,7 +258,7 @@ def test_a_ligacao_para_o_outro_idioma_diz_o_idioma(folha: Folha, etiqueta: str)
     ids=["lista", "glossario", "erro", "nenhum"],
 )
 def test_o_item_do_menu_da_propria_pagina(item: Pagina | None, atuais: list[str]) -> None:
-    elementos = _ler(_SITE, replace(_FOLHA, item_do_menu=item))
+    elementos = _ler(SITE, replace(_FOLHA, item_do_menu=item))
     marcados = [e.texto for e in elementos if e.atributos.get("aria-current") == "page"]
     assert marcados == atuais
     nao = [e.texto for e in elementos if e.atributos.get("aria-current") == "false"]
@@ -358,7 +271,7 @@ def test_o_item_do_menu_da_propria_pagina(item: Pagina | None, atuais: list[str]
 
 
 def test_o_rodape_em_portugues() -> None:
-    assert _ligacoes(_SITE, _FOLHA, "footer") == [
+    assert _ligacoes(SITE, _FOLHA, "footer") == [
         ("Catálogo KEV, da CISA", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"),
         ("GitHub Advisory Database", "https://github.com/advisories"),
         ("Semana", "/"),
@@ -372,7 +285,7 @@ def test_o_rodape_em_portugues() -> None:
 
 
 def test_o_rodape_em_ingles() -> None:
-    assert _ligacoes(_SITE, _EM_INGLES, "footer") == [
+    assert _ligacoes(SITE, _EM_INGLES, "footer") == [
         ("KEV catalog, by CISA", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"),
         ("GitHub Advisory Database", "https://github.com/advisories"),
         ("Week", "/en/"),
@@ -386,7 +299,7 @@ def test_o_rodape_em_ingles() -> None:
 
 
 def test_a_ficha_das_fontes() -> None:
-    ficha = [e.texto for e in _ler(_SITE) if e.marca in {"dt", "dd"}]
+    ficha = [e.texto for e in _ler(SITE) if e.marca in {"dt", "dd"}]
     assert ficha == [
         "Falhas exploradas",
         "Catálogo KEV, da CISA (CC0)",
@@ -397,12 +310,12 @@ def test_a_ficha_das_fontes() -> None:
         "Vínculo",
         "Nenhum com a CISA, o GitHub ou a MITRE",
     ]
-    em_ingles = [e.texto for e in _ler(_SITE, _EM_INGLES) if e.marca == "dd"]
+    em_ingles = [e.texto for e in _ler(SITE, _EM_INGLES) if e.marca == "dd"]
     assert em_ingles[2] == "November 27, 2026"
 
 
 def test_os_textos_do_rodape() -> None:
-    paragrafos = [e.texto for e in _ler(_SITE) if e.marca == "p" and "footer" in e.dentro_de]
+    paragrafos = [e.texto for e in _ler(SITE) if e.marca == "p" and "footer" in e.dentro_de]
     assert paragrafos == [
         "FalhaViva",
         "O FalhaViva reúne as falhas de segurança (CVEs) que já estão sendo exploradas, separa as "
@@ -414,8 +327,8 @@ def test_os_textos_do_rodape() -> None:
 
 
 def test_com_um_idioma_so_a_pagina_nao_menciona_o_outro() -> None:
-    sozinha = str(emoldurar(_SO_PORTUGUES, _FOLHA)).lower()
-    com_os_dois = str(emoldurar(_SITE, _FOLHA)).lower()
+    sozinha = str(emoldurar(SO_PORTUGUES, _FOLHA)).lower()
+    com_os_dois = str(emoldurar(SITE, _FOLHA)).lower()
     for vestigio in ("inglês", "english", "/en/", 'hreflang="en"'):
         assert vestigio not in sozinha
         # Controle: com os dois, cada um está lá.
@@ -423,9 +336,9 @@ def test_com_um_idioma_so_a_pagina_nao_menciona_o_outro() -> None:
 
 
 def test_os_menus_tem_nome() -> None:
-    nomes = [e.atributos["aria-label"] for e in _ler(_SITE) if e.marca == "nav"]
+    nomes = [e.atributos["aria-label"] for e in _ler(SITE) if e.marca == "nav"]
     assert nomes == ["Principal", "Rodapé"]
-    em_ingles = [e.atributos["aria-label"] for e in _ler(_SITE, _EM_INGLES) if e.marca == "nav"]
+    em_ingles = [e.atributos["aria-label"] for e in _ler(SITE, _EM_INGLES) if e.marca == "nav"]
     assert em_ingles == ["Main", "Footer"]
 
 
@@ -435,9 +348,9 @@ def test_os_menus_tem_nome() -> None:
 
 
 def test_sem_medicao_nao_ha_banner_nem_gerenciar() -> None:
-    sem = _ler(_SITE)
+    sem = _ler(SITE)
     assert [e for e in sem if e.marca in {"section", "button"}] == []
-    assert "G-" not in str(emoldurar(_SITE, _FOLHA))
+    assert "G-" not in str(emoldurar(SITE, _FOLHA))
     # Controle: com medição, o banner e os quatro botões existem, e a política fica nos dois casos.
     com = _ler(_COM_MEDICAO)
     assert [e.marca for e in com if e.marca in {"section", "button"}] == [
@@ -506,9 +419,9 @@ def test_os_botoes_do_banner_e_o_do_rodape() -> None:
 @pytest.mark.parametrize("medicao", ["", "G-", "g-A1B2C3D4E5", "G-A1B2C3D4E5 "])
 def test_recusa_o_identificador_fora_da_forma(medicao: str) -> None:
     with pytest.raises(ValueError, match=r"^o identificador da medição está fora da forma$"):
-        replace(_SITE, medicao=medicao)
+        replace(SITE, medicao=medicao)
     # Controle: o da forma passa.
-    assert replace(_SITE, medicao=_MEDICAO).medicao == _MEDICAO
+    assert replace(SITE, medicao=_MEDICAO).medicao == _MEDICAO
 
 
 # ---------------------------------------------------------------------------

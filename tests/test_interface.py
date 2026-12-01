@@ -29,6 +29,7 @@ from falhaviva.paginas.interface import (
     idiomas_completos,
     ler_interface,
     textos_do_verbete,
+    textos_dos_verbetes,
     verbetes_que_faltam,
     verbetes_usados,
 )
@@ -497,3 +498,36 @@ def test_o_verbete_que_ninguem_usa_nao_conta() -> None:
     usado = replace(modelo, itens=(replace(modelo.itens[0], tipos=("sem-ingles",)),))
     assert verbetes_usados(usado) == (_SEM_INGLES,)
     assert idiomas_completos(usado) == (Idioma.PT,)
+
+
+def test_os_textos_dos_verbetes_usados() -> None:
+    modelo = _modelo("com-ingles", glossario=(_COM_INGLES, _SEM_INGLES))
+    assert textos_dos_verbetes(modelo, Idioma.PT) == {"com-ingles": _PORTUGUES}
+    assert textos_dos_verbetes(modelo, Idioma.EN) == {"com-ingles": _INGLES}
+
+
+def test_recusa_os_textos_de_um_idioma_a_que_falta_verbete() -> None:
+    modelo = _modelo("com-ingles", "sem-ingles", glossario=(_COM_INGLES, _SEM_INGLES))
+    with pytest.raises(ValueError, match=r"^sem-ingles: não tem texto em en$"):
+        textos_dos_verbetes(modelo, Idioma.EN)
+    # Controle: em português não falta nenhum.
+    assert set(textos_dos_verbetes(modelo, Idioma.PT)) == {"com-ingles", "sem-ingles"}
+
+
+# ---------------------------------------------------------------------------
+# Formas
+# ---------------------------------------------------------------------------
+
+
+def test_as_formas_de_um_plural_deixam_a_quantidade_por_preencher() -> None:
+    portugues = carregar_interface()[Idioma.PT]
+    assert portugues.formas("resposta.total", tecnologias="PHP", semanas=26) == (
+        "PHP: {n} falha nas últimas 26 semanas.",
+        "PHP: {n} falhas nas últimas 26 semanas.",
+    )
+
+
+def test_recusa_as_formas_com_campos_que_nao_sao_os_do_texto() -> None:
+    portugues = carregar_interface()[Idioma.PT]
+    with pytest.raises(ValueError, match=r"^resposta\.total\.um: os campos não são os do texto$"):
+        portugues.formas("resposta.total", semanas=26)

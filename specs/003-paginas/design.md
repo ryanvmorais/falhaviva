@@ -49,6 +49,7 @@ Cores, em claro e em escuro:
 | linha          | `#B7C4B8` | `#37453D` | linha do tambor | `#323C36` | `#29332D` |
 | sinal          | `#A80F45` | `#FF7A9F` | traço           | `#93A297` | `#8A998E` |
 | texto do sinal | `#FFFFFF` | `#111815` | tremor          | `#FF6E98` | `#FF6E98` |
+| realce         | `#D6DFD2` | `#1E2924` |                 |           |           |
 
 Texto em Archivo (pesos de 400 a 800, largura de 100 a 118); CVE, pacote, versão e comando em Spline Sans Mono (pesos de 400 a 600). Largura máxima de 1160 px; o leiaute de celular vale abaixo de 760 px.
 
@@ -66,7 +67,7 @@ Um tamanho de fonte por papel, em variável CSS, e nenhum fora da escala, a não
 
 O ícone da aba é o traço da marca, engrossado, em tremor sobre tambor, com as cores do tema claro nos dois.
 
-A CVE do título da falha tem 22 px, e 18 px no celular. Títulos, aberturas, resumo e notas ocupam a coluna, com `text-wrap: pretty`; no celular, os títulos usam `balance`. Só têm limite os textos do verbete, o resumo de cada item da inicial, o banner e a página de erro, que é centralizada.
+O realce é o fundo do comando. A CVE do título da falha tem 22 px, e 18 px no celular. Títulos, aberturas, resumo e notas ocupam a coluna, com `text-wrap: pretty`; no celular, os títulos usam `balance`. Só têm limite os textos do verbete, o resumo de cada item da inicial, o banner e a página de erro, que é centralizada.
 
 ## Layout de módulos
 
@@ -377,6 +378,14 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 17. **Um idioma só (RF-15):** o texto "explica cada uma delas em português e em inglês", do rodapé, tem uma versão sem a menção, usada enquanto o inglês não é gerado.
 18. **Área de toque (RNF-04):** cada item do menu responde também em metade do vão de cada lado, e o menu quebra a linha quando não cabe. Nenhum dos dois muda o que se vê nas larguras do desenho.
 19. **Scripts por etapa:** a moldura traz os elementos que os scripts usam, e cada `<script>` entra na etapa em que o arquivo é escrito.
+20. **Contagens da escolha (RF-04):** em vez de um atributo por linha, a lista traz um só, por conjunto de tecnologias (`js+php:1:4:9`: a semana, as 26 semanas e as anteriores). Somadas por linha, uma falha de duas tecnologias seria contada duas vezes.
+21. **Inicial sem script (RF-06):** o título do registro é "Registro de 26 semanas", no lugar de "Marque o que você usa", e as frases que falam da escolha não aparecem. O desenho só tinha o estado com script.
+22. **Linha do registro (RF-04, RNF-04):** o que se vê é escondido do leitor de tela, que recebe as contagens numa frase só: a do botão ou, sem script, a de um texto fora do desenho.
+23. **Eixo dos meses:** cada nome fica no dia em que o mês começa. O mês que começou antes da janela não aparece, nem o que começa a menos de 21 dias do fim, que não caberia no celular.
+24. **Textos que o desenho não tinha:** a semana sem nenhuma falha, a semana com uma falha só, o quinto pacote, o nome dos ecossistemas, e o título e a descrição de cada página.
+25. **Semana da falha (RF-07):** a ligação leva à inicial enquanto ela lista a semana, e depois ao mês, na lista completa. "Ver todos os tipos no glossário" leva ao verbete principal.
+26. **Item de duas tecnologias (RF-07):** a página tem um registro por tecnologia, na mesma escala. Nenhum item tem duas, no modelo de 30/11/2026.
+27. **Fonte repetida (RF-07):** um endereço que está nas notas e nos avisos aparece uma vez, com o nome que tem nas notas.
 
 ## Notas de implementação
 
@@ -390,3 +399,6 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 - **Fontes:** 49.188 bytes (Archivo) e 25.016 bytes (Spline Sans Mono). A redução mantém a data do original, e com isso dá sempre os mesmos bytes.
 - **Fonte que chega tarde (RNF-05):** `font-display: optional`, com a fonte pedida na cabeça da página. Numa primeira visita lenta, a página fica na fonte do sistema, e a próxima já usa a do site.
 - **Desenho:** cabeçalho, rodapé e banner comparados elemento por elemento em 34 pares (390 e 1280 px, dois temas, dois idiomas, menu de cada página, banner e foco), sem diferença. Um controle com três valores trocados foi acusado. Também sem achado no axe, sem rolagem horizontal e sem pedido para fora em 108 combinações de 320 a 1280 px.
+- **Etapa 5:** 205 sabotagens (semanas, frase, registro, escolha, contagens, lista, abertura, alertas, ação, pacotes, tipos, fontes, outras falhas, eixo, nomes e folha). Na primeira rodada, duas passaram: o idioma do eixo e o mês a 20 dias do fim; os testes foram corrigidos. Os testes novos da inicial e da falha foram vistos falhando, por caso.
+- **Desenho:** inicial e falha comparadas elemento por elemento em 57 pares (390 e 1280 px, dois temas, dois idiomas, os sete casos de falha, blocos abertos e foco), com a inicial sem nada marcado. Sem diferença: no foco de uma linha do registro, o controle tem o mesmo contorno, o mesmo tamanho e a mesma cor, em outra ordem na página. Um controle com três valores trocados foi acusado. Sem achado no axe e sem pedido para fora em 144 combinações de 320 a 1280 px, com e sem script, e nada passa da tela nas 100 páginas de falha, a 320 px.
+- **Peso (RNF-05):** comprimidas, a inicial tem 5 KB e a página com mais pacotes, 4 KB, sem os arquivos que carregam.

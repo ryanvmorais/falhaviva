@@ -8,11 +8,19 @@ começa não há traço: uma linha reta diria "nenhuma falha", o que não se sab
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from falhaviva.modelo import Item
-from falhaviva.paginas.calendario import Semana, data_por_extenso, semana_de, semana_por_extenso
+from falhaviva.paginas.calendario import (
+    Semana,
+    data_por_extenso,
+    mes_curto,
+    mes_de,
+    semana_de,
+    semana_por_extenso,
+)
 from falhaviva.paginas.frases import nome_da_tecnologia
+from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.interface import Interface
 from falhaviva.paginas.marcacao import Marcado, html
 from falhaviva.tecnologias import Tecnologia
@@ -43,6 +51,11 @@ _LARGURA_DA_SEMANA = 20
 _LARGURA = SEMANAS * _LARGURA_DA_SEMANA
 _BASE_DO_TREMOR = 7
 _PICO_DO_TREMOR = 3
+
+# Os dias das 26 semanas, e quantos têm de sobrar depois do começo de um mês para o nome dele
+# caber antes da coluna seguinte, no celular.
+_DIAS = SEMANAS * 7
+_DIAS_DO_ROTULO = 21
 
 # A menor contagem que ocupa a altura toda: uma falha isolada não pode parecer enorme.
 _ESCALA_MINIMA = 4
@@ -312,3 +325,26 @@ def desenho_da_linha(linha: Linha, quadro: Quadro, escala: int, destacar: bool =
         t'width="{_LARGURA_DA_SEMANA}" height="{quadro.altura}"/>'
         t'<path class="traco" d="{traco}"/>{destaques}</svg>'
     )
+
+
+def eixo_dos_meses(ate: Semana, idioma: Idioma) -> Marcado:
+    """
+    Desenha os nomes dos meses, cada um no dia em que começa.
+
+    Args:
+        ate (Semana): A última das 26 semanas.
+        idioma (Idioma): O idioma dos nomes.
+
+    Returns:
+        Marcado: O SVG, escondido de quem usa leitor de tela.
+    """
+    primeiro = ate.anterior(SEMANAS - 1).inicio
+    meses: list[Marcado] = []
+    for dia in range(_DIAS - _DIAS_DO_ROTULO + 1):
+        data = primeiro + timedelta(days=dia)
+        if data.day != 1:
+            continue
+        # A metade do divisor arredonda para o centésimo mais próximo.
+        posicao = _numero(dia * 10_000 + _DIAS // 2, _DIAS * 100)
+        meses.append(html(t'<text x="{posicao}%" y="14">{mes_curto(mes_de(data), idioma)}</text>'))
+    return html(t'<svg aria-hidden="true" width="100%" height="20">{meses}</svg>')
