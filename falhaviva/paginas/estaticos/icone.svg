@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="FalhaViva: um tremor no registro">
+  <title>FalhaViva</title>
+  <rect width="32" height="32" rx="6" fill="#171C19"/>
+  <path d="M3 16H9.5L13 6L19 26L22.5 16H29" fill="none" stroke="#FF6E98" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

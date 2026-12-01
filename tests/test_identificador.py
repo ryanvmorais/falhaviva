@@ -1,5 +1,5 @@
 """
-Testes do reconhecimento e da ordem de identificadores CVE, GHSA e CWE.
+Testes do reconhecimento e da ordem de identificadores CVE, GHSA e CWE, e do da medição.
 
 Isolamento: funções puras; nada é lido do disco nem da rede.
 """
@@ -11,6 +11,7 @@ import pytest
 from falhaviva.identificador import (
     eh_identificador_cve,
     eh_identificador_cwe,
+    eh_identificador_de_medicao,
     eh_identificador_ghsa,
     ordem_da_cve,
     ordem_do_cwe,
@@ -151,3 +152,39 @@ def test_a_ordem_das_cves_e_a_do_ano_e_da_sequencia_como_numeros() -> None:
 def test_a_ordem_dos_cwes_e_a_do_numero() -> None:
     em_ordem = ["CWE-9", "CWE-022", "CWE-22", "CWE-100"]
     assert all(ordem_do_cwe(antes) < ordem_do_cwe(depois) for antes, depois in pairwise(em_ordem))
+
+
+# ---------------------------------------------------------------------------
+# Medição
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("texto", ["G-ABCDEFGHIJ", "G-0123456789", "G-A1B2C3D4E5"])
+def test_aceita_o_identificador_de_medicao(texto: str) -> None:
+    """Controle positivo das recusas."""
+    assert eh_identificador_de_medicao(texto)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "",
+        "G-",
+        # Um caractere a menos e um a mais.
+        "G-A1B2C3D4E",
+        "G-A1B2C3D4E5F",
+        # Outra caixa, no prefixo e no resto.
+        "g-A1B2C3D4E5",
+        "G-a1B2C3D4E5",
+        "A1B2C3D4E5",
+        "UA-A1B2C3D4E5",
+        " G-A1B2C3D4E5",
+        "G-A1B2C3D4E5\n",
+        'G-A1B2C3D4E"',
+        # Dígito e letra de outros alfabetos.
+        "G-A1B2C3D4E\N{ARABIC-INDIC DIGIT FIVE}",
+        "G-A1B2C3D4EÉ",
+    ],
+)
+def test_recusa_o_que_nao_e_um_identificador_de_medicao(texto: str) -> None:
+    assert not eh_identificador_de_medicao(texto)

@@ -57,13 +57,13 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 ## Etapa 4 — Estáticos e moldura
 
 - [x] O desenho mostra o que a spec fixou depois dele: o menu, a frase da semana, o nome, os alvos, o verbete e os textos. — RF-03, RF-07, RF-10, RF-14
-- [ ] `falhaviva/paginas/estaticos/fontes/`: Archivo e Spline Sans Mono reduzidas, `OFL.txt` e `LEIAME.md` com a origem, o hash e o comando da redução; `.gitattributes`: `*.woff2` como binário. — RNF-02, RNF-06
-- [ ] `falhaviva/paginas/estaticos/estilo.css` e `icone.svg`: cores nos dois temas, leiaute, foco, alto contraste, movimento reduzido e uma regra por tecnologia. — RF-04, RNF-04, ADR-3
-- [ ] `falhaviva/paginas/politica.py`: a política, com e sem medição. — RNF-03
-- [ ] `falhaviva/paginas/moldura.py`: cabeça com as marcas de busca e de idioma, cabeçalho, rodapé e banner, e a impressão dos estáticos. — RF-14, RF-16, RF-17, RF-18, RNF-02, ADR-6
-- [ ] `tests/test_moldura.py`, `tests/test_politica.py` e `tests/test_estaticos.py`: com e sem medição, com e sem o outro idioma, página de erro sem indexação, hash e licença das fontes, contraste das cores calculado, e as tecnologias do CSS iguais às de `tecnologias.py`. — RF-14, RF-16, RF-17, RF-21, RNF-04, RNF-06
-- [ ] Cabeçalho, rodapé e banner iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. — RF-14, RF-18, RNF-04
-- [ ] Portão de qualidade.
+- [x] `falhaviva/paginas/estaticos/fontes/`: Archivo e Spline Sans Mono reduzidas, `OFL.txt` e `LEIAME.md` com a origem, o hash e o comando da redução; `.gitattributes`: `*.woff2` como binário. — RNF-02, RNF-06
+- [x] `falhaviva/paginas/estaticos/estilo.css` e `icone.svg`: cores nos dois temas, leiaute, foco, alto contraste, movimento reduzido e uma regra por tecnologia. — RF-04, RNF-04, ADR-3
+- [x] `falhaviva/paginas/politica.py`: a política, com e sem medição. — RNF-03
+- [x] `falhaviva/paginas/moldura.py` e `falhaviva/paginas/estaticos.py`: cabeça com as marcas de busca e de idioma, cabeçalho, rodapé e banner, e a impressão dos estáticos. — RF-14, RF-16, RF-17, RF-18, RNF-02, ADR-6
+- [x] `tests/test_moldura.py`, `tests/test_politica.py` e `tests/test_estaticos.py`: com e sem medição, com e sem o outro idioma, página de erro sem indexação, hash e licença das fontes, contraste das cores calculado, e as tecnologias do CSS iguais às de `tecnologias.py`. — RF-14, RF-16, RF-17, RF-21, RNF-04, RNF-06
+- [x] Cabeçalho, rodapé e banner iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. Sem diferença em 34 pares. — RF-14, RF-18, RNF-04
+- [x] Portão de qualidade. Verde: 2140 testes, com 100% de linhas e ramos do pacote.
 
 ## Etapa 5 — Inicial e falha
 

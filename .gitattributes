@@ -5,3 +5,5 @@
 *.png binary
 *.gif binary
 *.webp binary
+# O hash das fontes, que um teste confere, não pode mudar com o sistema.
+*.woff2 binary

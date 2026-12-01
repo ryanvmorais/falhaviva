@@ -1,0 +1,479 @@
+/*
+ * Folha de estilo das páginas.
+ *
+ * A política de segurança de conteúdo não deixa a página ter estilo próprio: todo valor do desenho
+ * mora aqui. O tema segue o do sistema e só troca as cores da seção 2.
+ *
+ * Estrutura do arquivo:
+ *   1. Fontes
+ *   2. Cores e tamanhos
+ *   3. Base
+ *   4. Moldura: cabeçalho, rodapé e banner
+ *   5. Escolha de tecnologias
+ *   6. Alto contraste e movimento reduzido
+ */
+
+/* A ordem das camadas é a das seções. A escolha vem depois do que ela esconde: é isso que o
+   revert-layer dela precisa. */
+@layer base, moldura, escolha, ajustes;
+
+
+/* 1. Fontes
+   Servidas pelo próprio site, para nenhum pedido sair antes do aceite (RNF-02). Com `optional`, a
+   fonte que chega tarde fica para a página seguinte, e nada se desloca na que está aberta
+   (RNF-05); a cabeça da página as pede cedo. */
+@font-face {
+  font-family: Archivo;
+  src: url("fontes/archivo.woff2") format("woff2");
+  font-weight: 400 800;
+  font-stretch: 100% 118%;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: "Spline Sans Mono";
+  src: url("fontes/spline-sans-mono.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: optional;
+}
+
+
+/* 2. Cores e tamanhos
+   Uma cor por papel, em hexadecimal, e um tamanho de letra por papel: nenhum outro aparece no
+   arquivo. O contraste é calculado por tests/test_estaticos.py. */
+:root {
+  color-scheme: light dark;
+
+  --papel: #E6ECE2;
+  --tinta: #14201A;
+  --apoio: #45544A;
+  --linha: #B7C4B8;
+  --sinal: #A80F45;
+  --texto-do-sinal: #FFFFFF;
+  --tambor: #171C19;
+  --texto-do-tambor: #EDF2EA;
+  --apoio-do-tambor: #AAB8AD;
+  --linha-do-tambor: #323C36;
+  --traco: #93A297;
+  --tremor: #FF6E98;
+
+  --letra-titulo: 46px;
+  --letra-destaque: 30px;
+  --letra-bloco: 22px;
+  --letra-abertura: 18px;
+  --letra-nome: 18px;
+  --letra-corpo: 16px;
+  --letra-apoio: 14px;
+  --letra-marca: 20px;
+
+  --margem: 40px;
+  --coluna: 1160px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #111815;
+    --tinta: #E7EEE4;
+    --apoio: #A7B5AA;
+    --linha: #37453D;
+    --sinal: #FF7A9F;
+    --texto-do-sinal: #111815;
+    --tambor: #060907;
+    --texto-do-tambor: #EDF2EA;
+    --apoio-do-tambor: #A7B5AA;
+    --linha-do-tambor: #29332D;
+    --traco: #8A998E;
+    --tremor: #FF6E98;
+  }
+}
+
+@media (width < 760px) {
+  :root {
+    --letra-titulo: 30px;
+    --letra-destaque: 24px;
+    --letra-bloco: 20px;
+    --letra-abertura: 16px;
+
+    --margem: 16px;
+  }
+}
+
+
+/* 3. Base */
+@layer base {
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    font-size: var(--letra-corpo);
+    line-height: 1.5;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Vale mais que o `display` de qualquer camada. */
+  [hidden] {
+    display: none !important;
+  }
+
+  /* `.com-script` é posta no <html> por preparo.js: sem script, o que depende dele não aparece
+     (RF-06). */
+  html:not(.com-script) .so-com-script {
+    display: none !important;
+  }
+}
+
+
+/* 4. Moldura: cabeçalho, rodapé e banner (RF-14, RF-18) */
+@layer moldura {
+  /* 1. Partes comuns */
+  .coluna {
+    max-width: var(--coluna);
+    margin: 0 auto;
+  }
+
+  /* O nome do site, o único tamanho fora da escala dos textos. */
+  .marca {
+    font-size: var(--letra-marca);
+    font-weight: 800;
+    font-stretch: 118%;
+    letter-spacing: -0.01em;
+  }
+
+  .alvo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* 2. Cabeçalho */
+  .cabecalho {
+    padding: 0 var(--margem);
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .cabecalho > .coluna {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 24px;
+  }
+
+  .cabecalho .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    text-decoration: none;
+  }
+
+  .cabecalho .marca svg {
+    fill: none;
+    stroke: var(--sinal);
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 24px;
+  }
+
+  .menu .alvo {
+    position: relative;
+  }
+
+  /* A área de toque ocupa metade do vão de cada lado: há item mais estreito que um dedo. */
+  .menu .alvo::after {
+    content: "";
+    position: absolute;
+    inset: 0 -8px;
+  }
+
+  .menu [aria-current="page"] {
+    font-weight: 700;
+  }
+
+  /* 3. Rodapé */
+  .rodape {
+    padding: 36px var(--margem) 32px;
+    border-top: 2px solid var(--tinta);
+  }
+
+  .rodape > .coluna {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .rodape p,
+  .rodape dl,
+  .rodape dd {
+    margin: 0;
+  }
+
+  .sobre {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sobre p:last-child {
+    text-wrap: pretty;
+  }
+
+  .ficha-e-menu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    gap: 20px 64px;
+    align-items: start;
+  }
+
+  .ficha {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 10px 16px;
+  }
+
+  .ficha dt {
+    color: var(--apoio);
+  }
+
+  /* A margem alinha a primeira linha do menu, que tem 44 px, com a da ficha. */
+  .menu-do-rodape {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+    margin-top: -11px;
+  }
+
+  .menu-do-rodape button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .legal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 32px;
+    padding-top: 8px;
+    border-top: 1px solid var(--linha);
+    font-size: var(--letra-apoio);
+    color: var(--apoio);
+  }
+
+  .legal p {
+    padding: 8px 0;
+  }
+
+  /* 4. Banner */
+  .banner {
+    position: fixed;
+    z-index: 10;
+    right: 24px;
+    bottom: 24px;
+    box-sizing: border-box;
+    width: 440px;
+    padding: 16px;
+    border: 2px solid var(--tinta);
+    border-radius: 4px;
+    background: var(--papel);
+    color: var(--tinta);
+  }
+
+  .banner > div {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .banner h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    margin: 0;
+    /* O lugar do botão de fechar. */
+    padding-right: 48px;
+    font-size: var(--letra-nome);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .banner h2 svg {
+    flex: none;
+    fill: currentColor;
+  }
+
+  .banner p {
+    max-width: 72ch;
+    margin: 0;
+    font-size: var(--letra-apoio);
+    text-wrap: pretty;
+  }
+
+  .banner p a {
+    font-weight: 600;
+  }
+
+  .respostas {
+    display: flex;
+    gap: 12px;
+  }
+
+  .banner button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .respostas button {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    min-width: 128px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 2px solid var(--tinta);
+    border-radius: 4px;
+    font: inherit;
+    font-weight: 600;
+  }
+
+  .banner .fechar {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+  }
+
+  .fechar svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linecap: round;
+  }
+
+  /* 5. Celular */
+  @media (width < 760px) {
+    .menu {
+      column-gap: 16px;
+    }
+
+    .rodape {
+      padding: 28px var(--margem) 32px;
+    }
+
+    .ficha-e-menu,
+    .ficha {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ficha {
+      gap: 0;
+    }
+
+    .ficha dd {
+      padding-bottom: 12px;
+    }
+
+    .menu-do-rodape {
+      margin-top: 0;
+    }
+
+    .legal {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .banner {
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      width: auto;
+    }
+  }
+}
+
+
+/* 5. Escolha de tecnologias (RF-04, ADR-3)
+   `data-escolha` é posta no <html> por preparo.js. Uma regra por código de tecnologias.py, na
+   mesma ordem, conferidas por tests/test_estaticos.py. */
+@layer escolha {
+  html[data-escolha] [data-tec] {
+    display: none;
+  }
+
+  html[data-escolha~="php"] [data-tec~="php"],
+  html[data-escolha~="java"] [data-tec~="java"],
+  html[data-escolha~="python"] [data-tec~="python"],
+  html[data-escolha~="js"] [data-tec~="js"],
+  html[data-escolha~="dotnet"] [data-tec~="dotnet"],
+  html[data-escolha~="ci"] [data-tec~="ci"],
+  html[data-escolha~="linux"] [data-tec~="linux"],
+  html[data-escolha~="dados"] [data-tec~="dados"],
+  html[data-escolha~="outras"] [data-tec~="outras"] {
+    display: revert-layer;
+  }
+}
+
+
+/* 6. Alto contraste e movimento reduzido (RNF-04)
+   No alto contraste, o navegador troca as cores de texto, fundo e borda, mas não as de um SVG. */
+@layer ajustes {
+  @media (forced-colors: active) {
+    .cabecalho .marca svg {
+      stroke: CanvasText;
+    }
+
+    .banner h2 svg {
+      fill: CanvasText;
+    }
+
+    .fechar svg {
+      stroke: ButtonText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

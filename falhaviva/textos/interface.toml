@@ -146,3 +146,115 @@ en = "{tecnologia}: {n} flaws in the week of {semana}, {total} in {semanas} week
 [registro.sem-dados]
 pt = "sem dados antes de {data}"
 en = "no data before {data}"
+
+# --- Menus -------------------------------------------------------------------
+
+[menu.principal]
+pt = "Principal"
+en = "Main"
+
+[menu.rodape]
+pt = "Rodapé"
+en = "Footer"
+
+[menu.semana]
+pt = "Semana"
+en = "Week"
+
+[menu.todas]
+pt = "Todas"
+en = "All"
+
+[menu.glossario]
+pt = "Glossário"
+en = "Glossary"
+
+# --- Rodapé ------------------------------------------------------------------
+
+# Enquanto só um idioma é gerado, nenhuma página menciona o outro.
+[rodape.sobre.idioma]
+pt = "O FalhaViva reúne as falhas de segurança (CVEs) que já estão sendo exploradas, separa as que atingem quem programa e explica cada uma delas. Usa apenas dados públicos e não escaneia sistemas de ninguém."
+en = "FalhaViva gathers the security flaws (CVEs) already being exploited, picks the ones that affect developers and explains each of them. It only uses public data and does not scan anyone’s systems."
+
+[rodape.sobre.idiomas]
+pt = "O FalhaViva reúne as falhas de segurança (CVEs) que já estão sendo exploradas, separa as que atingem quem programa e explica cada uma delas em português e em inglês. Usa apenas dados públicos e não escaneia sistemas de ninguém."
+en = "FalhaViva gathers the security flaws (CVEs) already being exploited, picks the ones that affect developers and explains each of them in Portuguese and English. It only uses public data and does not scan anyone’s systems."
+
+[rodape.exploradas]
+pt = "Falhas exploradas"
+en = "Exploited flaws"
+
+[rodape.kev]
+pt = "Catálogo KEV, da CISA"
+en = "KEV catalog, by CISA"
+
+[rodape.pacotes]
+pt = "Pacotes atingidos"
+en = "Affected packages"
+
+[rodape.versao]
+pt = "Versão dos dados"
+en = "Data version"
+
+[rodape.vinculo]
+pt = "Vínculo"
+en = "Affiliation"
+
+[rodape.nenhum]
+pt = "Nenhum com a CISA, o GitHub ou a MITRE"
+en = "None with CISA, GitHub or MITRE"
+
+[rodape.codigo]
+pt = "Código"
+en = "Source code"
+
+# Ela só existe em português.
+[rodape.newsletter]
+pt = "Newsletter"
+en = "Newsletter (Portuguese)"
+
+[rodape.marca]
+pt = "CVE é marca da MITRE"
+en = "CVE is a trademark of MITRE"
+
+[rodape.termos]
+pt = "termos de uso"
+en = "terms of use"
+
+[rodape.licenca]
+pt = "Código aberto, licença Apache 2.0."
+en = "Open source, Apache 2.0 license."
+
+# --- Privacidade -------------------------------------------------------------
+
+[privacidade.politica]
+pt = "Política de Privacidade"
+en = "Privacy Policy"
+
+[privacidade.gerenciar]
+pt = "Gerenciar Cookies"
+en = "Manage Cookies"
+
+[privacidade.titulo]
+pt = "Privacidade & Cookies"
+en = "Privacy & Cookies"
+
+[privacidade.texto]
+pt = "Utilizo cookies para entender quais conteúdos são mais acessados e melhorar o site. Eles só são ativados se você aceitar."
+en = "I use cookies to understand which content is most visited and to improve the site. They are only enabled if you accept."
+
+[privacidade.saiba]
+pt = "Saiba mais na"
+en = "Learn more in the"
+
+[privacidade.recusar]
+pt = "Recusar"
+en = "Decline"
+
+[privacidade.aceitar]
+pt = "Aceitar"
+en = "Accept"
+
+[privacidade.fechar]
+pt = "Fechar e recusar cookies"
+en = "Close and decline cookies"
