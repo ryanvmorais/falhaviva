@@ -153,6 +153,7 @@ def test_a_folha_em_portugues() -> None:
         Idioma.EN: "/en/flaws/CVE-2026-10001/",
     }
     assert folha.item_do_menu is None
+    assert not folha.com_painel
     assert folha.indexar
 
 

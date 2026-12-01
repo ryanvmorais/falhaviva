@@ -370,6 +370,22 @@ def test_o_controle_de_uma_linha_cobre_a_linha_inteira() -> None:
     assert re.search(r"\.linha button \{\s*position: absolute;\s*inset: 0;", _FOLHA)
 
 
+def test_a_linha_marcada_muda_mais_que_a_cor() -> None:
+    """O sinal na caixa e o peso do nome dizem o mesmo que a cor (RNF-04)."""
+    marcada = r'\.linha:has\(> \[aria-pressed="true"\]\)'
+    assert re.search(r"\.linha \.caixa svg \{\s*display: none;", _FOLHA)
+    assert re.search(rf"{marcada} \.caixa svg \{{\s*display: block;\s*\}}", _FOLHA)
+    assert re.search(rf"{marcada} \.nome \{{\s*font-weight: 700;\s*\}}", _FOLHA)
+    assert re.search(rf"{marcada} \{{\s*color: var\(--texto-do-tambor\);\s*\}}", _FOLHA)
+    fundo = r"border-color: var\(--tremor\);\s*background: var\(--tremor\);"
+    assert re.search(rf"{marcada} \.caixa \{{\s*{fundo}\s*\}}", _FOLHA)
+    traco = r"stroke: var\(--tremor\);\s*stroke-width: 2\.25px;"
+    assert re.search(rf"{marcada} \.traco \{{\s*{traco}\s*\}}", _FOLHA)
+    # No alto contraste, o fundo da caixa é trocado, e a cor do sinal dela não seria vista.
+    _, ajustes = _FOLHA.split("@media (forced-colors: active) {")
+    assert re.search(r"\.linha \.caixa svg,[^{}]*\{\s*stroke: CanvasText;\s*\}", ajustes)
+
+
 def test_a_coluna_do_nome_em_cada_largura_e_idioma() -> None:
     """O inglês só muda no celular, depois da medida que ele troca."""
     assert re.findall(r"--coluna-do-nome: (\d+)px;", _FOLHA) == ["184", "132", "144"]

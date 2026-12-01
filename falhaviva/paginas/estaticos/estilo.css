@@ -649,8 +649,17 @@
     box-sizing: border-box;
     width: 20px;
     height: 20px;
+    align-items: center;
+    justify-content: center;
     border: 2px solid var(--apoio-do-tambor);
     border-radius: 3px;
+  }
+
+  .linha .caixa svg {
+    display: none;
+    fill: none;
+    stroke: var(--tambor);
+    stroke-width: 2.5px;
   }
 
   .linha .contagem {
@@ -668,6 +677,29 @@
     background: transparent;
     color: inherit;
     cursor: pointer;
+  }
+
+  /* A linha marcada: o `aria-pressed` é trocado por painel.js (RF-04) */
+  .linha:has(> [aria-pressed="true"]) {
+    color: var(--texto-do-tambor);
+  }
+
+  .linha:has(> [aria-pressed="true"]) .nome {
+    font-weight: 700;
+  }
+
+  .linha:has(> [aria-pressed="true"]) .caixa {
+    border-color: var(--tremor);
+    background: var(--tremor);
+  }
+
+  .linha:has(> [aria-pressed="true"]) .caixa svg {
+    display: block;
+  }
+
+  .linha:has(> [aria-pressed="true"]) .traco {
+    stroke: var(--tremor);
+    stroke-width: 2.25px;
   }
 
   /* 4. Inicial: lista */
@@ -1440,6 +1472,7 @@
       stroke: ButtonText;
     }
 
+    .linha .caixa svg,
     .registro .traco,
     .registro .tremor {
       stroke: CanvasText;

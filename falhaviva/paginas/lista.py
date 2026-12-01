@@ -2,11 +2,10 @@
 A lista completa: um bloco por mês, com as falhas que têm página e a tabela dos demais itens.
 
 Sem script, tudo aparece, e a faixa da escolha não. O que o script usa vem em atributos: os textos
-de quando há escolha, o nome de cada tecnologia e o traço do tremor de cada quantidade. Os demais
-itens não têm tecnologia, e a escolha não os muda.
+de quando há escolha e o traço do tremor de cada quantidade. Os demais itens não têm tecnologia, e a
+escolha não os muda.
 """
 
-import json
 from collections.abc import Mapping, Sequence
 
 from falhaviva.explicacao import Acao
@@ -23,7 +22,6 @@ from falhaviva.paginas.enderecos import (
 from falhaviva.paginas.frases import (
     acao_curta,
     no_comeco,
-    nome_da_tecnologia,
     nome_do_item,
     nomes_das_tecnologias,
 )
@@ -31,7 +29,7 @@ from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.interface import POR_PREENCHER, Interface, textos_dos_verbetes
 from falhaviva.paginas.marcacao import Marcado, html
 from falhaviva.paginas.moldura import Folha, Site
-from falhaviva.paginas.registro import ORDEM, TECNOLOGIAS_POR_PREENCHER
+from falhaviva.paginas.registro import TECNOLOGIAS_POR_PREENCHER
 from falhaviva.textos import TextosDoVerbete
 
 # ---------------------------------------------------------------------------
@@ -260,9 +258,8 @@ def _faixa(total: int, interface: Interface) -> Marcado:
     de_todas = interface.texto("lista.faixa.apoio-de-todas")
     ver_todas = interface.texto("lista.faixa.ver-todas")
     ver_marcadas = interface.texto("lista.faixa.ver-marcadas")
-    nomes = {codigo: nome_da_tecnologia(codigo, interface) for codigo in ORDEM}
     return html(
-        t'<div class="faixa" data-nomes="{json.dumps(nomes, ensure_ascii=False)}">'
+        t'<div class="faixa">'
         t'<p aria-live="polite"><strong data-estado data-marcadas="{marcadas}" '
         t'data-todas="{todas}"></strong> <span data-apoio data-marcadas="{das_marcadas}" '
         t'data-todas="{de_todas}"></span></p>'
@@ -348,4 +345,5 @@ def montar_lista(modelo: Modelo, site: Site, idioma: Idioma) -> Folha:
             t"</main>"
         ),
         item_do_menu=Pagina.LISTA,
+        com_painel=True,
     )

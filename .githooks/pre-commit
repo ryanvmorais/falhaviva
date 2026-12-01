@@ -8,7 +8,8 @@
 # Ativação (uma vez por clone):
 #     git config core.hooksPath .githooks
 #
-# Requer: uv no PATH (o `uv run` sincroniza o ambiente a partir do uv.lock).
+# Requer: uv no PATH (o `uv run` sincroniza o ambiente a partir do uv.lock) e Node 26, o do CI,
+# para os testes dos scripts das páginas (não há pacote a instalar).
 
 set -euo pipefail
 
@@ -35,6 +36,8 @@ main() {
   passo "black --check" uv run black --check --quiet .
   passo "mypy" uv run mypy
   passo "pytest" uv run pytest -q --cov --cov-report=term-missing:skip-covered
+  # Entre aspas: quem expande o padrão é o Node, e não o shell.
+  passo "node --test" node --test --test-reporter=dot "tests/js/*.test.js"
   echo "[pre-commit] OK."
 }
 

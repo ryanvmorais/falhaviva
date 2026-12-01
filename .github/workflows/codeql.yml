@@ -3,8 +3,9 @@
 # ser reexecutados. Aqui o rótulo é fixo como em todo workflow, e um job travado pode ser repetido.
 #
 # Um job por linguagem, cada um com a própria categoria, para os alertas não se misturarem:
-#   actions   os próprios arquivos de workflow
-#   python    o pacote e os testes
+#   actions                 os próprios arquivos de workflow
+#   python                  o pacote e os testes
+#   javascript-typescript   os scripts das páginas e os testes deles
 # Nenhum precisa de build (`build-mode: none`): o CodeQL lê o código-fonte.
 name: CodeQL
 
@@ -40,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [actions, python]
+        language: [actions, python, javascript-typescript]
     steps:
       - name: Baixa o código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

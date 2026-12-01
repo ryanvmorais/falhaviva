@@ -67,6 +67,12 @@ _ENDERECO_NO_CSS = re.compile(r"""url\(\s*["']?([^"')]*)["']?\s*\)""", re.IGNORE
 _INICIO_DE_ENDERECO_NO_CSS = "url("
 _IMPORT_NO_CSS = "@import"
 
+# A única forma em que um script carrega outro. O nome é relativo, e o vizinho está na mesma pasta.
+_MODULO_NO_SCRIPT = re.compile(r'^import \{[^{}"]*\} from "\./([a-z]+\.js)";', re.MULTILINE)
+_INICIO_DE_MODULO = re.compile(r"\bimport\b|\bfrom\s*[\"'`]")
+# As duas palavras que cada um tem no texto.
+_PALAVRAS_POR_MODULO = 2
+
 _NO_MAPA = re.compile(r"<loc>([^<]*)</loc>")
 
 # Já são comprimidas: comprimi-las de novo não muda o que viaja pela rede.
@@ -538,9 +544,60 @@ def _conferir_estilos(site: Mapping[str, bytes]) -> Mapping[str, tuple[str, ...]
     return carregados
 
 
+def _conferir_scripts(site: Mapping[str, bytes]) -> Mapping[str, tuple[str, ...]]:
+    """
+    Confere os módulos que os scripts carregam.
+
+    Args:
+        site (Mapping[str, bytes]): O site inteiro.
+
+    Returns:
+        Mapping[str, tuple[str, ...]]: Os caminhos dos módulos que cada script carrega.
+
+    Raises:
+        ErroDeColeta: Se um módulo não existir, ou se for carregado em outra forma.
+    """
+    carregados: dict[str, tuple[str, ...]] = {}
+    for script, corpo in site.items():
+        if not script.endswith(".js"):
+            continue
+        texto = corpo.decode()
+        nomes = _MODULO_NO_SCRIPT.findall(texto)
+        # Um módulo numa forma que a leitura não conhece passaria sem ser visto.
+        if len(nomes) * _PALAVRAS_POR_MODULO != len(_INICIO_DE_MODULO.findall(texto)):
+            _falhar(script, "carrega um módulo fora da forma")
+        carregados[script] = tuple(posixpath.join(posixpath.dirname(script), x) for x in nomes)
+        if any(modulo not in site for modulo in carregados[script]):
+            _falhar(script, "carrega um módulo que não existe")
+    return carregados
+
+
 # ---------------------------------------------------------------------------
 # Peso
 # ---------------------------------------------------------------------------
+
+
+def _com_o_que_carregam(
+    recursos: Iterable[str], carregados: Mapping[str, tuple[str, ...]]
+) -> set[str]:
+    """
+    Junta aos recursos de uma página o que eles carregam, e o que isso carrega.
+
+    Args:
+        recursos (Iterable[str]): Os caminhos dos recursos.
+        carregados (Mapping[str, tuple[str, ...]]): O que cada folha e cada script carrega.
+
+    Returns:
+        set[str]: Os caminhos, uma vez cada.
+    """
+    juntos: set[str] = set()
+    a_ver = list(recursos)
+    while a_ver:
+        recurso = a_ver.pop()
+        if recurso not in juntos:
+            juntos.add(recurso)
+            a_ver += carregados.get(recurso, ())
+    return juntos
 
 
 def _tamanho(do_site: str, corpo: bytes) -> int:
@@ -574,7 +631,7 @@ def _eh_da_falha(do_site: str) -> bool:
 def _conferir_peso(
     paginas: Mapping[str, _Leitor],
     site: Mapping[str, bytes],
-    das_folhas: Mapping[str, tuple[str, ...]],
+    carregados: Mapping[str, tuple[str, ...]],
 ) -> tuple[str, int]:
     """
     Mede cada página com os arquivos que ela carrega.
@@ -582,7 +639,7 @@ def _conferir_peso(
     Args:
         paginas (Mapping[str, _Leitor]): As páginas, por caminho.
         site (Mapping[str, bytes]): O site inteiro.
-        das_folhas (Mapping[str, tuple[str, ...]]): O que cada folha de estilo carrega.
+        carregados (Mapping[str, tuple[str, ...]]): O que cada folha e cada script carrega.
 
     Returns:
         tuple[str, int]: O caminho e o peso da página mais pesada; no empate, da primeira.
@@ -595,9 +652,7 @@ def _conferir_peso(
     pesos: dict[str, int] = {}
     for pagina in paginas.values():
         # Uma fonte pedida na cabeça e na folha viaja uma vez só.
-        arquivos_da_pagina = {pagina.caminho, *pagina.recursos}
-        for folha in pagina.recursos:
-            arquivos_da_pagina.update(das_folhas.get(folha, ()))
+        arquivos_da_pagina = {pagina.caminho, *_com_o_que_carregam(pagina.recursos, carregados)}
         peso = sum(tamanhos[arquivo] for arquivo in arquivos_da_pagina)
         maximo = _MAXIMO_DA_FALHA if _eh_da_falha(pagina.caminho) else _MAXIMO
         if peso > maximo:
@@ -630,7 +685,7 @@ def conferir(site: Mapping[str, bytes]) -> Conferencia:
     }
     if not paginas:
         raise ErroDeColeta(Etapa.CONFERENCIA, "o site não tem nenhuma página")
-    das_folhas = _conferir_estilos(site)
+    carregados = {**_conferir_estilos(site), **_conferir_scripts(site)}
     de_erro = {caminho(Pagina.ERRO, idioma) for idioma in Idioma}
     for pagina in paginas.values():
         _conferir_estrutura(pagina)
@@ -638,5 +693,5 @@ def conferir(site: Mapping[str, bytes]) -> Conferencia:
         _conferir_ligacoes(pagina, paginas, site)
     por_idioma = _conferir_idiomas(paginas)
     _conferir_mapa(paginas, site.get(MAPA_DO_SITE, b""))
-    mais_pesada, peso = _conferir_peso(paginas, site, das_folhas)
+    mais_pesada, peso = _conferir_peso(paginas, site, carregados)
     return Conferencia(por_idioma, mais_pesada, peso)

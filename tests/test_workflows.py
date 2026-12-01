@@ -1,10 +1,10 @@
 """
 Testes do que os workflows prometem e que o zizmor não confere.
 
-Três promessas: o uv do CI é uma versão que a Action fixada por SHA já conhece, com checksum, e não
-a mais nova do dia; a revisão de dependências barra a vulnerabilidade em qualquer escopo do grafo; e
-um run só é cancelado por outro do mesmo pull request, para nenhum commit da ``main`` ficar sem
-conferência.
+Quatro promessas: o uv do CI é uma versão que a Action fixada por SHA já conhece, com checksum, e
+não a mais nova do dia; a revisão de dependências barra a vulnerabilidade em qualquer escopo do
+grafo; um run só é cancelado por outro do mesmo pull request, para nenhum commit da ``main`` ficar
+sem conferência; e os testes dos scripts rodam no CI e no hook, com algum arquivo a rodar.
 Isolamento: os workflows são lidos como texto (sem biblioteca de YAML); nada é executado nem fala
 com a rede.
 """
@@ -16,8 +16,12 @@ from pathlib import Path
 # Constantes
 # ---------------------------------------------------------------------------
 
-# A pasta dos workflows, a partir da raiz do repositório (um nível acima da pasta de testes).
-_WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+# A raiz do repositório, um nível acima da pasta de testes, e a pasta dos workflows.
+_RAIZ = Path(__file__).resolve().parents[1]
+_WORKFLOWS = _RAIZ / ".github" / "workflows"
+
+# Os arquivos que o `node --test` roda.
+_TESTES_DOS_SCRIPTS = "tests/js/*.test.js"
 
 # Os workflows que rodam em pull request e também na `main`, onde nenhum run pode ser cancelado.
 # Um outro com os mesmos gatilhos entra na conferência sozinho.
@@ -137,3 +141,31 @@ def test_so_um_push_no_mesmo_pull_request_cancela_um_run() -> None:
     # Controle positivo: os gatilhos foram lidos, e os workflows esperados estão na conferência.
     assert concorrencia.keys() >= _EM_PR_E_NA_MAIN
     assert {nome: c for nome, c in concorrencia.items() if c != _CONCORRENCIA} == {}
+
+
+def test_os_testes_dos_scripts_rodam_no_ci_e_no_hook() -> None:
+    """Sem nenhum arquivo para o padrão, o ``node --test`` termina com sucesso."""
+    padrao = re.escape(_TESTES_DOS_SCRIPTS)
+    linhas = _linhas(_WORKFLOWS / "ci.yml")
+    assert [x for x in linhas if "node --test" in x and "run:" in x] == [
+        f'        run: node --test "{_TESTES_DOS_SCRIPTS}"'
+    ]
+    # No job do check obrigatório, com o Node instalado antes.
+    qualidade = linhas[linhas.index("  qualidade:") : linhas.index("  seguranca:")]
+    assert "    name: Qualidade" in qualidade
+    instala = next(n for n, x in enumerate(qualidade) if "uses: actions/setup-node@" in x)
+    assert instala < qualidade.index(f'        run: node --test "{_TESTES_DOS_SCRIPTS}"')
+    hook = (_RAIZ / ".githooks" / "pre-commit").read_text(encoding="utf-8")
+    assert re.search(
+        rf'^  passo "node --test" node --test --test-reporter=dot "{padrao}"$', hook, re.MULTILINE
+    )
+
+    # Todo arquivo da pasta é um teste que o padrão alcança: um com outro nome nunca rodaria.
+    achados = sorted(_RAIZ.glob(_TESTES_DOS_SCRIPTS))
+    assert [x.name for x in achados] == ["escolha.test.js"]
+    assert sorted((_RAIZ / "tests" / "js").rglob("*.*")) == achados
+
+
+def test_o_codeql_le_as_tres_linguagens() -> None:
+    linhas = _linhas(_WORKFLOWS / "codeql.yml")
+    assert "        language: [actions, python, javascript-typescript]" in linhas

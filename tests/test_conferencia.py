@@ -28,6 +28,8 @@ _DOMINIO = "https://falhaviva.ryanmorais.com.br"
 _ESTATICOS = "/estaticos/abc"
 _FOLHA = f"{_ESTATICOS}/estilo.css"
 _FONTE = f"{_ESTATICOS}/fontes/uma.woff2"
+_PAINEL = f"{_ESTATICOS}/painel.js"
+_ESCOLHA = f"{_ESTATICOS}/escolha.js"
 
 # A mesma página em cada idioma, com o título dela.
 _PAGINAS = (
@@ -779,6 +781,64 @@ def test_o_site_sem_mapa_e_recusado() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Scripts
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        'import { a } from "./escolha.js";',
+        'import {\n  a,\n  b,\n} from "./escolha.js";',
+        'const a = 1;\nimport { b } from "./escolha.js";\nimport { c } from "./painel.js";\n',
+        "// Importa e importar não são a palavra, e from sozinha não carrega nada.",
+        "",
+    ],
+)
+def test_o_modulo_vizinho_e_aceito(texto: str) -> None:
+    conferir(_montar() | {_PAINEL: texto.encode(), _ESCOLHA: b""})
+
+
+@pytest.mark.parametrize("onde", [_PAINEL, f"{_ESTATICOS}/solto.js"])
+def test_o_modulo_que_nao_existe_e_recusado(onde: str) -> None:
+    site = _montar() | {onde: b'import { a } from "./escolha.js";'}
+    assert _mensagem(site) == f"{onde}: carrega um módulo que não existe"
+    # Controle: com o módulo, o mesmo site passa.
+    conferir(site | {_ESCOLHA: b""})
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        'import { a } from "https://example.com/escolha.js";',
+        'import { a } from "//example.com/escolha.js";',
+        'import { a } from "/escolha.js";',
+        'import { a } from "../escolha.js";',
+        'import { a } from "./pasta/escolha.js";',
+        'import { a } from "escolha.js";',
+        "import { a } from './escolha.js';",
+        'import a from "./escolha.js";',
+        'import * as a from "./escolha.js";',
+        'import "./escolha.js";',
+        'import"https://example.com/a.js";',
+        'import("./escolha.js");',
+        "import(`./escolha.js`);",
+        'export { a } from "./escolha.js";',
+        "export * from'./escolha.js';",
+        "export * from`./escolha.js`;",
+        ' import { a } from "./escolha.js";',
+        'import { a } from "./escolha.js"; import("./escolha.js");',
+        'import { a } from "./escolha.js";\nexport * from "./escolha.js";',
+        'import { a } from "./escolha.json";',
+        'import { a } from "./escolha_js";',
+    ],
+)
+def test_o_modulo_em_outra_forma_e_recusado(texto: str) -> None:
+    site = _montar() | {_PAINEL: texto.encode(), _ESCOLHA: b""}
+    assert _mensagem(site) == f"{_PAINEL}: carrega um módulo fora da forma"
+
+
+# ---------------------------------------------------------------------------
 # Peso
 # ---------------------------------------------------------------------------
 
@@ -802,7 +862,7 @@ def test_o_peso_soma_o_que_a_pagina_carrega_uma_vez() -> None:
     site = _montar() | {
         _FOLHA: b'p { src: url("fontes/uma.woff2"); background: url("fundo.svg"); }',
         f"{_ESTATICOS}/fundo.svg": b"<svg>fundo</svg>",
-        f"{_ESTATICOS}/painel.js": random.Random(0).randbytes(9_000),  # noqa: S311 - só peso
+        _PAINEL: random.Random(0).randbytes(9_000).hex().encode(),  # noqa: S311 - só peso
         # Letras iguais: comprimida, a fonte pesaria menos.
         _FONTE: b"a" * 5_000,
         # A mais pesada é a que tem o conteúdo a mais.
@@ -813,6 +873,22 @@ def test_o_peso_soma_o_que_a_pagina_carrega_uma_vez() -> None:
     assert conferir(site) == Conferencia(
         MappingProxyType({Idioma.PT: 4, Idioma.EN: 4}), _LISTA, peso
     )
+
+
+def test_o_peso_soma_os_modulos_de_um_script_uma_vez_cada() -> None:
+    nucleo = f"{_ESTATICOS}/nucleo.js"
+    modulos = {
+        _PAINEL: b'import { a } from "./escolha.js";',
+        _ESCOLHA: b'import { b } from "./nucleo.js";',
+        # Volta ao primeiro: a soma tem de terminar.
+        nucleo: b'import { c } from "./painel.js";',
+        f"{_ESTATICOS}/solto.js": random.Random(0).randbytes(9_000).hex().encode(),  # noqa: S311
+    }
+    site = _com(f'<script type="module" src="{_PAINEL}"></script>') | modulos
+    arquivos = (_LISTA, _FOLHA, f"{_ESTATICOS}/icone.svg", _PAINEL, _ESCOLHA, nucleo)
+    conferido = conferir(site)
+    assert conferido.mais_pesada == _LISTA
+    assert conferido.peso == _comprimido(site, *arquivos) + len(site[_FONTE])
 
 
 @pytest.mark.parametrize(
