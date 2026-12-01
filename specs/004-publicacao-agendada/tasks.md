@@ -46,9 +46,9 @@ Cada etapa é um pull request. Até a etapa 5 nada é publicado: são funções 
 
 ## Etapa 3 — Visita ao site
 
-- [ ] `falhaviva/rede.py`: a leitura do corpo numa função comum, `Visita`, `Visitante` com o endereço fixo, e a visita sem TLS que só lê o status e o destino. — RF-08, RNF-01, ADR-4
-- [ ] `tests/test_rede.py` e `tests/servidor.py`: 200, 404 e 307 sem seguir, corpo acima do teto, conexão cortada, prazo, caminho fora da forma, e nenhum `Authorization`, com o `Cliente` como controle. — RF-08, RF-17
-- [ ] Portão de qualidade.
+- [x] `falhaviva/rede.py`: a leitura do corpo numa função comum, `Visita`, `Visitante` com o endereço fixo, e a visita sem TLS que só lê o status e o destino. — RF-08, RNF-01, ADR-4
+- [x] `tests/test_rede.py` e `tests/servidor.py`: 200, 404 e 307 sem seguir, corpo acima do teto, conexão cortada, prazo, caminho fora da forma, e nenhum `Authorization`, com o `Cliente` como controle. — RF-08, RF-17
+- [x] Portão de qualidade: 2.902 testes do pytest e 151 do `node --test`, todos passando.
 
 ## Etapa 4 — Comparação com o que está no ar
 

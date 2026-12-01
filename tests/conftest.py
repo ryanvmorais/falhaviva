@@ -66,7 +66,7 @@ def barreira(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture
 def servidor(monkeypatch: pytest.MonkeyPatch) -> Servidor:
     """
-    Põe o servidor falso no lugar da conexão HTTPS.
+    Põe o servidor falso no lugar da conexão.
 
     Args:
         monkeypatch (pytest.MonkeyPatch): Desfaz a troca no fim do teste.

@@ -71,7 +71,7 @@ falhaviva/
   kev.py                      lê o catálogo KEV já baixado
   mapa.py                     as regras de inclusão e de exclusão por fabricante e produto
   modelo.py                   monta, serializa e grava o modelo de dados
-  rede.py                     cliente HTTPS restrito à API do GitHub
+  rede.py                     o cliente da API do GitHub e o visitante do próprio site
   tecnologias.py              os códigos das tecnologias e os ecossistemas do GHSA
   textos.py                   lê e confere os textos do projeto, antes da rede
   textos/
@@ -138,7 +138,7 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 
 - ⚠️ Dado de fonte externa que vira nome de arquivo, endereço ou consulta passa antes por conferência de forma fechada (`eh_identificador_cve`), sem limpeza nem conversão.
 - ⚠️ Campo de fonte fora da forma é **recusado** e derruba a coleta: nunca cortar, limpar, pular o item nem gravar modelo parcial.
-- ⚠️ A rede só sai por `rede.py`, com o abridor montado à mão: `urlopen` e `build_opener` seguem redirecionamento, proxy e `file:`.
+- ⚠️ A rede só sai por `rede.py`, com o abridor montado à mão: `urlopen` e `build_opener` seguem redirecionamento, proxy e `file:`. Cada saída tem o endereço fixo, e só o `Cliente` leva o token.
 - ⚠️ O token fica fora do `repr`, das mensagens e do relatório, e a exceção da rede vira `ErroDeColeta` **sem encadear** a original.
 - ⚠️ Referência externa de aviso do GHSA não entra no modelo: pode apontar para código de exploração.
 - ⚠️ A data inicial da cobertura é fixa, nunca uma janela móvel.

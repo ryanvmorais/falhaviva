@@ -281,6 +281,9 @@ Cada guarda é vista falhando: quebra-se a linha, roda-se o teste, desfaz-se.
 3. **Testes (RF-17):** a regra da folha é conferida em `test_estaticos.py`, e o que o preparo lê da marca dele, em `test_scripts.py`. O `data-nosnippet` é o único atributo de dados que nenhum script lê.
 4. **Recusa de um cabeçalho (RF-06):** o limite de 2.000 caracteres é o da linha inteira, com o nome e o recuo, que é como a hospedagem conta. Além da quebra de linha, é recusado todo caractere que não seja ASCII visível ou espaço.
 5. **Validade do `security.txt` (RF-14):** uma coleta a menos de 90 dias da última data que o Python representa derruba a geração com uma mensagem, em vez de um erro sem tratamento.
+6. **Visita por HTTP (RF-07):** `visitar_sem_tls` devolve um tipo próprio, `VisitaSemTLS` (`status` e `destino`), e não uma `Visita` com o corpo vazio: quem a lê não confunde "não li" com "veio vazio".
+7. **Visita que falha (RF-08):** conexão cortada, prazo, teto e certificado levantam `ErroDeVisita`, sem etapa e sem nova tentativa. A etapa e a insistência são da comparação e da conferência, que sabem se adianta repetir.
+8. **Caminho (RF-08):** além da barra única no começo, o caminho tem forma fechada (letras, números, `.`, `_` e `-` entre barras simples). Consulta, âncora, barra dupla e qualquer outro caractere são recusados antes do pedido.
 
 ## Notas de implementação
 
@@ -289,3 +292,4 @@ Cada guarda é vista falhando: quebra-se a linha, roda-se o teste, desfaz-se.
 - **Navegador:** 467 conferências sem erro, com o preparo de verdade e o momento da coleta trocado na resposta. Em dez páginas, de 320 a 1280 px e nos dois temas, a faixa aparece, o axe não acha nada, nada rola para o lado e o deslocamento fica abaixo de 0,1. Com 47 horas, data futura, ilegível ou ausente e sem script, ela não aparece nem na árvore de acessibilidade, e o rodapé continua com a data. Com o banner aberto em cinco telas, de 320 × 256 a 1280 × 900, a ligação da faixa e o fim da página não ficam cobertos. No alto contraste, texto, borda e sublinhado usam as cores do sistema.
 - **Peso (RNF-05 da spec 003):** com medição e só em português, a página mais pesada continua a lista, com 105.517 bytes.
 - **Etapa 2:** 44 sabotagens, todas vistas falhando; todo teste novo falhou em pelo menos uma. O `.assetsignore` só precisa da marca: no código do wrangler, o `_headers` e o próprio `.assetsignore` já ficam de fora, e a pasta `.well-known` não. Com medição, a maior linha do `_headers` tem 377 caracteres.
+- **Etapa 3:** 78 sabotagens, todas vistas falhando; todo teste novo falhou em pelo menos uma. Uma passou na primeira rodada, a da ordem dos valores de um cabeçalho repetido, e o teste foi corrigido. O corpo de um 404 chega dentro de um `HTTPError`, que fecha a resposta ao ser descartado: ele é lido antes, na função que as três saídas usam. Um cabeçalho repetido vale por todos os valores dele, para uma segunda política não passar despercebida.

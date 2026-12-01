@@ -1,5 +1,5 @@
 """
-Testes do cliente HTTPS.
+Testes do cliente das fontes e da visita ao site.
 
 Isolamento: o abridor, os tratadores e o ``http.client`` são os de verdade; só a conexão é trocada
 pelo servidor falso, e o relógio e a espera, pelo relógio falso.
@@ -10,12 +10,26 @@ import traceback
 from collections.abc import Callable
 from http.client import IncompleteRead, RemoteDisconnected
 from socket import gaierror
-from urllib.request import HTTPDefaultErrorHandler, HTTPErrorProcessor, HTTPSHandler
+from urllib.request import (
+    HTTPDefaultErrorHandler,
+    HTTPErrorProcessor,
+    HTTPHandler,
+    HTTPSHandler,
+)
 
 import pytest
 
 from falhaviva.erros import ErroDeColeta
-from falhaviva.rede import Cliente, montar_abridor
+from falhaviva.rede import (
+    Cliente,
+    ErroDeVisita,
+    Visita,
+    Visitante,
+    VisitaSemTLS,
+    montar_abridor,
+    montar_abridor_sem_tls,
+    visitar_sem_tls,
+)
 from tests.servidor import Conexao, Passo, Relogio, Servidor, resposta
 
 # ---------------------------------------------------------------------------
@@ -27,9 +41,10 @@ _TOKEN = "TokenDeTeste0123456789"  # noqa: S105 - inventado
 
 _CVE = "CVE-2026-10001"
 
-# O teto de cada fonte, em bytes.
+# O teto de cada fonte e o da visita, em bytes.
 _TETO_DO_CATALOGO = 10_000_000
 _TETO_DOS_AVISOS = 2_000_000
+_TETO_DA_VISITA = 2_000_000
 
 # Quanto da resposta o http.client lê antes de o cliente decidir: uma leitura da conexão.
 _UMA_LEITURA = 131_072
@@ -63,6 +78,21 @@ def cliente(servidor: Servidor, relogio: Relogio) -> Cliente:
         Cliente: O cliente, com o token de teste.
     """
     return Cliente(_TOKEN, relogio=relogio, esperar=relogio.esperar)
+
+
+@pytest.fixture
+def visitante(servidor: Servidor, relogio: Relogio) -> Visitante:
+    """
+    Monta o visitante, que fala com o servidor falso.
+
+    Args:
+        servidor (Servidor): O servidor, pedido aqui para estar no lugar antes do visitante.
+        relogio (Relogio): O relógio do prazo.
+
+    Returns:
+        Visitante: O visitante.
+    """
+    return Visitante(relogio=relogio)
 
 
 def _falha(cliente: Cliente) -> str:
@@ -109,6 +139,18 @@ def test_o_abridor_so_abre_o_https() -> None:
     """O tratador de HTTPS não traz nenhum outro protocolo junto."""
     protocolos = montar_abridor().handle_open  # type: ignore[attr-defined]  # fora do typeshed
     assert set(protocolos) == {"https"}
+
+
+def test_o_abridor_sem_tls_so_tem_o_http_e_os_erros() -> None:
+    abridor = montar_abridor_sem_tls()
+    tratadores = abridor.handlers  # type: ignore[attr-defined]  # fora do typeshed
+    assert {type(tratador) for tratador in tratadores} == {
+        HTTPHandler,
+        HTTPErrorProcessor,
+        HTTPDefaultErrorHandler,
+    }
+    protocolos = abridor.handle_open  # type: ignore[attr-defined]  # fora do typeshed
+    assert set(protocolos) == {"http"}
 
 
 # ---------------------------------------------------------------------------
@@ -476,18 +518,19 @@ def test_o_catalogo_acima_do_teto_e_recusado(cliente: Cliente, servidor: Servido
 # ---------------------------------------------------------------------------
 
 
-def _conta_gotas(relogio: Relogio, segundos: float) -> list[Passo]:
+def _conta_gotas(relogio: Relogio, segundos: float, status: int = 200) -> list[Passo]:
     """
     Monta uma resposta de três bytes, um por leitura, com o tempo passando antes de cada um.
 
     Args:
         relogio (Relogio): O relógio que anda.
         segundos (float): Quanto ele anda antes de cada byte.
+        status (int, optional): O código da resposta. Padrão: 200.
 
     Returns:
         list[Passo]: Os passos da conexão.
     """
-    passos: list[Passo] = [resposta(b"", declarado=3)]
+    passos: list[Passo] = [resposta(b"", status, declarado=3)]
     for _ in range(3):
         passos += [lambda: relogio.andar(segundos), b"a"]
     return passos
@@ -608,3 +651,382 @@ def test_o_token_nao_aparece_na_falha(
     # O controle: o token chegou ao servidor, quando a conexão se abriu.
     if not isinstance(conexao, Exception):
         assert servidor.pedidos[0].cabecalhos["authorization"] == f"Bearer {_TOKEN}"
+
+
+# ---------------------------------------------------------------------------
+# Visita: pedido
+# ---------------------------------------------------------------------------
+
+# O que a visita manda, e nada mais.
+_CABECALHOS_DA_VISITA = {
+    "host": "falhaviva.ryanmorais.com.br",
+    "user-agent": "falhaviva",
+    "accept-encoding": "identity",
+    "connection": "close",
+}
+
+# As duas formas de visitar, para o que vale em ambas.
+type _Visitar = Callable[[str], Visita | VisitaSemTLS]
+
+
+@pytest.fixture(params=["com-tls", "sem-tls"])
+def visitar(request: pytest.FixtureRequest, visitante: Visitante) -> _Visitar:
+    """
+    Dá cada forma de visitar o site.
+
+    Args:
+        request (pytest.FixtureRequest): Diz qual delas.
+        visitante (Visitante): O visitante, com TLS.
+
+    Returns:
+        _Visitar: A visita, que recebe o caminho.
+    """
+    return visitante.visitar if request.param == "com-tls" else visitar_sem_tls
+
+
+def test_o_pedido_da_visita(visitante: Visitante, servidor: Servidor) -> None:
+    servidor.roteirizar(resposta(b"pagina"))
+    visitante.visitar("/falhas/")
+    (pedido,) = servidor.pedidos
+    assert (pedido.host, pedido.porta, pedido.limite, pedido.tls) == (
+        "falhaviva.ryanmorais.com.br",
+        443,
+        10.0,
+        True,
+    )
+    assert pedido.linha == "GET /falhas/ HTTP/1.1"
+    assert pedido.cabecalhos == _CABECALHOS_DA_VISITA
+
+
+def test_o_pedido_da_visita_sem_tls(servidor: Servidor) -> None:
+    servidor.roteirizar(resposta(status=301))
+    visitar_sem_tls("/falhas/")
+    (pedido,) = servidor.pedidos
+    assert (pedido.host, pedido.porta, pedido.limite, pedido.tls) == (
+        "falhaviva.ryanmorais.com.br",
+        80,
+        10.0,
+        False,
+    )
+    assert pedido.linha == "GET /falhas/ HTTP/1.1"
+    assert pedido.cabecalhos == _CABECALHOS_DA_VISITA
+
+
+def test_so_o_cliente_leva_o_token(
+    cliente: Cliente, visitante: Visitante, servidor: Servidor
+) -> None:
+    """O cliente é o controle: no mesmo servidor, o pedido dele leva o token."""
+    servidor.repetir(resposta())
+    cliente.baixar_catalogo()
+    visitante.visitar("/")
+    visitar_sem_tls("/")
+    assert ["authorization" in pedido.cabecalhos for pedido in servidor.pedidos] == [
+        True,
+        False,
+        False,
+    ]
+    assert [_TOKEN.encode() in pedido.enviado for pedido in servidor.pedidos] == [
+        True,
+        False,
+        False,
+    ]
+
+
+@pytest.mark.parametrize(
+    "caminho",
+    [
+        "/",
+        "/falhas/",
+        "/falhas/CVE-2026-10001/",
+        "/glossario",
+        "/rss.xml",
+        "/.well-known/security.txt",
+        "/_headers",
+        "/estaticos/0123456789abcdef/estilo.css",
+    ],
+)
+def test_o_caminho_do_site_vai_inteiro(caminho: str, visitar: _Visitar, servidor: Servidor) -> None:
+    servidor.roteirizar(resposta())
+    visitar(caminho)
+    assert servidor.pedidos[0].linha == f"GET {caminho} HTTP/1.1"
+
+
+@pytest.mark.parametrize(
+    "caminho",
+    [
+        pytest.param("", id="vazio"),
+        pytest.param("falhas/", id="sem-barra"),
+        pytest.param(".exemplo.com/", id="outro-dominio"),
+        pytest.param("@exemplo.com/", id="usuario"),
+        pytest.param(":8443/", id="porta"),
+        pytest.param("//", id="barra-dupla"),
+        pytest.param("//exemplo.com/", id="barra-dupla-e-dominio"),
+        pytest.param("/falhas//", id="barra-dupla-no-fim"),
+        pytest.param("/falhas//x", id="barra-dupla-no-meio"),
+        pytest.param("/falhas/?a=1", id="consulta"),
+        pytest.param("/falhas/#a", id="ancora"),
+        pytest.param("/falhas/%2e", id="codificado"),
+        pytest.param("/falhas/ ", id="espaco"),
+        pytest.param("/falhas/\n", id="linha"),
+        pytest.param("/falhas/\r\nX-Outro: 1", id="cabecalho"),
+        pytest.param("/falhas/\x7f", id="controle"),
+        pytest.param("/glossário/", id="acento"),
+        pytest.param("/falhas\\", id="barra-invertida"),
+    ],
+)
+def test_o_caminho_fora_da_forma_nao_vira_pedido(
+    caminho: str, visitar: _Visitar, servidor: Servidor
+) -> None:
+    with pytest.raises(ValueError, match=r"^a visita pede um caminho do site$"):
+        visitar(caminho)
+    assert servidor.pedidos == []
+
+
+def test_o_proxy_do_ambiente_e_ignorado_na_visita(
+    visitar: _Visitar, servidor: Servidor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for variavel in ("HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy", "ALL_PROXY"):
+        monkeypatch.setenv(variavel, "http://proxy.example:3128")
+    servidor.roteirizar(resposta())
+    visitar("/")
+    (pedido,) = servidor.pedidos
+    assert (pedido.host, pedido.linha) == ("falhaviva.ryanmorais.com.br", "GET / HTTP/1.1")
+
+
+# ---------------------------------------------------------------------------
+# Visita: resposta
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("status", [200, 201, 206, 301, 307, 308, 403, 404, 429, 500, 503])
+def test_a_visita_devolve_a_resposta_com_qualquer_codigo(
+    status: int, visitante: Visitante, servidor: Servidor, relogio: Relogio
+) -> None:
+    # O destino é um que o servidor falso atenderia, e a espera pedida, uma que o cliente aceitaria.
+    destino = "https://falhaviva.ryanmorais.com.br/outro/"
+    servidor.repetir(resposta(b"corpo", status, Location=destino, Retry_After="1"))
+    assert visitante.visitar("/falhas") == Visita(
+        status,
+        {"content-length": "5", "location": destino, "retry-after": "1"},
+        b"corpo",
+    )
+    assert len(servidor.pedidos) == 1
+    assert relogio.esperas == []
+
+
+@pytest.mark.parametrize("status", [204, 304])
+def test_a_visita_a_uma_resposta_que_nao_tem_corpo(
+    status: int, visitante: Visitante, servidor: Servidor
+) -> None:
+    servidor.roteirizar(f"HTTP/1.1 {status} motivo\r\n\r\n".encode())
+    assert visitante.visitar("/") == Visita(status, {}, b"")
+
+
+@pytest.mark.parametrize("status", [200, 404])
+def test_o_corpo_da_visita_chega_em_varias_leituras(
+    status: int, visitante: Visitante, servidor: Servidor
+) -> None:
+    servidor.roteirizar([resposta(b"a", status, declarado=3), b"b", b"c"])
+    visita = visitante.visitar("/")
+    assert (visita.status, visita.corpo) == (status, b"abc")
+
+
+def test_o_cabecalho_repetido_vale_por_todos(visitante: Visitante, servidor: Servidor) -> None:
+    servidor.roteirizar(
+        b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n"
+        b"X-Um: a\r\nX-Dois: b\r\nx-um: c\r\nX-UM: d\r\n\r\n"
+    )
+    assert visitante.visitar("/").cabecalhos == {
+        "content-length": "0",
+        "x-um": "a, c, d",
+        "x-dois": "b",
+    }
+
+
+def test_a_visita_sem_tls_da_o_codigo_e_o_destino(servidor: Servidor) -> None:
+    destino = "https://falhaviva.ryanmorais.com.br/falhas/"
+    servidor.roteirizar(resposta(status=301, Location=destino))
+    assert visitar_sem_tls("/falhas/") == VisitaSemTLS(301, destino)
+    assert len(servidor.pedidos) == 1
+
+
+@pytest.mark.parametrize("status", [200, 308, 404])
+def test_a_visita_sem_tls_que_nao_manda_para_lugar_nenhum(status: int, servidor: Servidor) -> None:
+    servidor.roteirizar(resposta(status=status))
+    assert visitar_sem_tls("/") == VisitaSemTLS(status, None)
+
+
+@pytest.mark.parametrize("status", [200, 301])
+def test_a_visita_sem_tls_nao_le_o_corpo(status: int, servidor: Servidor) -> None:
+    cabecalhos = resposta(b"", status, declarado=99_999_999)
+    servidor.roteirizar([cabecalhos, b"a" * 99])
+    assert visitar_sem_tls("/") == VisitaSemTLS(status, None)
+    assert servidor.pedidos[0].lidos == [len(cabecalhos)]
+
+
+# ---------------------------------------------------------------------------
+# Visita: falha
+# ---------------------------------------------------------------------------
+
+# O que falha antes do corpo, com a mensagem, nas duas formas de visitar.
+_SEM_RESPOSTA = [
+    pytest.param(TimeoutError("tempo"), "o tempo esgotou", id="tempo-na-conexao"),
+    pytest.param([TimeoutError("tempo")], "o tempo esgotou", id="tempo-na-resposta"),
+    pytest.param(gaierror(11001, "nome"), "a conexão foi interrompida", id="nome"),
+    pytest.param(ConnectionRefusedError("não"), "a conexão foi interrompida", id="recusada"),
+    pytest.param([], "a conexão foi interrompida", id="fechada-sem-resposta"),
+    pytest.param([b"isto nao e HTTP\r\n\r\n"], "a resposta não segue o HTTP", id="fora-do-http"),
+]
+
+
+@pytest.mark.parametrize(("conexao", "mensagem"), _SEM_RESPOSTA)
+def test_a_visita_sem_resposta_falha_sem_tentar_de_novo(
+    conexao: Conexao, mensagem: str, visitar: _Visitar, servidor: Servidor, relogio: Relogio
+) -> None:
+    servidor.repetir(conexao)
+    with pytest.raises(ErroDeVisita, match=rf"^{mensagem}$"):
+        visitar("/")
+    assert len(servidor.pedidos) == 1
+    assert relogio.esperas == []
+
+
+def test_o_certificado_recusado_na_visita(visitante: Visitante, servidor: Servidor) -> None:
+    servidor.repetir(ssl.SSLCertVerificationError(1, "certificado vencido"))
+    with pytest.raises(
+        ErroDeVisita, match=r"^o certificado do servidor não passou na conferência$"
+    ):
+        visitante.visitar("/")
+    assert len(servidor.pedidos) == 1
+
+
+# O corpo que não chega inteiro: a resposta começa, com o código do caso, e o resto é este.
+_CORPOS_CORTADOS = [
+    pytest.param([], "a conexão foi interrompida", id="menor-que-o-declarado"),
+    pytest.param([ConnectionResetError("corte")], "a conexão foi interrompida", id="cortado"),
+    pytest.param([TimeoutError("tempo")], "o tempo esgotou", id="tempo"),
+]
+
+
+@pytest.mark.parametrize("status", [200, 404])
+@pytest.mark.parametrize(("resto", "mensagem"), _CORPOS_CORTADOS)
+def test_a_visita_com_o_corpo_cortado_falha(
+    resto: list[Passo], mensagem: str, status: int, visitante: Visitante, servidor: Servidor
+) -> None:
+    servidor.repetir([resposta(b"a", status, declarado=2), *resto])
+    with pytest.raises(ErroDeVisita, match=rf"^{mensagem}$"):
+        visitante.visitar("/")
+    assert len(servidor.pedidos) == 1
+
+
+@pytest.mark.parametrize("status", [200, 404])
+def test_a_visita_com_o_pedaco_incompleto_falha(
+    status: int, visitante: Visitante, servidor: Servidor
+) -> None:
+    servidor.repetir(
+        f"HTTP/1.1 {status} motivo\r\nTransfer-Encoding: chunked\r\n\r\n9\r\n[]".encode()
+    )
+    with pytest.raises(ErroDeVisita, match=r"^a conexão foi interrompida$"):
+        visitante.visitar("/")
+
+
+@pytest.mark.parametrize("status", [200, 404])
+def test_a_visita_no_teto_passa(status: int, visitante: Visitante, servidor: Servidor) -> None:
+    corpo = b"a" * _TETO_DA_VISITA
+    servidor.roteirizar(resposta(corpo, status))
+    assert visitante.visitar("/").corpo == corpo
+
+
+@pytest.mark.parametrize("forma", _FORMAS)
+def test_a_visita_acima_do_teto_e_recusada(
+    forma: Callable[[bytes], bytes], visitante: Visitante, servidor: Servidor
+) -> None:
+    for excesso in (1, _TETO_DA_VISITA):
+        servidor.roteirizar(forma(b"a" * (_TETO_DA_VISITA + excesso)))
+        with pytest.raises(ErroDeVisita, match=rf"^a resposta passa de {_TETO_DA_VISITA} bytes$"):
+            visitante.visitar("/")
+        assert sum(servidor.pedidos[-1].lidos) <= _TETO_DA_VISITA + _UMA_LEITURA
+    assert len(servidor.pedidos) == 2
+
+
+def test_o_404_acima_do_teto_e_recusado(visitante: Visitante, servidor: Servidor) -> None:
+    servidor.roteirizar(resposta(b"a" * (_TETO_DA_VISITA + 1), 404))
+    with pytest.raises(ErroDeVisita, match=rf"^a resposta passa de {_TETO_DA_VISITA} bytes$"):
+        visitante.visitar("/")
+
+
+@pytest.mark.parametrize("status", [200, 404])
+def test_a_visita_que_termina_no_prazo_passa(
+    status: int, visitante: Visitante, servidor: Servidor, relogio: Relogio
+) -> None:
+    servidor.roteirizar(_conta_gotas(relogio, 10.0, status))
+    assert visitante.visitar("/").corpo == b"aaa"
+
+
+@pytest.mark.parametrize("status", [200, 404])
+def test_a_visita_que_passa_do_prazo_e_abandonada(
+    status: int, visitante: Visitante, servidor: Servidor, relogio: Relogio
+) -> None:
+    servidor.roteirizar(_conta_gotas(relogio, 15.5, status))
+    with pytest.raises(ErroDeVisita, match=r"^o tempo esgotou$"):
+        visitante.visitar("/")
+    # Os cabeçalhos e dois bytes: o terceiro não é pedido depois de o prazo acabar.
+    assert servidor.pedidos[0].lidos[1:] == [1, 1]
+
+
+def test_o_prazo_da_visita_conta_desde_o_pedido(
+    visitante: Visitante, servidor: Servidor, relogio: Relogio
+) -> None:
+    """Os cabeçalhos que demoram gastam o prazo do corpo."""
+    servidor.roteirizar([lambda: relogio.andar(30.5), resposta(b"lenta")])
+    with pytest.raises(ErroDeVisita, match=r"^o tempo esgotou$"):
+        visitante.visitar("/")
+
+
+# Reconhecível e sem caractere que mude ao ser codificado.
+_MARCA = "TextoDoServidor0123456789"
+
+# O site, ou quem responde no lugar dele, com a marca em tudo o que a falha poderia repetir.
+_QUE_REPETEM_A_MARCA = [
+    pytest.param([f"{_MARCA}\r\n\r\n".encode()], id="fora-do-http"),
+    pytest.param(TimeoutError(_MARCA), id="tempo"),
+    pytest.param([IncompleteRead(_MARCA.encode())], id="incompleta"),
+    pytest.param(ConnectionResetError(_MARCA), id="corte"),
+    pytest.param(ssl.SSLCertVerificationError(1, _MARCA), id="certificado"),
+]
+
+
+def _sem_a_marca(erro: ErroDeVisita) -> None:
+    """
+    Confere que a falha não repete o que o servidor mandou, nem no encadeamento.
+
+    Args:
+        erro (ErroDeVisita): A falha.
+    """
+    assert str(erro)
+    for texto in (str(erro), repr(erro), "".join(traceback.format_exception(erro))):
+        assert _MARCA not in texto
+    assert erro.__cause__ is None
+    assert erro.__context__ is None
+
+
+@pytest.mark.parametrize("conexao", _QUE_REPETEM_A_MARCA)
+def test_a_falha_da_visita_nao_repete_o_servidor(
+    conexao: Conexao, visitar: _Visitar, servidor: Servidor
+) -> None:
+    servidor.repetir(conexao)
+    with pytest.raises(ErroDeVisita) as falha:
+        visitar("/")
+    _sem_a_marca(falha.value)
+
+
+@pytest.mark.parametrize("status", [200, 404])
+@pytest.mark.parametrize("declarado", [99, 99_999_999], ids=["cortada", "grande"])
+def test_a_falha_do_corpo_da_visita_nao_repete_o_servidor(
+    declarado: int, status: int, visitante: Visitante, servidor: Servidor
+) -> None:
+    servidor.repetir(
+        resposta(_MARCA.encode(), status, motivo=_MARCA, declarado=declarado, Location=_MARCA)
+    )
+    with pytest.raises(ErroDeVisita) as falha:
+        visitante.visitar("/")
+    _sem_a_marca(falha.value)
