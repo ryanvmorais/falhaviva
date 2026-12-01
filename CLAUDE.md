@@ -20,6 +20,7 @@ uv run ruff check .
 uv run black --check .
 uv run mypy
 uv run pytest --cov
+node --test "tests/js/*.test.js"
 
 # Formata o que você mudou (o portão só confere)
 uv run black .

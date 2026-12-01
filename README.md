@@ -69,7 +69,7 @@ Os resumos e os verbetes são escritos para o projeto e revisados antes de entra
 
 ## Desenvolvimento
 
-O projeto usa Python 3.15 e [uv](https://docs.astral.sh/uv/). O portão de qualidade roda antes de cada commit por um hook versionado:
+O projeto usa Python 3.15, [uv](https://docs.astral.sh/uv/) e, nos testes dos scripts das páginas, [Node](https://nodejs.org/) 26, sem pacote nenhum a instalar. O portão de qualidade roda antes de cada commit por um hook versionado:
 
 ```bash
 # Crie o ambiente a partir do uv.lock
@@ -78,7 +78,7 @@ uv sync
 # Ative o hook de pre-commit uma vez por clone
 git config core.hooksPath .githooks
 
-# Lint (o hook e o CI rodam os mesmos quatro passos, nesta ordem)
+# Lint (o hook e o CI rodam os mesmos cinco passos, nesta ordem)
 uv run ruff check .
 
 # Confira a formatação
@@ -89,6 +89,9 @@ uv run mypy
 
 # Rode os testes com cobertura
 uv run pytest --cov
+
+# Rode os testes dos scripts
+node --test "tests/js/*.test.js"
 ```
 
 Cada tecnologia da stack, e o motivo da escolha, está em [docs/stack.md](docs/stack.md). O que não é trivial é especificado em [specs/](specs/) antes de ser construído. O código e a documentação são em português.
