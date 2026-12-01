@@ -1,25 +1,30 @@
 """
-Cliente HTTPS das duas fontes, que falam pela API do GitHub.
+As saídas para a rede: o cliente das duas fontes e o visitante do próprio site.
 
-O endereço é fixo, o redirecionamento é falha, e a resposta tem teto de bytes e prazo. Uma falha
-passageira é tentada de novo, com espera; qualquer outra derruba a coleta. O token não aparece em
-nenhuma mensagem, e nenhuma exceção da rede segue encadeada, porque ela pode repetir o que o
-servidor mandou.
+O cliente fala com a API do GitHub e é o único que leva o token. Uma falha passageira é tentada de
+novo, com espera; qualquer outra derruba a coleta. O visitante fala com o site publicado, sem token,
+e devolve a resposta como ela veio.
+
+Em toda saída o endereço é fixo, nenhum redirecionamento é seguido, e o corpo tem teto de bytes e
+prazo. O token não aparece em nenhuma mensagem, e nenhuma exceção da rede segue encadeada, porque
+ela pode repetir o que o servidor mandou.
 """
 
 import re
 import ssl
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from email.message import Message
 from http import HTTPMethod, HTTPStatus
 from http.client import HTTPException, HTTPResponse, IncompleteRead
+from types import MappingProxyType
 from typing import cast
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import (
     HTTPDefaultErrorHandler,
     HTTPErrorProcessor,
+    HTTPHandler,
     HTTPSHandler,
     OpenerDirector,
     Request,
@@ -28,6 +33,7 @@ from urllib.request import (
 from falhaviva.erros import ErroDeColeta, Etapa
 from falhaviva.ghsa import AVISOS_POR_PAGINA
 from falhaviva.identificador import eh_identificador_cve
+from falhaviva.paginas.enderecos import SITE, dominio
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -44,9 +50,11 @@ _CAMINHO_DO_CATALOGO = (
 _ACEITA_ARQUIVO = "application/vnd.github.raw+json"
 _ACEITA_JSON = "application/vnd.github+json"
 
-# Tetos em bytes, com folga sobre o maior valor medido (1,9 MB do catálogo e 24 KB dos avisos).
+# Tetos em bytes, com folga sobre o maior valor medido (1,9 MB do catálogo, 24 KB dos avisos e
+# 106 KB da página mais pesada).
 _TETO_DO_CATALOGO = 10_000_000
 _TETO_DOS_AVISOS = 2_000_000
+_TETO_DA_VISITA = 2_000_000
 _BLOCO = 65_536
 
 # Segundos. O prazo é da resposta inteira, conferido a cada bloco; o outro limita cada operação da
@@ -64,6 +72,15 @@ _FORMA_ESPERA = re.compile(r"[0-9]{1,5}")
 # ASCII imprimível sem espaço. O http.client recusa um cabeçalho fora da forma com um erro que
 # repete o valor; um token assim é recusado antes de o cabeçalho ser montado.
 _FORMA_TOKEN = re.compile(r"[!-~]+")
+
+# Um caminho do site: só os caracteres que os dele usam, sem consulta, âncora nem barra dupla.
+_FORMA_CAMINHO = re.compile(r"/|(?:/[A-Za-z0-9._-]+)+/?")
+
+_AGENTE = "falhaviva"
+
+# O único endereço das visitas. Elas não levam nada além de quem pede.
+_DOMINIO = dominio(SITE)
+_CABECALHOS_DA_VISITA: Mapping[str, str] = MappingProxyType({"User-Agent": _AGENTE})
 
 # ---------------------------------------------------------------------------
 # Dados
@@ -86,6 +103,40 @@ class _Falha:
     espera: float | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class Visita:
+    """
+    O que o site respondeu a um pedido, qualquer que seja o código.
+
+    Attributes:
+        status (int): O código da resposta.
+        cabecalhos (Mapping[str, str]): O valor de cada cabeçalho, com o nome em minúsculas.
+        corpo (bytes): O corpo, sem conferência.
+    """
+
+    status: int
+    cabecalhos: Mapping[str, str]
+    corpo: bytes
+
+
+@dataclass(frozen=True, slots=True)
+class VisitaSemTLS:
+    """
+    O que o site respondeu a um pedido por HTTP.
+
+    Attributes:
+        status (int): O código da resposta.
+        destino (str | None): O ``Location``, sem conferência, ou ``None`` se não veio.
+    """
+
+    status: int
+    destino: str | None
+
+
+class ErroDeVisita(Exception):
+    """O site não deu uma resposta inteira. A mensagem não repete nada que ele tenha escrito."""
+
+
 _INTERROMPIDA = _Falha("a conexão foi interrompida", repete=True)
 _ESGOTADA = _Falha("o tempo esgotou", repete=True)
 
@@ -94,21 +145,44 @@ _ESGOTADA = _Falha("o tempo esgotou", repete=True)
 # ---------------------------------------------------------------------------
 
 
-def montar_abridor() -> OpenerDirector:
+def _montar(saida: HTTPSHandler | HTTPHandler) -> OpenerDirector:
     """
-    Monta um abridor que só fala HTTPS e só conhece os tratadores de erro.
+    Monta um abridor com um protocolo só e os tratadores de erro.
 
     O que não é posto nele não existe: sem tratador de redirecionamento, um 3xx é erro; sem os de
-    ``http``, ``file`` e proxy, não há outra saída.
+    ``file`` e proxy, não há outra saída.
+
+    Args:
+        saida (HTTPSHandler | HTTPHandler): O tratador do protocolo.
+
+    Returns:
+        OpenerDirector: O abridor.
+    """
+    abridor = OpenerDirector()
+    abridor.add_handler(saida)
+    abridor.add_handler(HTTPErrorProcessor())
+    abridor.add_handler(HTTPDefaultErrorHandler())
+    return abridor
+
+
+def montar_abridor() -> OpenerDirector:
+    """
+    Monta um abridor que só fala HTTPS.
 
     Returns:
         OpenerDirector: O abridor, que confere o certificado.
     """
-    abridor = OpenerDirector()
-    abridor.add_handler(HTTPSHandler(context=ssl.create_default_context()))
-    abridor.add_handler(HTTPErrorProcessor())
-    abridor.add_handler(HTTPDefaultErrorHandler())
-    return abridor
+    return _montar(HTTPSHandler(context=ssl.create_default_context()))
+
+
+def montar_abridor_sem_tls() -> OpenerDirector:
+    """
+    Monta um abridor que só fala HTTP, para ver se o site redireciona.
+
+    Returns:
+        OpenerDirector: O abridor, que não abre nenhum endereço em HTTPS.
+    """
+    return _montar(HTTPHandler())
 
 
 # ---------------------------------------------------------------------------
@@ -162,6 +236,83 @@ def _julgar_conexao(erro: OSError) -> _Falha:
     if isinstance(causa, ssl.SSLCertVerificationError):
         return _Falha("o certificado do servidor não passou na conferência")
     return _INTERROMPIDA
+
+
+# ---------------------------------------------------------------------------
+# Pedido e leitura
+# ---------------------------------------------------------------------------
+
+
+def _pedir[T](
+    abridor: OpenerDirector, pedido: Request, tratar: Callable[[HTTPResponse], T]
+) -> T | _Falha:
+    """
+    Faz um pedido, uma vez.
+
+    A falha é devolvida, e não levantada: quem a levanta está fora do ``except`` da rede, e a
+    exceção original não fica no encadeamento.
+
+    Args:
+        abridor (OpenerDirector): O abridor.
+        pedido (Request): O pedido.
+        tratar (Callable[[HTTPResponse], T]): Lê a resposta, com qualquer código.
+
+    Returns:
+        T | _Falha: O que o tratamento devolveu, ou a falha da rede.
+    """
+    try:
+        try:
+            # O abridor aceita vários protocolos, e o tipo dele não diz que os daqui devolvem isto.
+            resposta = cast(HTTPResponse, abridor.open(pedido, timeout=_LIMITE_DA_OPERACAO))
+        except HTTPError as erro:
+            # O erro fecha a resposta ao ser descartado: ela é lida antes.
+            with erro:
+                return tratar(cast(HTTPResponse, erro.fp))
+        with resposta:
+            return tratar(resposta)
+    except IncompleteRead:
+        return _INTERROMPIDA
+    except OSError as erro:
+        return _julgar_conexao(erro)
+    except HTTPException:
+        return _Falha("a resposta não segue o HTTP")
+
+
+def _ler_corpo(
+    resposta: HTTPResponse, teto: int, limite: float, relogio: Callable[[], float]
+) -> bytes | _Falha:
+    """
+    Lê o corpo em blocos, até o teto e o prazo.
+
+    Args:
+        resposta (HTTPResponse): A resposta, com o corpo por ler.
+        teto (int): O tamanho máximo, em bytes.
+        limite (float): O instante em que o prazo acaba.
+        relogio (Callable[[], float]): O relógio do prazo.
+
+    Returns:
+        bytes | _Falha: O corpo ou a falha.
+    """
+    excesso = _Falha(f"a resposta passa de {teto} bytes")
+    declarado = resposta.length
+    if declarado is not None and declarado > teto:
+        return excesso
+
+    blocos: list[bytes] = []
+    lidos = 0
+    # O read1 devolve o que uma leitura da conexão trouxe. O read esperaria o bloco encher, e
+    # uma resposta a conta-gotas passaria do prazo sem que ele fosse conferido.
+    while bloco := resposta.read1(min(_BLOCO, teto + 1 - lidos)):
+        if relogio() > limite:
+            return _ESGOTADA
+        lidos += len(bloco)
+        if lidos > teto:
+            return excesso
+        blocos.append(bloco)
+    # O read1 termina em silêncio quando a conexão cai antes do tamanho declarado.
+    if declarado is not None and lidos < declarado:
+        return _INTERROMPIDA
+    return b"".join(blocos)
 
 
 # ---------------------------------------------------------------------------
@@ -284,57 +435,141 @@ class Cliente:
                 "Authorization": f"Bearer {self._token}",
                 "Accept": aceita,
                 "X-GitHub-Api-Version": _VERSAO_DA_API,
-                "User-Agent": "falhaviva",
+                "User-Agent": _AGENTE,
             },
             method=HTTPMethod.GET,
         )
         limite = self._relogio() + _PRAZO
-        try:
-            # O abridor aceita vários protocolos, e o tipo dele não diz que o de HTTPS devolve isto.
-            resposta = cast(HTTPResponse, self._abridor.open(pedido, timeout=_LIMITE_DA_OPERACAO))
-            with resposta:
-                if resposta.status != HTTPStatus.OK:
-                    return _julgar_resposta(resposta.status, resposta.headers)
-                return self._ler(resposta, teto, limite)
-        except HTTPError as erro:
-            with erro:
-                return _julgar_resposta(erro.code, erro.headers)
-        except IncompleteRead:
-            return _INTERROMPIDA
-        except OSError as erro:
-            return _julgar_conexao(erro)
-        except HTTPException:
-            return _Falha("a resposta não segue o HTTP")
 
-    def _ler(self, resposta: HTTPResponse, teto: int, limite: float) -> bytes | _Falha:
+        def tratar(resposta: HTTPResponse) -> bytes | _Falha:
+            """Lê o corpo de um 200 e julga qualquer outra resposta."""
+            if resposta.status != HTTPStatus.OK:
+                return _julgar_resposta(resposta.status, resposta.headers)
+            return _ler_corpo(resposta, teto, limite, self._relogio)
+
+        return _pedir(self._abridor, pedido, tratar)
+
+
+# ---------------------------------------------------------------------------
+# Visita ao site
+# ---------------------------------------------------------------------------
+
+
+def _conferir_caminho(caminho: str) -> str:
+    """
+    Confere um caminho que vai entrar num pedido.
+
+    Args:
+        caminho (str): O caminho.
+
+    Returns:
+        str: O mesmo caminho.
+
+    Raises:
+        ValueError: Se não tiver a forma de um caminho do site.
+    """
+    if not _FORMA_CAMINHO.fullmatch(caminho):
+        raise ValueError("a visita pede um caminho do site")
+    return caminho
+
+
+def _juntar_cabecalhos(recebidos: Message) -> Mapping[str, str]:
+    """
+    Junta os cabeçalhos por nome.
+
+    Um cabeçalho repetido vale por todos os valores dele, com vírgula: ficar só com um esconderia
+    uma segunda política.
+
+    Args:
+        recebidos (Message): Os cabeçalhos da resposta.
+
+    Returns:
+        Mapping[str, str]: O valor de cada um, com o nome em minúsculas.
+    """
+    juntos: dict[str, str] = {}
+    for nome, valor in recebidos.items():
+        chave = nome.lower()
+        juntos[chave] = f"{juntos[chave]}, {valor}" if chave in juntos else valor
+    return MappingProxyType(juntos)
+
+
+class Visitante:
+    """
+    Pede ao site publicado um endereço por vez, sem token e sem tentar de novo.
+
+    Quem visita decide se adianta repetir: um site que acabou de ir ao ar pode ainda não responder.
+    """
+
+    __slots__ = ("_abridor", "_relogio")
+
+    def __init__(self, *, relogio: Callable[[], float]) -> None:
         """
-        Lê o corpo em blocos, até o teto e o prazo.
+        Monta o abridor.
 
         Args:
-            resposta (HTTPResponse): A resposta, com o corpo por ler.
-            teto (int): O tamanho máximo, em bytes.
-            limite (float): O instante em que o prazo acaba.
+            relogio (Callable[[], float]): Os segundos de um relógio que não volta.
+        """
+        self._relogio = relogio
+        self._abridor = montar_abridor()
+
+    def visitar(self, caminho: str) -> Visita:
+        """
+        Pede um caminho ao site.
+
+        Args:
+            caminho (str): O caminho, a partir da raiz do site.
 
         Returns:
-            bytes | _Falha: O corpo ou a falha.
-        """
-        excesso = _Falha(f"a resposta passa de {teto} bytes")
-        declarado = resposta.length
-        if declarado is not None and declarado > teto:
-            return excesso
+            Visita: A resposta, com qualquer código; um redirecionamento não é seguido.
 
-        blocos: list[bytes] = []
-        lidos = 0
-        # O read1 devolve o que uma leitura da conexão trouxe. O read esperaria o bloco encher, e
-        # uma resposta a conta-gotas passaria do prazo sem que ele fosse conferido.
-        while bloco := resposta.read1(min(_BLOCO, teto + 1 - lidos)):
-            if self._relogio() > limite:
-                return _ESGOTADA
-            lidos += len(bloco)
-            if lidos > teto:
-                return excesso
-            blocos.append(bloco)
-        # O read1 termina em silêncio quando a conexão cai antes do tamanho declarado.
-        if declarado is not None and lidos < declarado:
-            return _INTERROMPIDA
-        return b"".join(blocos)
+        Raises:
+            ValueError: Se o caminho não tiver a forma de um do site.
+            ErroDeVisita: Se a resposta não vier inteira, dentro do teto e do prazo.
+        """
+        pedido = Request(
+            f"https://{_DOMINIO}{_conferir_caminho(caminho)}",
+            headers=_CABECALHOS_DA_VISITA,
+            method=HTTPMethod.GET,
+        )
+        limite = self._relogio() + _PRAZO
+
+        def tratar(resposta: HTTPResponse) -> Visita | _Falha:
+            """Lê a resposta inteira, com qualquer código."""
+            corpo = _ler_corpo(resposta, _TETO_DA_VISITA, limite, self._relogio)
+            if isinstance(corpo, _Falha):
+                return corpo
+            return Visita(resposta.status, _juntar_cabecalhos(resposta.headers), corpo)
+
+        desfecho = _pedir(self._abridor, pedido, tratar)
+        if isinstance(desfecho, _Falha):
+            raise ErroDeVisita(desfecho.mensagem)
+        return desfecho
+
+
+def visitar_sem_tls(caminho: str) -> VisitaSemTLS:
+    """
+    Pede um caminho ao site por HTTP, só para ver para onde ele manda. O corpo não é lido.
+
+    Args:
+        caminho (str): O caminho, a partir da raiz do site.
+
+    Returns:
+        VisitaSemTLS: O código e o destino da resposta, que não é seguido.
+
+    Raises:
+        ValueError: Se o caminho não tiver a forma de um do site.
+        ErroDeVisita: Se a resposta não vier.
+    """
+    pedido = Request(
+        f"http://{_DOMINIO}{_conferir_caminho(caminho)}",
+        headers=_CABECALHOS_DA_VISITA,
+        method=HTTPMethod.GET,
+    )
+    desfecho = _pedir(
+        montar_abridor_sem_tls(),
+        pedido,
+        lambda resposta: VisitaSemTLS(resposta.status, resposta.headers.get("Location")),
+    )
+    if isinstance(desfecho, _Falha):
+        raise ErroDeVisita(desfecho.mensagem)
+    return desfecho

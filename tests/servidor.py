@@ -1,5 +1,5 @@
 """
-Um servidor falso, no lugar da conexão HTTPS, e um relógio que só anda quando o teste manda.
+Um servidor falso, no lugar da conexão, e um relógio que só anda quando o teste manda.
 
 Só a conexão é trocada: o pedido sai pelo ``http.client`` de verdade, e a resposta é lida por ele e
 pelos tratadores do abridor real. O roteiro diz o que o servidor faz em cada conexão.
@@ -167,6 +167,7 @@ class Pedido:
         host (str): O host da conexão.
         porta (int): A porta da conexão.
         limite (object): O limite de tempo de cada operação da conexão.
+        tls (bool): Se a conexão é a HTTPS.
         enviado (bytes): O pedido, como viajou.
         lidos (list[int]): O tamanho de cada leitura da resposta, com os cabeçalhos.
     """
@@ -174,6 +175,7 @@ class Pedido:
     host: str
     porta: int
     limite: object
+    tls: bool
     enviado: bytes = b""
     lidos: list[int] = field(default_factory=list)
 
@@ -210,7 +212,7 @@ class Servidor:
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """
-        Toma o lugar da conexão HTTPS. Sem roteiro, qualquer pedido falha o teste.
+        Toma o lugar da conexão, com e sem TLS. Sem roteiro, qualquer pedido falha o teste.
 
         Args:
             monkeypatch (pytest.MonkeyPatch): Desfaz a troca no fim do teste.
@@ -218,9 +220,10 @@ class Servidor:
         self.pedidos: list[Pedido] = []
         self._roteiro: Iterator[Conexao] = iter(())
 
-        def conectar(conexao: http.client.HTTPSConnection) -> None:
+        def conectar(conexao: http.client.HTTPConnection) -> None:
             """Toma o lugar do ``connect`` e cumpre a próxima conexão do roteiro."""
-            pedido = Pedido(conexao.host, conexao.port, conexao.timeout)
+            tls = isinstance(conexao, http.client.HTTPSConnection)
+            pedido = Pedido(conexao.host, conexao.port, conexao.timeout, tls)
             self.pedidos.append(pedido)
             passos = next(self._roteiro, None)
             if passos is None:
@@ -229,6 +232,7 @@ class Servidor:
                 raise passos
             conexao.sock = _Socket(pedido, _Leitura(passos, pedido.lidos))
 
+        monkeypatch.setattr(http.client.HTTPConnection, "connect", conectar)
         monkeypatch.setattr(http.client.HTTPSConnection, "connect", conectar)
 
     def roteirizar(self, *conexoes: Conexao | bytes) -> None:
