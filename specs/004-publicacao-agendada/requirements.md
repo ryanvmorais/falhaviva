@@ -163,7 +163,7 @@ Publicar sozinho, sem ninguém olhando, cria riscos que os dois comandos não t�
   **Then** ela pede ao domínio real a inicial, a lista, o glossário, a página da falha mais recente, o RSS, o mapa do site, cada estático e um endereço que não existe, e compara o corpo, byte a byte, com o gerado, e os cabeçalhos com os do RF-06.
 - **Given** uma resposta ainda da versão anterior
   **When** a conferência a lê
-  **Then** espera e tenta de novo, até um prazo total; status e cabeçalho errados reprovam na hora.
+  **Then** espera e tenta de novo, até um prazo total; status e cabeçalho errados reprovam na hora, menos um erro do servidor (500 ou mais), que é pedido de novo no mesmo prazo.
 - **Given** uma diferença
   **When** a conferência termina
   **Then** a execução falha e mostra cada verificação, e o envio não é desfeito.

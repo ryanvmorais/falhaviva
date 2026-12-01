@@ -77,7 +77,8 @@ Cada etapa é um pull request. Até a etapa 5 nada é publicado: são funções 
 ## Etapa 7 — Site no ar
 
 - [ ] Conferência no ar verde, com e sem a comparação, e anotada nas notas de implementação. — RF-05, RF-08
-- [ ] Conferência em navegador real, anotada nas notas de implementação: nenhum erro da política, nenhum pedido para fora antes do aceite, e o cookie no domínio-pai. — RF-07, RF-17
+- [x] `falhaviva/publicacao/no_ar.py`: o erro do servidor é pedido de novo, visto na primeira publicação. — RF-08
+- [x] Conferência em navegador real, anotada nas notas de implementação: nenhum erro da política, nenhum pedido para fora antes do aceite, e o cookie no domínio-pai. — RF-07, RF-17
 - [ ] O atraso das execuções agendadas e a primeira medição do Lighthouse, anotados, com os limites ajustados a ela. — RF-01, RF-15, RNF-04
 - [ ] Portão de qualidade e zizmor.
 
