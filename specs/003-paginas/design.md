@@ -35,7 +35,9 @@ Escolhido em 2026-11-30, a 390 e a 1280 px, nos dois temas. Cada página é igua
 | Erro           | Conteúdo ao centro                                              |
 | Banner         | Cartão no canto; "Recusar" e "Aceitar" iguais                   |
 
-O menu traz "Todas" em todas as páginas; a frase da semana diz as datas; o nome segue o RF-07; a inicial tem o `main` e alvos de 44 px nos títulos da lista; o verbete lista todas as falhas.
+O menu traz "Todas" em todas as páginas; a frase da semana diz as datas; o nome segue o RF-07; a inicial tem o `main` e alvos de 44 px nos títulos da lista; o verbete lista todas as falhas. Com uma só falha anterior, a ligação da inicial diz "Ver a anterior"; sem nenhuma, não aparece.
+
+O eixo dos meses do registro é um SVG decorativo com os rótulos em `<text x="…%">`, porque a página não tem `style`. A coluna do nome tem 184 px, e 132 px no celular (144 px em inglês). Na página da falha, o texto do registro diz as contagens e, quando há semana sem dados, desde quando há. Cada faixa de um pacote é uma linha, e o comando vem só na última. No celular, o comando quebra entre os argumentos, e não depois de um hífen.
 
 Cores, em claro e em escuro:
 
@@ -48,7 +50,21 @@ Cores, em claro e em escuro:
 | sinal          | `#A80F45` | `#FF7A9F` | traço           | `#93A297` | `#8A998E` |
 | texto do sinal | `#FFFFFF` | `#111815` | tremor          | `#FF6E98` | `#FF6E98` |
 
-Texto em Archivo; CVE, pacote, versão e comando em Spline Sans Mono. Largura máxima de 1160 px; o leiaute de celular vale abaixo de 760 px.
+Texto em Archivo (pesos de 400 a 800, largura de 100 a 118); CVE, pacote, versão e comando em Spline Sans Mono (pesos de 400 a 600). Largura máxima de 1160 px; o leiaute de celular vale abaixo de 760 px.
+
+Um tamanho de fonte por papel, em variável CSS, e nenhum fora da escala, a não ser o nome do site, com 20 px:
+
+| Papel                                                               | Desktop | Celular |
+| ------------------------------------------------------------------- | ------- | ------- |
+| Título da página                                                    | 46 px   | 30 px   |
+| Contagem da semana e ação                                           | 30 px   | 24 px   |
+| Bloco: registro, semana, mês e seção da falha                       | 22 px   | 20 px   |
+| Abertura                                                            | 18 px   | 16 px   |
+| Resumo na página da falha, nome da falha, verbete e subtítulo       | 18 px   | 18 px   |
+| Corpo, menu, botão e rodapé                                         | 16 px   | 16 px   |
+| Apoio, data, CVE na lista, comando, eixo, banner e nota do registro | 14 px   | 14 px   |
+
+A CVE do título da falha tem 22 px, e 18 px no celular. Títulos, aberturas, resumo e notas ocupam a coluna, com `text-wrap: pretty`; no celular, os títulos usam `balance`. Só têm limite os textos do verbete, o resumo de cada item da inicial, o banner e a página de erro, que é centralizada.
 
 ## Layout de módulos
 
@@ -353,6 +369,7 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 12. **Nome (RF-07):** "a primeira palavra dele já está no nome do fabricante" vale por palavra inteira: "Core", de "CoreOS", continua com o fabricante. Nos 100 itens, o resultado é o mesmo.
 13. **Recusas a mais na leitura (RF-02):** ação que não concorda com os pacotes e entrada de antes da cobertura. A primeira faria a frase prometer uma versão que não existe; a segunda sumiria do registro.
 14. **Ordem do registro (RF-04):** as linhas seguem a ordem do desenho, que não é a dos códigos no modelo.
+15. **Desenho refeito:** antes da etapa 4, o desenho passou a usar o modelo de 30/11/2026 e as funções das etapas 1 a 3, e ganhou a escala de fontes e a largura dos textos. A contagem da semana de 23 a 29 de novembro é 7, e não 6: a do exemplo anterior não tinha o item do Xen Orchestra.
 
 ## Notas de implementação
 
