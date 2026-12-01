@@ -22,8 +22,10 @@ import pytest
 from falhaviva import __main__ as modulo
 from falhaviva.__main__ import (
     main,
+    montar_anotacao,
     montar_relatorio,
     montar_relatorio_da_comparacao,
+    montar_relatorio_da_conferencia,
     montar_relatorio_da_geracao,
 )
 from falhaviva.classificacao import Motivo, Pendencias
@@ -36,6 +38,8 @@ from falhaviva.paginas.conferencia import Conferencia
 from falhaviva.paginas.gerador import MARCA, Geracao
 from falhaviva.paginas.idiomas import Idioma
 from falhaviva.publicacao.comparacao import Comparacao
+from falhaviva.publicacao.no_ar import Verificacao
+from falhaviva.rede import Visita
 from falhaviva.tecnologias import Tecnologia
 from falhaviva.textos import carregar_textos
 from tests.construtores import (
@@ -50,6 +54,7 @@ from tests.construtores import (
     resumos,
     verbete,
 )
+from tests.publicado import respostas
 from tests.servidor import Conexao, Servidor, resposta
 
 # ---------------------------------------------------------------------------
@@ -138,17 +143,18 @@ def saida(tmp_path: Path) -> Path:
     return caminho
 
 
-def _coletar(saida: Path) -> int:
+def _coletar(saida: Path, *opcoes: str) -> int:
     """
     Roda o comando de coleta.
 
     Args:
         saida (Path): O caminho de saída.
+        *opcoes (str): As outras opções.
 
     Returns:
         int: O código de saída.
     """
-    return main(["coletar", "--saida", str(saida)])
+    return main(["coletar", "--saida", str(saida), *opcoes])
 
 
 def _ficou_como_estava(saida: Path) -> bool:
@@ -529,6 +535,12 @@ def test_o_token_nao_aparece_na_saida_da_falha(
         pytest.param(["comparar"], id="comparar-sem-site"),
         pytest.param(["comparar", "--sit", "site"], id="comparar-abreviado"),
         pytest.param(["comparar", "--saida", "site"], id="saida-em-comparar"),
+        pytest.param(["comparar", "--site", "site", "--anotar"], id="anotar-em-comparar"),
+        pytest.param(["coletar", "--saida", "m.json", "--anota"], id="anotar-abreviado"),
+        pytest.param(["coletar", "--anotar"], id="anotar-sem-saida"),
+        pytest.param(["conferir"], id="conferir-sem-site"),
+        pytest.param(["conferir", "--sit", "site"], id="conferir-abreviado"),
+        pytest.param(["conferir", "--saida", "site"], id="saida-em-conferir"),
     ],
 )
 def test_o_argumento_errado_encerra_com_2(
@@ -766,6 +778,115 @@ def test_o_dado_da_fonte_nao_vira_comando_do_log(comando: str) -> None:
     # O controle: o dado está no relatório, nos dez lugares.
     assert sum(linha.count("error") for linha in linhas) == 10
     assert [linha for linha in linhas if linha.lstrip().startswith("::") or "##[" in linha] == []
+
+
+# ---------------------------------------------------------------------------
+# Anotação
+# ---------------------------------------------------------------------------
+
+
+def test_a_anotacao_inteira() -> None:
+    """As quantidades são todas diferentes: uma trocada por outra apareceria."""
+    coleta = _coleta(
+        pendencias=Pendencias(
+            a_conferir=(_pendente("Fabricante", "Produto"),) * 7,
+            regras_sem_uso=(Regra("Sozinho", "", None),) * 6,
+            ecossistemas_desconhecidos=("julia",) * 5,
+        ),
+        de_texto=PendenciasDeTexto(
+            a_explicar=(_pendente("Um", "Novo"),) * 4,
+            a_rever=(_pendente("Um", "Mudado"),) * 3,
+            cwes_sem_decisao=("CWE-9",) * 2,
+            resumos_sem_item=("CVE-2025-0001",),
+        ),
+    )
+    assert montar_anotacao(coleta) == (
+        "::warning title=Pendências::"
+        "A conferir, sem pacote nem regra do mapa: 7; "
+        "Regras do mapa sem uso: 6; "
+        "Ecossistemas desconhecidos: 5; "
+        "A explicar, sem resumo: 4; "
+        "A rever, a descrição da fonte mudou: 3; "
+        "CWEs sem verbete nem decisão: 2; "
+        "Resumos sem item que atinge quem programa: 1"
+    )
+
+
+def test_o_tipo_sem_pendencia_nao_entra_na_anotacao() -> None:
+    coleta = _coleta(
+        de_texto=PendenciasDeTexto((), (_pendente("Um", "Mudado"),), (), ()),
+    )
+    assert montar_anotacao(coleta) == (
+        "::warning title=Pendências::A rever, a descrição da fonte mudou: 1"
+    )
+
+
+def test_sem_pendencia_nao_ha_anotacao() -> None:
+    assert montar_anotacao(_coleta(_item("CVE-2026-10001", Tecnologia.JS))) is None
+
+
+@pytest.mark.parametrize("comando", ["::error::texto", "##[error]texto", "a%0A::error::texto"])
+def test_o_dado_da_fonte_nao_entra_na_anotacao(comando: str) -> None:
+    coleta = _coleta(
+        versao=comando,
+        pendencias=Pendencias(
+            a_conferir=(_pendente(comando, comando),),
+            regras_sem_uso=(),
+            ecossistemas_desconhecidos=(comando,),
+        ),
+        de_texto=PendenciasDeTexto(
+            a_explicar=(_pendente(comando, comando),),
+            a_rever=(_pendente(comando, comando),),
+            cwes_sem_decisao=(comando,),
+            resumos_sem_item=(comando,),
+        ),
+    )
+    anotacao = montar_anotacao(coleta)
+    assert anotacao is not None
+    # O controle: os seis tipos foram contados, e o dado está no relatório.
+    assert anotacao.count(": 1") == 6
+    assert "error" in montar_relatorio(coleta)
+    assert "error" not in anotacao
+
+
+@pytest.mark.parametrize(
+    ("opcoes", "pendente", "linhas"),
+    [
+        pytest.param(
+            ["--anotar"],
+            True,
+            ["::warning title=Pendências::CWEs sem verbete nem decisão: 1"],
+            id="com-a-opcao",
+        ),
+        pytest.param([], True, [], id="sem-a-opcao"),
+        pytest.param(["--anotar"], False, [], id="sem-pendencia"),
+    ],
+)
+def test_a_anotacao_vem_depois_do_relatorio_e_so_a_pedido(
+    opcoes: list[str],
+    pendente: bool,
+    linhas: list[str],
+    saida: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Nem a opção nem a pendência mudam o código de saída, o relatório e o modelo gravado."""
+    de_texto = PendenciasDeTexto((), (), ("CWE-9",) if pendente else (), ())
+    coleta = _coleta(de_texto=de_texto)
+    monkeypatch.setattr(modulo, "coletar", lambda *_: coleta)
+    assert _coletar(saida, *opcoes) == 0
+    impresso = capsys.readouterr()
+    assert impresso.out.splitlines() == [*montar_relatorio(coleta).splitlines(), *linhas]
+    assert impresso.err == ""
+    assert not _ficou_como_estava(saida)
+
+
+def test_a_coleta_que_falha_nao_anota(
+    saida: Path, servidor: Servidor, capsys: pytest.CaptureFixture[str]
+) -> None:
+    servidor.roteirizar(resposta(status=404))
+    assert _coletar(saida, "--anotar") == 1
+    assert capsys.readouterr().out == ""
 
 
 # ---------------------------------------------------------------------------
@@ -1052,4 +1173,173 @@ def test_o_relatorio_da_comparacao_inteiro() -> None:
         "Deixam de existir: 2",
         "- /falhas/CVE-2026-20002/",
         "- /en/flaws/CVE-2026-20002/",
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Conferência no ar
+# ---------------------------------------------------------------------------
+
+_SEM_TLS = resposta(status=301, Location="https://falhaviva.ryanmorais.com.br/falhas/")
+
+
+def _conexao(visita: Visita) -> bytes:
+    """
+    Monta a resposta HTTP de uma visita.
+
+    Args:
+        visita (Visita): A visita.
+
+    Returns:
+        bytes: A resposta, como ela viaja.
+    """
+    return resposta(visita.corpo, visita.status, declarado=None, **visita.cabecalhos)
+
+
+def _publicar(site: Path, servidor: Servidor, **trocas: list[bytes]) -> list[str]:
+    """
+    Publica o site gerado no servidor falso, com a visita da espera pelo domínio.
+
+    Args:
+        site (Path): A pasta do site gerado.
+        servidor (Servidor): O servidor falso.
+        **trocas (list[bytes]): As respostas no lugar da certa, pelo nome na raiz do site.
+
+    Returns:
+        list[str]: O nome de cada verificação, na ordem.
+    """
+    certas = {caminho: [_conexao(visita)] for caminho, visita in respostas(site).items()}
+    certas |= {f"/{nome}/": conexoes for nome, conexoes in trocas.items()}
+    em_ordem = [conexao for conexoes in certas.values() for conexao in conexoes]
+    servidor.roteirizar(resposta(), *em_ordem, _SEM_TLS)
+    return [*certas, "/falhas/, por http"]
+
+
+def _conferir(site: Path) -> int:
+    """
+    Roda o comando de conferência.
+
+    Args:
+        site (Path): A pasta do site gerado.
+
+    Returns:
+        int: O código de saída.
+    """
+    return main(["conferir", "--site", str(site)])
+
+
+def test_confere_e_mostra_cada_verificacao(
+    site: Path,
+    servidor: Servidor,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """O comando não usa o token nem a medição do ambiente, e não manda o token ao site."""
+    monkeypatch.setenv("GA_MEASUREMENT_ID", "fora da forma")
+    nomes = _publicar(site, servidor)
+    assert _conferir(site) == 0
+    impresso = capsys.readouterr()
+    assert impresso.out.splitlines() == [
+        "Com problema: 0",
+        "",
+        f"Verificações: {len(nomes)}",
+        *(f"- {nome}: certo" for nome in nomes),
+    ]
+    assert impresso.err == ""
+    caminhos = ["/", *nomes[:-1], "/falhas/"]
+    assert [pedido.linha for pedido in servidor.pedidos] == [
+        f"GET {caminho} HTTP/1.1" for caminho in caminhos
+    ]
+    assert {pedido.host for pedido in servidor.pedidos} == {"falhaviva.ryanmorais.com.br"}
+    assert [pedido.tls for pedido in servidor.pedidos] == [*[True] * len(nomes), False]
+    assert all("authorization" not in pedido.cabecalhos for pedido in servidor.pedidos)
+
+
+def test_a_conferencia_com_problema_mostra_tudo_e_e_falha(
+    site: Path, servidor: Servidor, capsys: pytest.CaptureFixture[str]
+) -> None:
+    nomes = _publicar(
+        site, servidor, falhas=[resposta(status=404)], glossario=[resposta(status=500)]
+    )
+    assert _conferir(site) == 1
+    impresso = capsys.readouterr()
+    problemas = {
+        "/falhas/": "a resposta foi 404, e não 200",
+        "/glossario/": "a resposta foi 500, e não 200",
+    }
+    assert impresso.out.splitlines() == [
+        "Com problema: 2",
+        "",
+        f"Verificações: {len(nomes)}",
+        *(f"- {nome}: {problemas.get(nome, 'certo')}" for nome in nomes),
+    ]
+    assert impresso.err == (
+        "Falha na conferência: conferência do site no ar: "
+        f"2 de {len(nomes)} verificações com problema\n"
+    )
+
+
+def test_a_conferencia_usa_a_espera_do_sistema(
+    site: Path, servidor: Servidor, esperas: list[float], capsys: pytest.CaptureFixture[str]
+) -> None:
+    certa = _conexao(respostas(site)["/falhas/"])
+    _publicar(site, servidor, falhas=[resposta(b"a versao anterior"), certa])
+    assert _conferir(site) == 0
+    assert esperas == [10.0]
+    assert "\n- /falhas/: certo (tentativa 2)\n" in capsys.readouterr().out
+
+
+def test_os_prazos_da_conferencia_usam_o_relogio_que_nao_volta(
+    site: Path,
+    servidor: Servidor,
+    esperas: list[float],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """O da visita acaba na primeira tentativa de cada domínio, e o do domínio, na segunda."""
+    instantes = [0.0]
+    monkeypatch.setattr(time, "monotonic", lambda: instantes[0])
+
+    def passar() -> None:
+        instantes[0] += 150.0
+
+    servidor.repetir([passar, resposta()])
+    assert _conferir(site) == 1
+    impresso = capsys.readouterr()
+    assert impresso.out == ""
+    assert impresso.err == (
+        "Falha na conferência: conferência do site no ar: "
+        "o domínio não respondeu em 300 s: o tempo esgotou\n"
+    )
+    assert len(servidor.pedidos) == 2
+    assert esperas == [15.0]
+
+
+def test_a_conferencia_sem_site_e_falha_sem_pedido(
+    tmp_path: Path, servidor: Servidor, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert _conferir(tmp_path) == 1
+    impresso = capsys.readouterr()
+    assert impresso.out == ""
+    assert impresso.err == (
+        "Falha na conferência: conferência do site no ar: a pasta não tem um site gerado\n"
+    )
+    assert servidor.pedidos == []
+
+
+def test_o_relatorio_da_conferencia_inteiro() -> None:
+    verificacoes = (
+        Verificacao("/", (), 1),
+        Verificacao("/falhas/", (), 3),
+        Verificacao("/rss.xml", ("um problema", "outro problema"), 1),
+        Verificacao("/_headers", ("um problema",), 19),
+    )
+    assert montar_relatorio_da_conferencia(verificacoes).splitlines() == [
+        "Com problema: 2",
+        "",
+        "Verificações: 4",
+        "- /: certo",
+        "- /falhas/: certo (tentativa 3)",
+        "- /rss.xml: um problema; outro problema",
+        "- /_headers: um problema (tentativa 19)",
     ]

@@ -234,6 +234,21 @@ def conferir_saida(saida: Path) -> None:
         ) from None
 
 
+def arquivo_na_pasta(pasta: Path, do_site: str) -> Path:
+    """
+    Dá o arquivo em que um caminho do site é gravado.
+
+    Args:
+        pasta (Path): A pasta do site.
+        do_site (str): O caminho, a partir da raiz do site.
+
+    Returns:
+        Path: O arquivo.
+    """
+    arquivo = pasta / do_site.removeprefix("/")
+    return arquivo / "index.html" if do_site.endswith("/") else arquivo
+
+
 def _gravar_em(pasta: Path, site: Mapping[str, bytes]) -> None:
     """
     Grava os arquivos numa pasta nova, com a marca.
@@ -246,9 +261,7 @@ def _gravar_em(pasta: Path, site: Mapping[str, bytes]) -> None:
         OSError: Se o sistema não deixar gravar.
     """
     for do_site, conteudo in site.items():
-        arquivo = pasta / do_site.removeprefix("/")
-        if do_site.endswith("/"):
-            arquivo /= "index.html"
+        arquivo = arquivo_na_pasta(pasta, do_site)
         arquivo.parent.mkdir(parents=True, exist_ok=True)
         arquivo.write_bytes(conteudo)
     (pasta / MARCA).write_bytes(_TEXTO_DA_MARCA.encode())

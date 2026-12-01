@@ -53,7 +53,7 @@ _EM_TODAS: Mapping[str, str] = MappingProxyType(
 )
 
 # O endereço de um estático muda com o conteúdo: o que foi guardado nunca fica velho.
-_NOS_ESTATICOS: Mapping[str, str] = MappingProxyType(
+NOS_ESTATICOS: Mapping[str, str] = MappingProxyType(
     {"Cache-Control": "public, max-age=31536000, immutable"}
 )
 
@@ -111,6 +111,19 @@ def _regra(padrao: str, cabecalhos: Mapping[str, str]) -> str:
     return f"{padrao}\n" + "".join(_linha(nome, valor) for nome, valor in cabecalhos.items())
 
 
+def em_todas(medicao: bool) -> Mapping[str, str]:
+    """
+    Dá os cabeçalhos de toda resposta.
+
+    Args:
+        medicao (bool): Se as páginas têm medição.
+
+    Returns:
+        Mapping[str, str]: O valor de cada um, pelo nome, na ordem do arquivo.
+    """
+    return MappingProxyType({"Content-Security-Policy": politica(medicao), **_EM_TODAS})
+
+
 def montar_cabecalhos(medicao: bool) -> str:
     """
     Monta o arquivo de cabeçalhos.
@@ -124,8 +137,7 @@ def montar_cabecalhos(medicao: bool) -> str:
     Raises:
         ErroDeColeta: Se um valor for recusado.
     """
-    em_todas = {"Content-Security-Policy": politica(medicao), **_EM_TODAS}
-    return f"{_regra('/*', em_todas)}\n{_regra(f'{RAIZ}*', _NOS_ESTATICOS)}"
+    return f"{_regra('/*', em_todas(medicao))}\n{_regra(f'{RAIZ}*', NOS_ESTATICOS)}"
 
 
 # ---------------------------------------------------------------------------

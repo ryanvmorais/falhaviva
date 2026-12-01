@@ -59,11 +59,11 @@ Cada etapa é um pull request. Até a etapa 5 nada é publicado: são funções 
 
 ## Etapa 5 — Conferência no ar e anotação
 
-- [ ] `falhaviva/publicacao/no_ar.py`: a espera do domínio, o orçamento da propagação e cada verificação da tabela do design. — RF-07, RF-08, ADR-7
-- [ ] `falhaviva/__main__.py`: o comando `conferir`, uma linha por verificação, e `coletar --anotar`. — RF-08, RF-12
-- [ ] `tests/test_no_ar.py`: cada verificação com a resposta certa e a quebrada, o corpo que muda na segunda tentativa, o orçamento que acaba e o domínio que só responde na terceira, com relógio e espera injetados. — RF-08, RF-17
-- [ ] `tests/test_comando.py`: a anotação com e sem pendência, e o nome com `::` que não aparece nela. — RF-12, RF-17
-- [ ] Portão de qualidade.
+- [x] `falhaviva/publicacao/no_ar.py`: a espera do domínio, o orçamento da propagação e cada verificação da tabela do design. — RF-07, RF-08, ADR-7
+- [x] `falhaviva/__main__.py`: o comando `conferir`, uma linha por verificação, e `coletar --anotar`. — RF-08, RF-12
+- [x] `tests/test_no_ar.py`: cada verificação com a resposta certa e a quebrada, o corpo que muda na segunda tentativa, o orçamento que acaba e o domínio que só responde na terceira, com relógio e espera injetados. — RF-08, RF-17
+- [x] `tests/test_comando.py`: a anotação com e sem pendência, e o nome com `::` que não aparece nela. — RF-12, RF-17
+- [x] Portão de qualidade: 3.534 testes do pytest e 151 do `node --test`, todos passando.
 
 ## Etapa 6 — Workflow e hospedagem
 

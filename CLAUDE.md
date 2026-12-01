@@ -42,6 +42,9 @@ uv run python -m http.server 8000 --bind 127.0.0.1 -d site
 # Compara o site gerado com o que está no ar (usa a rede, sem token)
 uv run python -m falhaviva comparar --site site
 
+# Confere se o que está no ar é o site gerado (usa a rede, sem token)
+uv run python -m falhaviva conferir --site site
+
 # Auditoria dos workflows, como o job `workflows` do CI
 uvx --exclude-newer "7 days" zizmor .github/workflows
 
@@ -114,6 +117,7 @@ falhaviva/
       fontes/                 woff2 reduzidas, a OFL e a origem
   publicacao/
     comparacao.py             as páginas no ar que deixariam de existir
+    no_ar.py                  a conferência do site publicado
 dados/                        destino sugerido da coleta, fora do git (gerado)
 site/                         destino sugerido da geração, fora do git (gerado)
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
@@ -164,6 +168,8 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 - ⚠️ O `gerar` só substitui uma pasta vazia ou com `.falhaviva`: sem essa conferência, ele apagaria o que não é do projeto.
 - ⚠️ Os estáticos ficam em `/estaticos/<impressão>/`: com um endereço fixo, uma página nova usaria um script velho.
 - ⚠️ Mapa do site que não pôde ser lido, cortado ou sem nenhuma falha **para** a publicação: nunca é lido como um site vazio. Dele só sai o endereço conferido por inteiro.
+- ⚠️ A conferência do site no ar nunca repete um corpo nem um cabeçalho recebido, e só um corpo diferente ou uma visita que falha é pedido de novo: código errado reprova na hora.
+- ⚠️ A linha `::warning` do `coletar --anotar` só leva textos fixos e contagens: é um comando do GitHub Actions, e um dado de fonte seria parte dele.
 - ⚠️ O `gtag.js` só é pedido depois do aceite, e toda recusa liga a chave `ga-disable-<identificador>`: só com o consentimento negado, o script já carregado ainda envia.
 - ⚠️ O cookie `cookies-accepted` e os valores dele valem em todo o domínio-pai: não renomear.
 - ⚠️ Linha do relatório com dado de fonte passa por `_linha`: o log do GitHub Actions lê `::` e `##[` como comando.
