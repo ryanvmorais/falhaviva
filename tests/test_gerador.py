@@ -26,6 +26,7 @@ from falhaviva.paginas.estaticos import carregar_estaticos
 from falhaviva.paginas.gerador import MARCA, Geracao, gerar, gravar_site, montar_site
 from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.leitura import ler_modelo
+from falhaviva.paginas.politica import politica
 from tests.construtores import (
     faixa_do_modelo,
     item_do_modelo,
@@ -224,6 +225,9 @@ def test_o_site_dos_dois_idiomas_passa_na_conferencia(medicao: str | None) -> No
             "/en/rss.xml",
             "/sitemap.xml",
             "/robots.txt",
+            "/.well-known/security.txt",
+            "/_headers",
+            "/.assetsignore",
             *(_ESTATICOS.caminho(nome) for nome in _ESTATICOS.arquivos),
         ]
     )
@@ -241,6 +245,9 @@ def test_cada_caminho_tem_a_pagina_dele() -> None:
         "/en/rss.xml": b"<language>en</language>",
         "/sitemap.xml": b"<loc>https://falhaviva.ryanmorais.com.br/en/flaws/CVE-2026-20003/</loc>",
         "/robots.txt": b"Sitemap: https://falhaviva.ryanmorais.com.br/sitemap.xml",
+        "/.well-known/security.txt": b"Contact: https://github.com/",
+        "/_headers": b"  Content-Security-Policy: ",
+        "/.assetsignore": b"/.falhaviva\n",
         _ESTATICOS.caminho("estilo.css"): _ESTATICOS.arquivos["estilo.css"],
     }
     assert [onde for onde, marca in marcas.items() if marca not in site[onde]] == []
@@ -304,6 +311,29 @@ def test_a_medicao_esta_em_todas_as_paginas_ou_em_nenhuma() -> None:
     for onde in paginas:
         assert all(marca in com[onde] for marca in marcas)
         assert not any(marca in sem[onde] for marca in marcas)
+
+
+@pytest.mark.parametrize("medicao", [None, _MEDICAO])
+def test_os_cabecalhos_levam_a_politica_da_geracao(medicao: str | None) -> None:
+    com_medicao = medicao is not None
+    linha = f"  Content-Security-Policy: {politica(com_medicao)}\n"
+    outra = f"  Content-Security-Policy: {politica(not com_medicao)}\n"
+    cabecalhos = _montar(montar_modelo(), medicao)["/_headers"].decode()
+    assert linha in cabecalhos
+    assert outra not in cabecalhos
+
+
+def test_a_validade_do_relato_parte_da_coleta() -> None:
+    """E não do relógio nem da publicação do catálogo."""
+    modelo = montar_modelo(coletado_em="2026-12-02T23:59:59.999Z")
+    assert b"Expires: 2027-03-02T23:59:59.999Z\n" in _montar(modelo)["/.well-known/security.txt"]
+
+
+def test_as_exclusoes_tem_a_marca_que_a_gravacao_poe(arquivo: Path, saida: Path) -> None:
+    gerar(arquivo, saida, None)
+    excluidos = (saida / ".assetsignore").read_text("utf-8").split()
+    assert excluidos == [f"/{MARCA}"]
+    assert (saida / MARCA).is_file()
 
 
 def test_o_texto_hostil_e_escapado_em_todo_o_site() -> None:

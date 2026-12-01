@@ -18,12 +18,26 @@ from falhaviva.erros import ErroDeColeta, Etapa
 from falhaviva.modelo import Modelo
 from falhaviva.paginas.calendario import data_em_utc
 from falhaviva.paginas.conferencia import Conferencia, conferir
-from falhaviva.paginas.enderecos import MAPA_DO_SITE, ROBOTS, Pagina, caminho, caminho_da_falha
+from falhaviva.paginas.enderecos import (
+    CABECALHOS,
+    EXCLUSOES,
+    MAPA_DO_SITE,
+    ROBOTS,
+    SECURITY_TXT,
+    Pagina,
+    caminho,
+    caminho_da_falha,
+)
 from falhaviva.paginas.erro import montar_erro
 from falhaviva.paginas.estaticos import Estaticos, carregar_estaticos
 from falhaviva.paginas.falha import montar_falha
 from falhaviva.paginas.feed import montar_mapa, montar_robots, montar_rss
 from falhaviva.paginas.glossario import montar_glossario
+from falhaviva.paginas.hospedagem import (
+    montar_cabecalhos,
+    montar_exclusoes,
+    montar_security_txt,
+)
 from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.inicio import montar_inicial
 from falhaviva.paginas.interface import (
@@ -155,7 +169,7 @@ def montar_site(
         Mapping[str, bytes]: O conteúdo de cada arquivo, pelo caminho a partir da raiz do site.
 
     Raises:
-        ErroDeColeta: Se um valor do modelo não puder ir a uma página.
+        ErroDeColeta: Se um valor não puder ir a uma página ou a um arquivo da hospedagem.
     """
     site = Site(
         {idioma: interfaces[idioma] for idioma in idiomas_completos(modelo)},
@@ -177,6 +191,9 @@ def montar_site(
             arquivos[rss] = str(montar_rss(modelo, site, idioma)).encode()
     arquivos[MAPA_DO_SITE] = str(montar_mapa(folhas)).encode()
     arquivos[ROBOTS] = montar_robots().encode()
+    arquivos[SECURITY_TXT] = montar_security_txt(modelo.coletado_em).encode()
+    arquivos[CABECALHOS] = montar_cabecalhos(medicao is not None).encode()
+    arquivos[EXCLUSOES] = montar_exclusoes(MARCA).encode()
     for nome, conteudo in estaticos.arquivos.items():
         arquivos[estaticos.caminho(nome)] = conteudo
     return MappingProxyType(arquivos)

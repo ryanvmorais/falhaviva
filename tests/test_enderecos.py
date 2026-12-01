@@ -10,12 +10,17 @@ import pytest
 from falhaviva.paginas.calendario import Mes
 from falhaviva.paginas.enderecos import (
     AVISOS_DO_GITHUB,
+    CABECALHOS,
     CATALOGO_KEV,
     CODIGO,
+    EXCLUSOES,
     MAPA_DO_SITE,
     NEWSLETTER,
     POLITICA_DE_PRIVACIDADE,
+    POLITICA_DE_SEGURANCA,
+    RELATO_PRIVADO,
     ROBOTS,
+    SECURITY_TXT,
     SITE,
     TERMOS_DA_CVE,
     Pagina,
@@ -67,6 +72,8 @@ def test_nenhum_caminho_se_repete() -> None:
 
 def test_os_caminhos_que_nao_tem_idioma() -> None:
     assert (MAPA_DO_SITE, ROBOTS) == ("/sitemap.xml", "/robots.txt")
+    assert SECURITY_TXT == "/.well-known/security.txt"
+    assert (CABECALHOS, EXCLUSOES) == ("/_headers", "/.assetsignore")
 
 
 def test_o_caminho_da_falha() -> None:
@@ -159,6 +166,8 @@ def test_os_enderecos_de_fora() -> None:
     assert AVISOS_DO_GITHUB == "https://github.com/advisories"
     assert TERMOS_DA_CVE == "https://www.cve.org/Legal/TermsOfUse"
     assert CODIGO == "https://github.com/ryanvmorais/falhaviva"
+    assert RELATO_PRIVADO == "https://github.com/ryanvmorais/falhaviva/security/advisories/new"
+    assert POLITICA_DE_SEGURANCA == "https://github.com/ryanvmorais/falhaviva/blob/main/SECURITY.md"
     assert NEWSLETTER == "https://ryanmorais.com.br/newsletter/"
     assert POLITICA_DE_PRIVACIDADE == {
         Idioma.PT: "https://ryanmorais.com.br/politica-de-privacidade/",

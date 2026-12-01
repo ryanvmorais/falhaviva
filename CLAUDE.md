@@ -90,6 +90,7 @@ falhaviva/
     frases.py                 nome, ação, aviso e comando de versão
     gerador.py                encadeia tudo e troca a pasta de saída
     glossario.py              a página do glossário
+    hospedagem.py             os cabeçalhos, as exclusões e o security.txt
     idiomas.py                os códigos dos idiomas
     inicio.py                 a página inicial
     interface.py              declara as chaves dos textos e confere a paridade
