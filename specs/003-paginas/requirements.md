@@ -1,6 +1,6 @@
 ---
 feature: Páginas do painel, com escolha de tecnologias, dois idiomas e medição só com consentimento
-status: em andamento
+status: concluído
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md

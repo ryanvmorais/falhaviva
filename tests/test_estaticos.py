@@ -349,6 +349,34 @@ def test_o_foco_e_visivel() -> None:
     assert not re.search(r"outline: (?:none|0)", _FOLHA)
 
 
+def test_o_banner_aberto_nao_encobre_o_foco() -> None:
+    """
+    O cartão fixo cobre o pé da janela, e o Tab só rola até o elemento entrar nela.
+
+    As alturas em que isto basta foram medidas no navegador; aqui fica o que não pode sumir.
+    """
+    aberto = r"html:has\(\.banner:not\(\[hidden\]\)\)"
+    rolagem = re.search(
+        aberto + r" \{\s*scroll-padding-bottom: min\((\d+)px, 60vh \+ (\d+)px\);", _FOLHA
+    )
+    fim = re.search(aberto + r" body \{\s*padding-bottom: (\d+)px;", _FOLHA)
+    assert rolagem and fim
+    # O fim da página precisa do mesmo espaço: ali já não há o que rolar.
+    assert rolagem[1] == fim[1]
+    # A tela baixa, em que o cartão inteiro não caberia, é a que o limita à mesma fração.
+    baixa = re.search(
+        r"@media \(height < \d+px\) \{\s*\.banner \{\s*max-height: 60vh;\s*overflow-y: auto;",
+        _FOLHA,
+    )
+    assert baixa
+    # A folga cobre a distância do cartão até o pé da janela.
+    regra = re.search(r"\n  \.banner \{(.*?)\}", _FOLHA, re.DOTALL)
+    assert regra
+    distancia = re.search(r"bottom: (\d+)px;", regra[1])
+    assert distancia
+    assert int(rolagem[2]) > int(distancia[1])
+
+
 def test_sem_script_o_que_depende_dele_some_e_com_ele_o_que_o_substitui() -> None:
     assert re.search(
         r"html:not\(\.com-script\) \.so-com-script,\s*"

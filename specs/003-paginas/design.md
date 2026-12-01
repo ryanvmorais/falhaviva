@@ -1,6 +1,6 @@
 ---
 feature: Páginas do painel, com escolha de tecnologias, dois idiomas e medição só com consentimento
-status: em andamento
+status: concluído
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -419,6 +419,9 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 57. **Foco (RF-18):** ao fechar, vai para o primeiro controle depois do banner ou, se ele foi reaberto, para o botão que o reabriu, sem rolar a página. Quem está com o foco fora do banner continua onde está.
 58. **Esc (RF-18):** fecha o banner reaberto, sem mudar a resposta. Na primeira visita não faz nada, porque não vale como resposta.
 59. **Onde entra o script da medição:** em toda página com medição, depois do painel e sem `blocking="render"`, que só atrasaria a primeira pintura: o banner não desloca nada.
+60. **Foco atrás do banner (RNF-04):** aberto, o cartão cobria por inteiro o elemento com foco em parte das páginas (WCAG 2.2, critério 2.4.11). Com ele aberto, a rolagem para acima dele e o fim da página ganha o mesmo espaço; numa tela baixa, como a do zoom de 400%, ele ocupa até 60% da altura. O desenho mostra o espaço no pé da página.
+61. **Contagem anunciada (RF-04):** a frase muda dois quadros depois do filtro. No mesmo quadro em que boa parte da lista some ou volta, o NVDA não a anunciava. Ao abrir a página, continua mudando antes da primeira pintura.
+62. **Espaço para o leitor de tela (RNF-04):** entre o nome e a CVE, e entre a fonte e o endereço, que a folha põe em linhas separadas, há um espaço só para ele. Sem ela, o NVDA lia "TanStackCVE-2026-45321".
 
 ## Notas de implementação
 
@@ -449,3 +452,11 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 - **Navegador:** 67 conferências sem erro, com o domínio de verdade apontado para a máquina: cookie e atributos dele, teclado, foco, Esc, revogação, outra aba, a volta, armazenamento e cookies bloqueados e sem script. Antes do aceite, nenhum pedido para fora e nenhum cookie, e o deslocamento ficou abaixo de 0,1 nas sete páginas medidas.
 - **Desenho:** o banner aberto pelo script em 16 pares (inicial nos dois idiomas, falha e glossário, 390 e 1280 px, dois temas) e os 142 pares das outras etapas, com ele fechado: só as diferenças já registradas. Sem achado no axe e sem pedido para fora em 240 combinações de 320 a 1280 px, com o banner aberto e sem script.
 - **Peso (RNF-05):** os dois scripts novos têm 13 KB antes de comprimir. Com medição, a página mais pesada continua a lista, com 104.500 bytes.
+- **Etapa 10:** 12 sabotagens na folha do banner e 7 no espaço, todas vistas falhando. O momento da frase, em `painel.js`, foi conferido no navegador e com o NVDA: com a versão anterior, o anúncio some.
+- **axe:** sem achado em 240 combinações de 320 a 1280 px, nos dois temas, com o banner aberto, com a escolha guardada e sem script. Nenhum pedido para fora, nada passa da tela nas páginas a 320 px e nenhum controle que depende de script aparece sem ele.
+- **Teclado:** 3.220 paradas do Tab em sete páginas e cinco telas (de 320 × 256 a 1280 × 800), com o banner aberto e fechado: todas alcançadas uma vez, na ordem, e nenhuma encoberta. Antes da correção, 284 de 1.932 ficavam inteiras atrás do banner.
+- **Leitor de tela:** NVDA 2026.3.1 com o Chrome 158. O banner é a primeira região lida ao abrir a página, sem tomar o foco; ao fechar, o foco vai ao primeiro controle depois dele, e "Gerenciar Cookies" o reabre com o foco no título. O botão de cada tecnologia diz nome, contagens e estado, e a contagem nova é anunciada ao marcar, desmarcar e limpar. Títulos, marcos, blocos que abrem, listas e o idioma da outra língua são lidos como tais.
+- **Alto contraste:** 32 páginas com as cores forçadas, nos dois esquemas, a 390 e a 1280 px: 4.396 textos, traços e bordas com contraste medido (4,5:1 e 3:1), a marca da caixa visível só no que está marcado e contorno em 512 paradas do foco. Sem as regras de alto contraste da folha, o mesmo ensaio acusou os traços, a marca da caixa e a faixa da semana.
+- **Escolha e medição:** 50 e 67 conferências sem erro. Deslocamento 0 com a escolha guardada e a rede lenta, e abaixo de 0,1 com o banner. Antes do aceite, nenhum pedido para fora e nenhum cookie; depois dele, o controle: o script do Google é pedido e há uma visualização por página.
+- **Desenho:** comparado outra vez depois das correções, em 16 pares com o banner aberto e 142 com ele fechado: só as diferenças já registradas. A comparação acusou o espaço no pé enquanto o desenho não o tinha, e uma vírgula no lugar do espaço para o leitor de tela.
+- **Peso (RNF-05):** com medição, a página mais pesada continua a lista, com 105.036 bytes.

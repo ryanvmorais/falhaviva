@@ -318,8 +318,8 @@ def test_um_verbete_por_inteiro() -> None:
         ("h3", "Como evitar no código"),
         ("p", "exemplo evitar pt"),
         ("h3", "Falhas deste tipo"),
-        ("a", "Exemplo ServidorCVE-2026-20002"),
-        ("a", "Exemplo OutroCVE-2026-20001"),
+        ("a", "Exemplo Servidor\xa0CVE-2026-20002"),
+        ("a", "Exemplo Outro\xa0CVE-2026-20001"),
         ("p", "Na lista CWE: CWE-22, CWE-23"),
     ]
     assert [e.texto for e in com_classe(de_dentro, "quantidade")] == ["2 falhas"]

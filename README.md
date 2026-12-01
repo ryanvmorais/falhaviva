@@ -8,7 +8,7 @@
 
 **O FalhaViva é um painel das vulnerabilidades que já estão sendo exploradas e atingem quem programa**, com explicação em português e em inglês, a partir de dados públicos.
 
-> **Status:** em construção. O repositório coleta, classifica e explica os dados; o painel não está no ar.
+> **Status:** em construção. O repositório coleta, classifica e explica os dados e gera as páginas; o painel não está no ar.
 
 ## De onde vêm os dados
 
@@ -66,6 +66,31 @@ Cada vulnerabilidade que atinge quem programa traz, além dos dados das fontes, 
 O arquivo traz também o `glossario`, com um verbete para cada tipo de falha usado: o que é, o que permite a quem ataca e como evitar no código.
 
 Os resumos e os verbetes são escritos para o projeto e revisados antes de entrar; nada é gerado nem traduzido durante a coleta. Para propor ou corrigir um, veja [Propondo um resumo ou um verbete](CONTRIBUTING.md#propondo-um-resumo-ou-um-verbete).
+
+## Gerar o site
+
+O comando `gerar` lê o arquivo que o `coletar` gravou e escreve o site inteiro numa pasta, em cerca de um segundo e sem usar a rede. São páginas prontas: para publicá-las, basta um servidor de arquivos.
+
+```bash
+# Gere as páginas a partir do modelo
+uv run python -m falhaviva gerar --modelo dados/modelo.json --saida site
+
+# Sirva a pasta e abra http://127.0.0.1:8000 no navegador
+uv run python -m http.server 8000 --bind 127.0.0.1 -d site
+```
+
+As páginas precisam de um servidor, mesmo na sua máquina: abertas com dois cliques, ficam sem estilo e sem script, porque os endereços partem da raiz do site.
+
+O site inteiro é montado na memória e conferido antes de ser gravado: ligações, âncoras, recursos de fora, política de segurança de conteúdo e peso. Se algo não passa, o comando diz o quê, sai com o código `1`, e a pasta anterior fica como estava; os códigos de saída são os mesmos do `coletar`. A pasta de saída só é substituída se estiver vazia ou se for de uma geração anterior.
+
+| Idioma    | Endereço | Quando é gerado                                                                         |
+| --------- | -------- | --------------------------------------------------------------------------------------- |
+| Português | `/`      | Sempre                                                                                  |
+| Inglês    | `/en/`   | Quando todos os verbetes usados têm texto em inglês; senão, o comando diz os que faltam |
+
+A escolha de tecnologias fica só no navegador de quem a fez. Sem a variável `GA_MEASUREMENT_ID`, as páginas não têm medição nem banner. Com um identificador do Google Analytics 4 nela, as páginas pedem o consentimento, e o script do Google só é carregado depois do aceite.
+
+Para corrigir um texto das páginas, veja [Propondo um texto da interface](CONTRIBUTING.md#propondo-um-texto-da-interface).
 
 ## Desenvolvimento
 

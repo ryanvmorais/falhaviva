@@ -16,7 +16,7 @@ from falhaviva.paginas.frases import no_comeco, nome_do_item
 from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.interface import Interface, textos_dos_verbetes
 from falhaviva.paginas.marcacao import Marcado, html
-from falhaviva.paginas.moldura import Folha, Site
+from falhaviva.paginas.moldura import ESPACO, Folha, Site
 from falhaviva.textos import TextosDoVerbete, Verbete
 
 # ---------------------------------------------------------------------------
@@ -103,7 +103,7 @@ def _falha(item: Item, idioma: Idioma) -> Marcado:
     """
     return html(
         t'<li><a class="alvo" href="{caminho_da_falha(item.cve, idioma)}">'
-        t'<span class="nome">{nome_do_item(item)}</span>'
+        t'<span class="nome">{nome_do_item(item)}</span>{ESPACO}'
         t'<span class="codigo">{item.cve}</span></a></li>'
     )
 

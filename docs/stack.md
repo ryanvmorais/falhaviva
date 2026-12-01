@@ -5,11 +5,15 @@ Cada tecnologia que sustenta o FalhaViva: o que faz, por que foi escolhida no lu
 ```text
 Fontes públicas (KEV e GHSA, pela API do GitHub)
   └─► coleta (urllib) ─► classificação (mapa.py) ─► explicação ─► modelo em JSON
-                                                        ▲
-Textos do projeto (textos/*.toml, por tomllib) ─────────┘
+                                                        ▲               │
+Textos do projeto (textos/*.toml, por tomllib) ─────────┤               ▼
+                                                        └────────► páginas (t-strings)
+Estáticos (CSS, JavaScript e fontes) ────────────────────────────►      │
+                                                                        ▼
+                                                           conferência ─► site/
 
 Código (falhaviva/ + tests/)
-  └─► portão local (.githooks/pre-commit): ruff · black · mypy · pytest
+  └─► portão local (.githooks/pre-commit): ruff · black · mypy · pytest · node --test
         └─► o mesmo portão no CI (ci.yml)
               └─► segurança: CodeQL · dependency-review · pip-audit · zizmor
                     └─► Dependabot, com 7 dias de espera
@@ -109,6 +113,60 @@ A lista da MITRE de tipos de fraqueza de software. O KEV dá os códigos CWE de 
 
 ---
 
+## Páginas
+
+### t-strings
+
+As páginas são funções que devolvem t-strings (PEP 750). O `marcacao.py` recebe o texto fixo e os valores separados, confere o texto fixo contra uma gramática pequena e escapa todo valor.
+
+**Por que estas:** com f-string ou `str.format`, o escape depende de alguém lembrar dele. O Jinja2 seria dependência de runtime, e o mypy não confere os nomes de um template em arquivo (ADR-1 da spec 003).
+
+**Estudar:** `Template` e `Interpolation`, e escape por contexto (texto contra atributo).
+
+**Docs:** <https://docs.python.org/3.15/library/string.templatelib.html>
+
+### JavaScript sem compilação
+
+Cinco arquivos servidos como estão, com os tipos em JSDoc. A lógica fica em dois núcleos sem DOM; os outros a ligam à página.
+
+**Por que assim:** são poucos e pequenos. O TypeScript ou um empacotador traria outro gerenciador de pacotes, outro lock e uma etapa entre o código e o que vai ao ar (ADR-2 da spec 003).
+
+**Estudar:** módulos ES, `blocking="render"`, `localStorage` com o evento `storage`, e `pageshow`.
+
+**Docs:** <https://developer.mozilla.org/docs/Web/JavaScript/Guide/Modules>
+
+### CSS sem framework
+
+Uma folha só, com os dois temas, o alto contraste e o movimento reduzido. É ela que aplica a escolha de tecnologias, por um atributo do `<html>`.
+
+**Por que este:** o que é pintado primeiro já é o certo, e sem script a página mostra tudo (ADR-3 da spec 003).
+
+**Estudar:** `@layer`, `revert-layer`, `prefers-color-scheme`, `forced-colors` e deslocamento de leiaute (CLS).
+
+**Docs:** <https://developer.mozilla.org/docs/Web/CSS>
+
+### Archivo e Spline Sans Mono
+
+As fontes do texto e dos códigos, em woff2 reduzido, dentro do repositório e com a OFL 1.1 ao lado.
+
+**Por que estas:** têm licença livre e, servidas pelo próprio site, não geram pedido a terceiros. A redução entrega só os caracteres e os pesos que as páginas usam.
+
+**Estudar:** fonte variável, redução com o fontTools, `preload` e `font-display: optional`.
+
+**Docs:** <https://fonttools.readthedocs.io/en/latest/subset/>
+
+### Google Analytics 4 e Consent Mode
+
+A medição de visitas, opcional: só existe com o identificador no ambiente, e o script do Google só é pedido depois do aceite.
+
+**Por que estes:** são gratuitos, e a escolha fica num cookie que vale em todo o domínio-pai, para não ser pedida duas vezes. O Consent Mode sozinho não cala um script já carregado; por isso, toda recusa liga também a chave `ga-disable-<identificador>`.
+
+**Estudar:** os campos do Consent Mode, atributos de cookie (`Domain`, `SameSite`, `Secure`) e política de segurança de conteúdo.
+
+**Docs:** <https://developers.google.com/tag-platform/security/guides/consent>
+
+---
+
 ## Qualidade
 
 ### ruff e black
@@ -140,6 +198,16 @@ Rodam os testes e medem a cobertura, com ramos e sem meta numérica.
 **Estudar:** `parametrize`, `fixture` e `monkeypatch`.
 
 **Docs:** <https://docs.pytest.org/>
+
+### node --test
+
+Roda os testes dos scripts, com armazenamento, cookie e medição injetados.
+
+**Por que este:** vem com o Node, sem `package.json` nem pacote a instalar; o Vitest e o Jest trariam um lock à parte (ADR-2 da spec 003).
+
+**Estudar:** `node:test`, `node:assert/strict` e `node:vm`.
+
+**Docs:** <https://nodejs.org/api/test.html>
 
 ---
 
@@ -180,5 +248,7 @@ Propõe atualizações semanais de `uv` e de Actions, com 7 dias de espera e agr
 ## O que não está na stack
 
 - **Dependência de runtime:** o pacote usa só a biblioteca-padrão.
+- **Motor de templates, framework de front-end e empacotador:** o HTML sai de t-strings, e os scripts vão ao ar como estão (ADR-1 e ADR-2 da spec 003).
+- **Servidor de aplicação:** o site é uma pasta de arquivos prontos.
 - **NVD, EPSS e OSV:** as fontes são o KEV e o GitHub Advisory Database; as outras acrescentariam pouco ao recorte do projeto.
 - **Banco de dados:** os dados são públicos e cabem em arquivos; cada coleta parte do zero, sem cache (ADR-8 da spec 001).

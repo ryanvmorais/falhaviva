@@ -52,6 +52,10 @@ _COOKIE = (
     "M11.2 11.6a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1 -2.4 0Z"
 )
 
+# Entre duas partes de uma ligação ou de um título que a folha põe em linhas separadas: sem ela, o
+# leitor de tela junta a última palavra de uma com a primeira da outra.
+ESPACO = html(t'<span class="so-para-leitor">{"\xa0"}</span>')
+
 # ---------------------------------------------------------------------------
 # Entradas
 # ---------------------------------------------------------------------------
