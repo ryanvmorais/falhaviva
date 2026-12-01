@@ -8,6 +8,7 @@ e confere a mensagem inteira.
 
 from dataclasses import replace
 from datetime import UTC, date, datetime
+from itertools import permutations
 
 import pytest
 
@@ -217,7 +218,7 @@ def test_le_o_que_serializar_grava() -> None:
         ),
         tipos=("outro", "exemplo"),
         resumo=None,
-        acao=Acao.SEM_CORRECAO,
+        acao=Acao.ATUALIZAR,
         sem_suporte=True,
     )
     ingles = TextosDoVerbete("Name", "What.", "Allows.", "Avoid.")
@@ -598,9 +599,32 @@ def test_le_cada_tecnologia(tecnologia: Tecnologia) -> None:
     assert lida is tecnologia
 
 
-@pytest.mark.parametrize("acao", list(Acao))
-def test_le_cada_acao(acao: Acao) -> None:
-    assert _item(acao=acao.value).acao is acao
+# Os pacotes de cada ação: sem nenhum, com versão corrigida em alguma faixa e sem em nenhuma.
+_SEM_CORRECAO = pacote_do_modelo(faixas=[faixa_do_modelo(corrigida=None)])
+_COM_CORRECAO = pacote_do_modelo(faixas=[faixa_do_modelo(corrigida=None), faixa_do_modelo()])
+_PACOTES: dict[Acao, list[object]] = {
+    Acao.AVISO: [],
+    Acao.ATUALIZAR: [_SEM_CORRECAO, _COM_CORRECAO],
+    Acao.SEM_CORRECAO: [_SEM_CORRECAO, _SEM_CORRECAO],
+}
+
+
+@pytest.mark.parametrize("acao", list(_PACOTES))
+def test_le_a_acao_que_os_pacotes_dao(acao: Acao) -> None:
+    """Controle positivo das ações que não concordam com os pacotes."""
+    assert _item(acao=acao.value, pacotes=_PACOTES[acao]).acao is acao
+
+
+@pytest.mark.parametrize("pacotes", _PACOTES.values(), ids=list(_PACOTES))
+def test_a_contencao_vale_com_quaisquer_pacotes(pacotes: list[object]) -> None:
+    assert _item(acao="conter", pacotes=pacotes).acao is Acao.CONTER
+
+
+@pytest.mark.parametrize(("acao", "outra"), list(permutations(_PACOTES, 2)))
+def test_recusa_a_acao_que_nao_concorda_com_os_pacotes(acao: Acao, outra: Acao) -> None:
+    assert _recusa_do_item(acao=acao.value, pacotes=_PACOTES[outra]) == (
+        f"{_CVE}: campo acao: não concorda com pacotes"
+    )
 
 
 @pytest.mark.parametrize(
@@ -713,8 +737,21 @@ def test_recusa_a_faixa(campos: dict[str, object], motivo: str) -> None:
 
 
 def test_le_a_faixa_sem_correcao() -> None:
-    (pacote,) = _item(pacotes=[pacote_do_modelo(faixas=[faixa_do_modelo(corrigida=None)])]).pacotes
+    (pacote,) = _item(pacotes=[_SEM_CORRECAO], acao="sem-correcao").pacotes
     assert pacote.faixas == (Faixa("< 1.2.3", None),)
+
+
+def test_recusa_a_entrada_de_antes_da_cobertura() -> None:
+    assert (
+        _recusa_do_item(entrada="2025-11-30") == f"{_CVE}: campo entrada: é de antes da cobertura"
+    )
+    # Controle: no primeiro dia da cobertura, o mesmo item passa.
+    assert _item(entrada="2025-12-01").entrada == date(2025, 12, 1)
+
+
+def test_a_entrada_e_comparada_com_a_cobertura_do_arquivo() -> None:
+    corpo = modelo_gravado(cobertura_desde="2026-11-28")
+    assert _recusa(corpo) == f"{_CVE}: campo entrada: é de antes da cobertura"
 
 
 # ---------------------------------------------------------------------------

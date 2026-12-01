@@ -44,15 +44,15 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 3 — Textos, frases e registro
 
-- [ ] `falhaviva/textos/interface.toml` e `falhaviva/paginas/interface.py`: os textos nos dois idiomas, a leitura com a paridade de chaves e de campos, o plural e os idiomas completos para um modelo. — RF-15, RNF-07, ADR-7
-- [ ] `tests/test_interface.py`: cada recusa com o controle, o arquivo versionado, chave não usada, e o idioma a que falta um verbete. — RF-15, RF-21
-- [ ] `falhaviva/paginas/enderecos.py`: o endereço do site, o de cada página por idioma e os de fora, com a CVE conferida antes. — RF-02, RF-15, RF-16
-- [ ] `falhaviva/paginas/frases.py`: nome, frase e forma curta da ação, passos de `conter`, aviso, faixas e comando de versão. — RF-07, RF-08, RF-09
-- [ ] `tests/test_frases.py` e `tests/test_enderecos.py`: cada caso da tabela de ações com o vizinho que dá outra frase, a faixa sem correção ao lado de uma corrigida, os nomes da regra do RF-07, e nomes hostis por ecossistema com o controle aceito. — RF-07, RF-08, RF-09, RF-21
-- [ ] `falhaviva/paginas/registro.py`: o traço de 26 semanas, a escala e o trecho antes da cobertura. — RF-04, RF-07
-- [ ] `tests/test_registro.py`: semana sem falha, a maior contagem, o mínimo da escala, e a cobertura que começa no meio, antes e depois da janela. — RF-04, RF-21
-- [ ] Conferência fora da suíte: nomes, frases e comandos dos 100 itens, lidos um a um. — RF-07, RF-08, RF-09
-- [ ] Portão de qualidade.
+- [x] `falhaviva/textos/interface.toml` e `falhaviva/paginas/interface.py`: os textos nos dois idiomas, a leitura com a paridade de chaves e de campos, o plural e os idiomas completos para um modelo. — RF-15, RNF-07, ADR-7
+- [x] `tests/test_interface.py`: cada recusa com o controle, o arquivo versionado, chave não usada, e o idioma a que falta um verbete. — RF-15, RF-21
+- [x] `falhaviva/paginas/enderecos.py`: o endereço do site, o de cada página por idioma e os de fora, com a CVE conferida antes. — RF-02, RF-15, RF-16
+- [x] `falhaviva/paginas/frases.py`: nome, frase e forma curta da ação, passos de `conter`, aviso, faixas e comando de versão. — RF-07, RF-08, RF-09
+- [x] `tests/test_frases.py` e `tests/test_enderecos.py`: cada caso da tabela de ações com o vizinho que dá outra frase, a faixa sem correção ao lado de uma corrigida, os nomes da regra do RF-07, e nomes hostis por ecossistema com o controle aceito. — RF-07, RF-08, RF-09, RF-21
+- [x] `falhaviva/paginas/registro.py`: o traço de 26 semanas, a escala e o trecho antes da cobertura. — RF-04, RF-07
+- [x] `tests/test_registro.py`: semana sem falha, a maior contagem, o mínimo da escala, e a cobertura que começa no meio, antes e depois da janela. — RF-04, RF-21
+- [x] Conferência fora da suíte: nomes, frases e comandos dos 100 itens, lidos um a um. Lidos: os 100 nomes e frases, os 86 comandos, e as 27 páginas com trecho sem dados. — RF-07, RF-08, RF-09
+- [x] Portão de qualidade. Verde: 2022 testes, com 100% de linhas e ramos do pacote.
 
 ## Etapa 4 — Estáticos e moldura
 

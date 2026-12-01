@@ -1,0 +1,148 @@
+# =============================================================================
+# Textos da interface das páginas, com os idiomas lado a lado.
+#
+#   [chave]            um texto em cada idioma
+#   [chave.um]         o plural: um para 1 e varios para os demais, sempre com {n}
+#   {campo}            o que a página preenche, com os mesmos campos nos dois idiomas
+#
+# As chaves são as que falhaviva/paginas/interface.py declara: uma a mais, uma a menos ou um campo
+# diferente entre os idiomas derruba a leitura.
+# =============================================================================
+
+# --- Tecnologias -------------------------------------------------------------
+
+[tecnologia.php]
+pt = "PHP e CMS"
+en = "PHP and CMS"
+
+[tecnologia.java]
+pt = "Java"
+en = "Java"
+
+[tecnologia.python]
+pt = "Python e IA"
+en = "Python and AI"
+
+[tecnologia.js]
+pt = "JavaScript"
+en = "JavaScript"
+
+[tecnologia.dotnet]
+pt = ".NET"
+en = ".NET"
+
+[tecnologia.ci]
+pt = "Repositórios e CI"
+en = "Repositories and CI"
+
+[tecnologia.linux]
+pt = "Linux"
+en = "Linux"
+
+[tecnologia.dados]
+pt = "Bancos de dados"
+en = "Databases"
+
+[tecnologia.outras]
+pt = "Outras linguagens"
+en = "Other languages"
+
+# --- Ação: a frase -----------------------------------------------------------
+
+[acao.atualizar.versao]
+pt = "Atualize {pacote} para a {versao} ou mais nova"
+en = "Update {pacote} to {versao} or newer"
+
+[acao.atualizar.faixas]
+pt = "Atualize cada pacote para a versão corrigida da faixa que você usa"
+en = "Update each package to the fixed version for the range you use"
+
+[acao.conter]
+pt = "Remova a versão maliciosa e troque as credenciais antes de atualizar"
+en = "Remove the malicious version and rotate your credentials before updating"
+
+[acao.sem-correcao.pacote]
+pt = "Sem correção registrada para {pacote}: confira o aviso"
+en = "No recorded fix for {pacote}: check the advisory"
+
+[acao.sem-correcao.pacotes]
+pt = "Sem correção registrada: confira o aviso"
+en = "No recorded fix: check the advisory"
+
+[acao.aviso]
+pt = "Veja no aviso se há versão corrigida"
+en = "Check the advisory to see whether there is a fixed version"
+
+# --- Ação: a forma curta -----------------------------------------------------
+
+[acao-curta.atualizar]
+pt = "Atualizar"
+en = "Update"
+
+[acao-curta.conter]
+pt = "Conter: versão maliciosa"
+en = "Contain: malicious version"
+
+[acao-curta.sem-correcao]
+pt = "Sem correção registrada"
+en = "No recorded fix"
+
+[acao-curta.aviso]
+pt = "Conferir o aviso"
+en = "Check the advisory"
+
+# --- Ação: o que a explica ---------------------------------------------------
+
+[apoio.sem-correcao.pacote]
+pt = "O GitHub Advisory Database não registra uma versão corrigida deste pacote. Confira no aviso se o fabricante já publicou uma."
+en = "The GitHub Advisory Database does not record a fixed version of this package. Check the advisory to see whether the vendor has published one."
+
+[apoio.sem-correcao.pacotes]
+pt = "O GitHub Advisory Database não registra uma versão corrigida destes pacotes. Confira no aviso se o fabricante já publicou uma."
+en = "The GitHub Advisory Database does not record a fixed version of these packages. Check the advisory to see whether the vendor has published one."
+
+[apoio.aviso]
+pt = "O GitHub Advisory Database não liga esta falha a um pacote. Procure as versões corrigidas, se houver, no aviso indicado pela fonte."
+en = "The GitHub Advisory Database does not link this flaw to a package. Look for fixed versions, if any, in the advisory the source points to."
+
+# --- Ação: os passos de uma versão maliciosa ---------------------------------
+
+[passo.remover]
+pt = "Remova a versão maliciosa dos projetos, das máquinas e da CI."
+en = "Remove the malicious version from your projects, machines and CI."
+
+[passo.trocar]
+pt = "Troque as credenciais que estavam ao alcance dela: tokens, chaves e senhas."
+en = "Rotate the credentials it could reach: tokens, keys and passwords."
+
+[passo.atualizar]
+pt = "Só então atualize para uma versão da lista abaixo."
+en = "Only then update to a version from the list below."
+
+[passo.voltar]
+pt = "Só então volte a usar o pacote, na versão que o aviso indicar."
+en = "Only then go back to using the package, at the version the advisory gives."
+
+# --- Aviso e versões ---------------------------------------------------------
+
+[aviso.abrir]
+pt = "Abrir o aviso ({dominio})"
+en = "Open the advisory ({dominio})"
+
+[versao.sem-correcao]
+pt = "sem correção registrada"
+en = "no recorded fix"
+
+# --- Registro ----------------------------------------------------------------
+
+[registro.linha.um]
+pt = "{tecnologia}: {n} falha na semana de {semana}, {total} em {semanas} semanas"
+en = "{tecnologia}: {n} flaw in the week of {semana}, {total} in {semanas} weeks"
+
+[registro.linha.varios]
+pt = "{tecnologia}: {n} falhas na semana de {semana}, {total} em {semanas} semanas"
+en = "{tecnologia}: {n} flaws in the week of {semana}, {total} in {semanas} weeks"
+
+[registro.sem-dados]
+pt = "sem dados antes de {data}"
+en = "no data before {data}"

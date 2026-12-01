@@ -14,7 +14,7 @@ from enum import StrEnum
 from falhaviva.campos import Leitor, ler_json
 from falhaviva.classificacao import Motivo
 from falhaviva.erros import ErroDeColeta, Etapa
-from falhaviva.explicacao import Acao
+from falhaviva.explicacao import Acao, acao_dos_pacotes
 from falhaviva.ghsa import Faixa, Pacote
 from falhaviva.identificador import eh_identificador_cve, eh_identificador_cwe
 from falhaviva.kev import eh_link
@@ -349,22 +349,27 @@ def _ler_item(leitor: Leitor, cve: str, codigos: ConjuntoDe[str]) -> Item:
         leitor.falhar("tecnologias", "não concorda com motivos")
     if (item.acao is not None) is not item.atinge:
         leitor.falhar("acao", "não concorda com motivos")
+    # A frase da ação sai dos pacotes: com outra ação, ela prometeria uma versão que não existe.
+    if item.acao not in (None, Acao.CONTER, acao_dos_pacotes(item.pacotes)):
+        leitor.falhar("acao", "não concorda com pacotes")
     return item
 
 
-def _ler_itens(raiz: Leitor, codigos: ConjuntoDe[str]) -> tuple[Item, ...]:
+def _ler_itens(raiz: Leitor, desde: date, codigos: ConjuntoDe[str]) -> tuple[Item, ...]:
     """
     Lê os itens.
 
     Args:
         raiz (Leitor): O leitor da raiz.
+        desde (date): A data inicial da cobertura.
         codigos (ConjuntoDe[str]): Os códigos dos verbetes do modelo.
 
     Returns:
         tuple[Item, ...]: Os itens, na ordem do arquivo.
 
     Raises:
-        ErroDeColeta: Se um item não passar na conferência ou estiver repetido.
+        ErroDeColeta: Se um item não passar na conferência, estiver repetido ou tiver entrado antes
+            da cobertura.
     """
     itens: dict[str, Item] = {}
     for posicao, valor in enumerate(raiz.lista("itens"), start=1):
@@ -377,6 +382,9 @@ def _ler_itens(raiz: Leitor, codigos: ConjuntoDe[str]) -> tuple[Item, ...]:
         if cve in itens:
             leitor.falhar("cve", "está repetido")
         itens[cve] = _ler_item(leitor, cve, codigos)
+        # O registro não tem traço antes da cobertura: a falha sumiria dele.
+        if itens[cve].entrada < desde:
+            leitor.falhar("entrada", "é de antes da cobertura")
     return tuple(itens.values())
 
 
@@ -407,13 +415,14 @@ def ler_modelo(corpo: bytes) -> Modelo:
         raise ErroDeColeta(etapa, f"raiz: campo formato: não é {FORMATO}")
     catalogo = raiz.objeto("catalogo")
     glossario = _ler_glossario(raiz)
+    cobertura_desde = _ler_data(raiz, "cobertura_desde")
     return Modelo(
         formato=formato,
-        cobertura_desde=_ler_data(raiz, "cobertura_desde"),
+        cobertura_desde=cobertura_desde,
         coletado_em=_ler_momento(raiz, "coletado_em"),
         catalogo=Catalogo(
             catalogo.texto("versao", _MAXIMO_CURTO), _ler_momento(catalogo, "publicado_em")
         ),
-        itens=_ler_itens(raiz, {verbete.codigo for verbete in glossario}),
+        itens=_ler_itens(raiz, cobertura_desde, {verbete.codigo for verbete in glossario}),
         glossario=glossario,
     )
