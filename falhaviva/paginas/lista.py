@@ -8,7 +8,6 @@ escolha não os muda.
 
 from collections.abc import Mapping, Sequence
 
-from falhaviva.explicacao import Acao
 from falhaviva.modelo import Item, Modelo
 from falhaviva.paginas.calendario import Mes, data_curta, mes_de, mes_por_extenso
 from falhaviva.paginas.dobra import montar_dobra, traco_do_tremor
@@ -21,6 +20,7 @@ from falhaviva.paginas.enderecos import (
 )
 from falhaviva.paginas.frases import (
     acao_curta,
+    acao_em_destaque,
     no_comeco,
     nome_do_item,
     nomes_das_tecnologias,
@@ -89,7 +89,7 @@ def _falha(item: Item, verbetes: Mapping[str, TextosDoVerbete], interface: Inter
     entrada = data_curta(item.entrada, idioma)
     # Sem tipo, a célula fica vazia, para a ação não mudar de coluna.
     tipo = no_comeco(verbetes[item.tipos[0]].nome) if item.tipos else ""
-    acao = "acao" if item.acao is Acao.AVISO else "acao sinal"
+    acao = "acao sinal" if acao_em_destaque(item) else "acao"
     return html(
         t'<li data-tec="{" ".join(item.tecnologias)}">'
         t'<a class="alvo" href="{caminho_da_falha(item.cve, idioma)}">'
