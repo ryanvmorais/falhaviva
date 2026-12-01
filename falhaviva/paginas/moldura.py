@@ -28,6 +28,7 @@ from falhaviva.paginas.estaticos import (
     FONTE_DO_CODIGO,
     FONTE_DO_TEXTO,
     ICONE,
+    MEDICAO,
     PAINEL,
     PREPARO,
     Estaticos,
@@ -148,14 +149,15 @@ def _scripts(site: Site, folha: Folha) -> tuple[Marcado, list[Marcado]]:
     Monta as marcas dos scripts.
 
     O preparo é síncrono e vem antes da folha de estilo, que o faria esperar. O painel, um módulo,
-    segura a primeira pintura nos navegadores que o permitem: as contagens já aparecem certas.
+    segura a primeira pintura nos navegadores que o permitem: as contagens já aparecem certas. A
+    medição, outro módulo, não segura nada: o banner flutua sobre a página e não desloca o resto.
 
     Args:
         site (Site): O que é igual em todas as páginas.
         folha (Folha): A página.
 
     Returns:
-        tuple[Marcado, list[Marcado]]: O preparo, e o painel das páginas que o usam.
+        tuple[Marcado, list[Marcado]]: O preparo, e os módulos que a página usa.
     """
     interface = site.interfaces[folha.idioma]
     nomes = {codigo: nome_da_tecnologia(codigo, interface) for codigo in ORDEM}
@@ -163,10 +165,15 @@ def _scripts(site: Site, folha: Folha) -> tuple[Marcado, list[Marcado]]:
         t'<script src="{site.estaticos.caminho(PREPARO)}" '
         t'data-nomes="{json.dumps(nomes, ensure_ascii=False)}"></script>'
     )
-    painel = html(
-        t'<script type="module" src="{site.estaticos.caminho(PAINEL)}" blocking="render"></script>'
-    )
-    return preparo, [painel] if folha.com_painel else []
+    modulos: list[Marcado] = []
+    if folha.com_painel:
+        painel = site.estaticos.caminho(PAINEL)
+        modulos.append(html(t'<script type="module" src="{painel}" blocking="render"></script>'))
+    if site.medicao is not None:
+        modulos.append(
+            html(t'<script type="module" src="{site.estaticos.caminho(MEDICAO)}"></script>')
+        )
+    return preparo, modulos
 
 
 def _cabeca(site: Site, folha: Folha) -> Marcado:
@@ -188,7 +195,7 @@ def _cabeca(site: Site, folha: Folha) -> Marcado:
         )
         for fonte in (FONTE_DO_TEXTO, FONTE_DO_CODIGO)
     ]
-    preparo, painel = _scripts(site, folha)
+    preparo, modulos = _scripts(site, folha)
     return html(
         t'<head><meta charset="utf-8">'
         t'<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -200,7 +207,7 @@ def _cabeca(site: Site, folha: Folha) -> Marcado:
         t'<link rel="alternate" type="application/rss+xml" title="FalhaViva" '
         t'href="{caminho(Pagina.RSS, folha.idioma)}">'
         t"{fontes}{preparo}"
-        t'<link rel="stylesheet" href="{site.estaticos.caminho(ESTILO)}">{painel}</head>'
+        t'<link rel="stylesheet" href="{site.estaticos.caminho(ESTILO)}">{modulos}</head>'
     )
 
 

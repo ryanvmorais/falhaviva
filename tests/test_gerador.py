@@ -281,7 +281,7 @@ def test_o_idioma_incompleto_nao_e_gerado_nem_citado() -> None:
 
 
 def test_a_medicao_esta_em_todas_as_paginas_ou_em_nenhuma() -> None:
-    marcas = [b"data-medicao", b"data-abre-banner", _MEDICAO.encode()]
+    marcas = [b"data-medicao", b"data-abre-banner", b"/medicao.js", _MEDICAO.encode()]
     com = _montar(montar_modelo(), _MEDICAO)
     sem = _montar(montar_modelo())
     paginas = list(filter(eh_pagina, sem))

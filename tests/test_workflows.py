@@ -162,7 +162,7 @@ def test_os_testes_dos_scripts_rodam_no_ci_e_no_hook() -> None:
 
     # Todo arquivo da pasta é um teste que o padrão alcança: um com outro nome nunca rodaria.
     achados = sorted(_RAIZ.glob(_TESTES_DOS_SCRIPTS))
-    assert [x.name for x in achados] == ["escolha.test.js"]
+    assert [x.name for x in achados] == ["consentimento.test.js", "escolha.test.js"]
     assert sorted((_RAIZ / "tests" / "js").rglob("*.*")) == achados
 
 
