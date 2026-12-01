@@ -4,7 +4,9 @@ Os idiomas das páginas.
 A lista é fechada. Os códigos são os mesmos das chaves de texto do modelo.
 """
 
+from collections.abc import Mapping
 from enum import StrEnum
+from types import MappingProxyType
 
 # ---------------------------------------------------------------------------
 # Idiomas
@@ -22,3 +24,14 @@ class Idioma(StrEnum):
 
     PT = "pt"
     EN = "en"
+
+
+# ---------------------------------------------------------------------------
+# Etiquetas e nomes
+# ---------------------------------------------------------------------------
+
+# O que o HTML diz do idioma: no ``lang`` e nas marcas de alternativa.
+ETIQUETAS: Mapping[Idioma, str] = MappingProxyType({Idioma.PT: "pt-BR", Idioma.EN: "en"})
+
+# O nome de cada um no próprio idioma, que é o que quem o lê reconhece: não se traduz.
+NOMES: Mapping[Idioma, str] = MappingProxyType({Idioma.PT: "Português", Idioma.EN: "English"})

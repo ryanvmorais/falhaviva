@@ -25,6 +25,7 @@ class Etapa(StrEnum):
         GRAVACAO (str): Gravação do modelo.
         MODELO (str): Leitura do modelo gravado, para gerar as páginas.
         INTERFACE (str): Leitura dos textos da interface.
+        ESTATICOS (str): Leitura dos arquivos que as páginas carregam.
         CONFERENCIA (str): Conferência do site montado.
         SITE (str): Gravação do site.
     """
@@ -36,6 +37,7 @@ class Etapa(StrEnum):
     GRAVACAO = "gravação do modelo"
     MODELO = "leitura do modelo"
     INTERFACE = "textos da interface"
+    ESTATICOS = "arquivos das páginas"
     CONFERENCIA = "conferência do site"
     SITE = "gravação do site"
 

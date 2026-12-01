@@ -64,6 +64,8 @@ Um tamanho de fonte por papel, em variável CSS, e nenhum fora da escala, a não
 | Corpo, menu, botão e rodapé                                         | 16 px   | 16 px   |
 | Apoio, data, CVE na lista, comando, eixo, banner e nota do registro | 14 px   | 14 px   |
 
+O ícone da aba é o traço da marca, engrossado, em tremor sobre tambor, com as cores do tema claro nos dois.
+
 A CVE do título da falha tem 22 px, e 18 px no celular. Títulos, aberturas, resumo e notas ocupam a coluna, com `text-wrap: pretty`; no celular, os títulos usam `balance`. Só têm limite os textos do verbete, o resumo de cada item da inicial, o banner e a página de erro, que é centralizada.
 
 ## Layout de módulos
@@ -84,6 +86,7 @@ falhaviva/
     enderecos.py         o endereço do site, o de cada página e os de fora
     frases.py            nome, ação, aviso e comando de versão
     registro.py          os traços em SVG
+    estaticos.py         lê os arquivos que as páginas carregam e calcula a impressão
     moldura.py           cabeça, cabeçalho, rodapé e banner
     inicio.py  falha.py  lista.py  glossario.py  erro.py
     feed.py              RSS, mapa do site e robots.txt
@@ -256,7 +259,7 @@ Código 0 no sucesso, 1 na falha de uma etapa e 2 no argumento errado, como no `
 
 Mais `/sitemap.xml`, `/robots.txt` e `/estaticos/<impressão>/…`. O verbete é a âncora do código dele, e o mês, `#m2026-11`. Esses endereços são estáveis.
 
-A newsletter só existe em português, e o rótulo em inglês diz isso.
+A newsletter só existe em português, e o rótulo em inglês diz isso: "Newsletter (Portuguese)".
 
 ### RSS
 
@@ -370,6 +373,10 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 13. **Recusas a mais na leitura (RF-02):** ação que não concorda com os pacotes e entrada de antes da cobertura. A primeira faria a frase prometer uma versão que não existe; a segunda sumiria do registro.
 14. **Ordem do registro (RF-04):** as linhas seguem a ordem do desenho, que não é a dos códigos no modelo.
 15. **Desenho refeito:** antes da etapa 4, o desenho passou a usar o modelo de 30/11/2026 e as funções das etapas 1 a 3, e ganhou a escala de fontes e a largura dos textos. A contagem da semana de 23 a 29 de novembro é 7, e não 6: a do exemplo anterior não tinha o item do Xen Orchestra.
+16. **Estáticos (ADR-6):** a leitura e a impressão ficam em `estaticos.py`, e não em `moldura.py`. Só vai ao ar o que está na lista dele: um arquivo esquecido na pasta não é publicado.
+17. **Um idioma só (RF-15):** o texto "explica cada uma delas em português e em inglês", do rodapé, tem uma versão sem a menção, usada enquanto o inglês não é gerado.
+18. **Área de toque (RNF-04):** cada item do menu responde também em metade do vão de cada lado, e o menu quebra a linha quando não cabe. Nenhum dos dois muda o que se vê nas larguras do desenho.
+19. **Scripts por etapa:** a moldura traz os elementos que os scripts usam, e cada `<script>` entra na etapa em que o arquivo é escrito.
 
 ## Notas de implementação
 
@@ -379,3 +386,7 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 - **Modelo de 30/11/2026, fora da suíte:** lido inteiro, com 344 itens, 100 que atingem, 41 verbetes e 888 endereços, o mais longo com 184 caracteres. Regravado, dá os mesmos 417.359 bytes.
 - **Etapa 3:** 336 sabotagens (chaves, campos, plural, paridade, cada texto, endereços, nome, ação, passos, aviso, faixas, comandos, contagem, cobertura, escala, traço e as recusas novas da leitura), e 332 foram vistas falhando. As outras quatro não mudam o comportamento: a chave declarada duas vezes, que o `get_args` junta, e três formas equivalentes do mesmo código. O cruzamento por caso tirou um teste que não podia falhar e acrescentou o do número com zero depois do ponto. Os 407 testes novos foram vistos falhando.
 - **Modelo de 30/11/2026, fora da suíte:** os 100 nomes e frases foram lidos um a um; os 86 pacotes com comando têm nome aceito, 27 páginas têm trecho sem dados, e o inglês fica de fora, por faltarem os 41 verbetes.
+- **Etapa 4:** 177 sabotagens (marcas de busca, menus, rodapé, banner, medição, impressão, política, identificador, textos, folha, cores, contraste, fontes e ícone). Na primeira rodada, três passaram: o encadeamento da exceção, o dígito de outro alfabeto no identificador e a largura do celular em só um dos dois lugares; os testes foram corrigidos. A quarta era código sem efeito, que saiu. Todas as outras foram vistas falhando, e os testes novos também.
+- **Fontes:** 49.188 bytes (Archivo) e 25.016 bytes (Spline Sans Mono). A redução mantém a data do original, e com isso dá sempre os mesmos bytes.
+- **Fonte que chega tarde (RNF-05):** `font-display: optional`, com a fonte pedida na cabeça da página. Numa primeira visita lenta, a página fica na fonte do sistema, e a próxima já usa a do site.
+- **Desenho:** cabeçalho, rodapé e banner comparados elemento por elemento em 34 pares (390 e 1280 px, dois temas, dois idiomas, menu de cada página, banner e foco), sem diferença. Um controle com três valores trocados foi acusado. Também sem achado no axe, sem rolagem horizontal e sem pedido para fora em 108 combinações de 320 a 1280 px.

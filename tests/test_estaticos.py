@@ -1,0 +1,377 @@
+"""
+Testes dos arquivos que as páginas carregam: a leitura, as fontes e a folha de estilo.
+
+A folha é lida como texto, com as variáveis de cor de cada tema. Isolamento: os arquivos versionados
+e pastas temporárias; nada usa a rede.
+"""
+
+import hashlib
+import re
+from pathlib import Path
+from xml.etree import ElementTree
+
+import pytest
+
+from falhaviva.erros import ErroDeColeta, Etapa
+from falhaviva.paginas.estaticos import ARQUIVOS, PASTA, carregar_estaticos
+from falhaviva.tecnologias import Tecnologia
+
+# ---------------------------------------------------------------------------
+# Constantes
+# ---------------------------------------------------------------------------
+
+_FONTES = PASTA / "fontes"
+
+_HASHES = {
+    "archivo.woff2": "6caa268ee4cafb23d73dbdbc350fd6935eee61b6d92310456e0c7e6851a5b283",
+    "spline-sans-mono.woff2": "3e355132a84a52a1c8ec2a69c45830566d6d8a959a6d252cc5da0703409cc6ad",
+}
+
+# As cores do desenho, na ordem da tabela do design: papel, claro e escuro.
+_CORES = [
+    ("papel", "#E6ECE2", "#111815"),
+    ("tinta", "#14201A", "#E7EEE4"),
+    ("apoio", "#45544A", "#A7B5AA"),
+    ("linha", "#B7C4B8", "#37453D"),
+    ("sinal", "#A80F45", "#FF7A9F"),
+    ("texto-do-sinal", "#FFFFFF", "#111815"),
+    ("tambor", "#171C19", "#060907"),
+    ("texto-do-tambor", "#EDF2EA", "#EDF2EA"),
+    ("apoio-do-tambor", "#AAB8AD", "#A7B5AA"),
+    ("linha-do-tambor", "#323C36", "#29332D"),
+    ("traco", "#93A297", "#8A998E"),
+    ("tremor", "#FF6E98", "#FF6E98"),
+]
+
+# Comentário da folha, que pode citar o que o resto dela não pode ter.
+_COMENTARIO = re.compile(r"/\*.*?\*/", re.DOTALL)
+
+_FOLHA = _COMENTARIO.sub("", (PASTA / "estilo.css").read_text(encoding="utf-8"))
+
+# ---------------------------------------------------------------------------
+# Auxiliares
+# ---------------------------------------------------------------------------
+
+
+def _gravar_todos(pasta: Path) -> None:
+    """
+    Grava um conteúdo qualquer em cada arquivo.
+
+    Args:
+        pasta (Path): A pasta de destino.
+    """
+    for nome in ARQUIVOS:
+        destino = pasta / nome
+        destino.parent.mkdir(exist_ok=True)
+        destino.write_bytes(f"conteúdo de {nome}".encode())
+
+
+def _cores(escuro: bool) -> list[tuple[str, str]]:
+    """
+    Lê as cores de um tema.
+
+    Args:
+        escuro (bool): Se é o tema escuro.
+
+    Returns:
+        list[tuple[str, str]]: Cada papel e a cor dele, em hexadecimal, na ordem da folha.
+    """
+    blocos = re.findall(r":root \{(.*?)\}", _FOLHA, re.DOTALL)
+    return re.findall(r"--([a-z-]+): (#[0-9A-F]{6});", blocos[1 if escuro else 0])
+
+
+def _luminancia(cor: str) -> float:
+    """
+    Calcula a luminância relativa de uma cor, como a WCAG a define.
+
+    Args:
+        cor (str): A cor, em hexadecimal.
+
+    Returns:
+        float: De 0, o preto, a 1, o branco.
+    """
+    canais = [int(cor[posicao : posicao + 2], 16) / 255 for posicao in (1, 3, 5)]
+    vermelho, verde, azul = (
+        canal / 12.92 if canal <= 0.04045 else ((canal + 0.055) / 1.055) ** 2.4 for canal in canais
+    )
+    return 0.2126 * vermelho + 0.7152 * verde + 0.0722 * azul
+
+
+def _contraste(uma: str, outra: str) -> float:
+    """
+    Calcula o contraste entre duas cores, como a WCAG o define.
+
+    Args:
+        uma (str): Uma cor.
+        outra (str): A outra.
+
+    Returns:
+        float: De 1 a 21.
+    """
+    escura, clara = sorted((_luminancia(uma), _luminancia(outra)))
+    return (clara + 0.05) / (escura + 0.05)
+
+
+# ---------------------------------------------------------------------------
+# Leitura
+# ---------------------------------------------------------------------------
+
+
+def test_le_os_arquivos_do_pacote() -> None:
+    estaticos = carregar_estaticos()
+    assert tuple(estaticos.arquivos) == ARQUIVOS
+    assert estaticos.arquivos["estilo.css"] == (PASTA / "estilo.css").read_bytes()
+
+
+def test_a_pasta_so_tem_o_que_vai_ao_ar_e_o_leiame() -> None:
+    na_pasta = {c.relative_to(PASTA).as_posix() for c in PASTA.rglob("*") if c.is_file()}
+    assert na_pasta == {*ARQUIVOS, "fontes/LEIAME.md"}
+
+
+def test_o_caminho_traz_a_impressao() -> None:
+    estaticos = carregar_estaticos()
+    assert re.fullmatch(r"[0-9a-f]{16}", estaticos.impressao)
+    assert estaticos.caminho("estilo.css") == f"/estaticos/{estaticos.impressao}/estilo.css"
+
+
+def test_recusa_o_caminho_de_um_arquivo_que_nao_vai_ao_ar() -> None:
+    with pytest.raises(KeyError, match=r"^'fontes/LEIAME\.md'$"):
+        carregar_estaticos().caminho("fontes/LEIAME.md")
+
+
+@pytest.mark.parametrize("nome", ARQUIVOS)
+def test_a_impressao_muda_com_qualquer_arquivo(tmp_path: Path, nome: str) -> None:
+    _gravar_todos(tmp_path)
+    antes = carregar_estaticos(tmp_path).impressao
+    # Controle: os mesmos bytes dão a mesma impressão.
+    assert carregar_estaticos(tmp_path).impressao == antes
+    (tmp_path / nome).write_bytes(b"outro")
+    assert carregar_estaticos(tmp_path).impressao != antes
+
+
+def test_a_impressao_muda_quando_dois_arquivos_trocam_de_conteudo(tmp_path: Path) -> None:
+    _gravar_todos(tmp_path)
+    antes = carregar_estaticos(tmp_path).impressao
+    um, outro = tmp_path / ARQUIVOS[0], tmp_path / ARQUIVOS[1]
+    de_um, do_outro = um.read_bytes(), outro.read_bytes()
+    um.write_bytes(do_outro)
+    outro.write_bytes(de_um)
+    assert carregar_estaticos(tmp_path).impressao != antes
+
+
+def test_a_impressao_muda_quando_um_arquivo_cede_o_fim_ao_seguinte(tmp_path: Path) -> None:
+    _gravar_todos(tmp_path)
+    um, seguinte = (tmp_path / nome for nome in sorted(ARQUIVOS)[:2])
+    um.write_bytes(b"ab")
+    seguinte.write_bytes(b"c")
+    antes = carregar_estaticos(tmp_path).impressao
+    um.write_bytes(b"a")
+    seguinte.write_bytes(b"bc")
+    assert carregar_estaticos(tmp_path).impressao != antes
+
+
+@pytest.mark.parametrize("nome", ARQUIVOS)
+def test_recusa_a_pasta_sem_um_arquivo(tmp_path: Path, nome: str) -> None:
+    _gravar_todos(tmp_path)
+    (tmp_path / nome).unlink()
+    with pytest.raises(ErroDeColeta) as erro:
+        carregar_estaticos(tmp_path)
+    assert erro.value.etapa is Etapa.ESTATICOS
+    assert str(erro.value) == f"arquivos das páginas: {nome}: não pode ser lido"
+    # Sem encadear: a exceção original traria o caminho da máquina.
+    assert erro.value.__cause__ is None
+    assert erro.value.__suppress_context__
+
+
+# ---------------------------------------------------------------------------
+# Fontes
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("nome", _HASHES)
+def test_a_fonte_tem_o_hash_registrado(nome: str) -> None:
+    conteudo = (_FONTES / nome).read_bytes()
+    assert hashlib.sha256(conteudo).hexdigest() == _HASHES[nome]
+    leiame = (_FONTES / "LEIAME.md").read_text(encoding="utf-8")
+    assert re.search(rf"^\| `{re.escape(nome)}` +\| `{_HASHES[nome]}` \|$", leiame, re.MULTILINE)
+
+
+def test_toda_fonte_que_vai_ao_ar_tem_hash() -> None:
+    assert {n for n in ARQUIVOS if n.endswith(".woff2")} == {f"fontes/{n}" for n in _HASHES}
+
+
+def test_a_licenca_das_fontes_vai_ao_ar() -> None:
+    licenca = carregar_estaticos().arquivos["fontes/OFL.txt"].decode()
+    assert licenca.startswith("Copyright 2020 The Archivo Project Authors ")
+    assert "\nCopyright 2022 The Spline Sans Mono Project Authors " in licenca
+    assert "\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n" in licenca
+
+
+def test_o_git_nao_muda_os_bytes_das_fontes() -> None:
+    atributos = (Path(__file__).parents[1] / ".gitattributes").read_text(encoding="utf-8")
+    assert "*.woff2 binary" in atributos.splitlines()
+
+
+# ---------------------------------------------------------------------------
+# Cores
+# ---------------------------------------------------------------------------
+
+
+def test_as_cores_de_cada_tema_sao_as_do_desenho() -> None:
+    assert _cores(escuro=False) == [(papel, claro) for papel, claro, _ in _CORES]
+    assert _cores(escuro=True) == [(papel, escuro) for papel, _, escuro in _CORES]
+
+
+@pytest.mark.parametrize("escuro", [False, True])
+@pytest.mark.parametrize(
+    ("frente", "fundo", "minimo"),
+    [
+        # Texto.
+        ("tinta", "papel", 4.5),
+        ("apoio", "papel", 4.5),
+        ("sinal", "papel", 4.5),
+        ("texto-do-sinal", "sinal", 4.5),
+        ("texto-do-tambor", "tambor", 4.5),
+        ("apoio-do-tambor", "tambor", 4.5),
+        # Desenho que diz algo: o traço do registro e o tremor, também sobre a faixa da semana.
+        ("traco", "tambor", 3),
+        ("traco", "linha-do-tambor", 3),
+        ("tremor", "tambor", 3),
+        ("tremor", "linha-do-tambor", 3),
+    ],
+)
+def test_o_contraste_das_cores(escuro: bool, frente: str, fundo: str, minimo: float) -> None:
+    cores = dict(_cores(escuro))
+    assert _contraste(cores[frente], cores[fundo]) >= minimo
+
+
+def test_o_calculo_do_contraste() -> None:
+    """Guarda da guarda: os extremos, e os dois cinzas em volta do mínimo."""
+    assert _contraste("#000000", "#FFFFFF") == pytest.approx(21)
+    assert _contraste("#FFFFFF", "#FFFFFF") == 1
+    assert _contraste("#777777", "#FFFFFF") < 4.5 <= _contraste("#767676", "#FFFFFF")
+
+
+def test_nenhuma_cor_fora_das_variaveis() -> None:
+    cores = re.findall(r"#[0-9A-Fa-f]{3,8}\b|\b(?:rgb|hsl|oklch)a?\(", _FOLHA)
+    # Controle: as dos dois temas, e só elas.
+    assert len(cores) == 2 * len(_CORES)
+
+
+# ---------------------------------------------------------------------------
+# Ícone
+# ---------------------------------------------------------------------------
+
+
+def test_o_icone_usa_as_cores_do_desenho_e_nada_de_fora() -> None:
+    icone = (PASTA / "icone.svg").read_text(encoding="utf-8")
+    # A árvore inteira: um script, um estilo ou um recurso de fora mudaria a lista.
+    # O arquivo é do projeto, e não de uma fonte.
+    arvore = ElementTree.fromstring(icone)  # noqa: S314
+    marcas = [no.tag.removeprefix("{http://www.w3.org/2000/svg}") for no in arvore.iter()]
+    assert marcas == ["svg", "title", "rect", "path"]
+    cores = dict(_cores(escuro=False))
+    assert re.findall(r"#[0-9A-F]{6}", icone) == [cores["tambor"], cores["tremor"]]
+    assert "href" not in icone
+
+
+# ---------------------------------------------------------------------------
+# Tamanhos, recursos e ajustes
+# ---------------------------------------------------------------------------
+
+
+def test_nenhum_tamanho_de_letra_fora_da_escala() -> None:
+    tamanhos = re.findall(r"font-size: ([^;]+);", _FOLHA)
+    assert tamanhos
+    assert [t for t in tamanhos if not re.fullmatch(r"var\(--letra-[a-z]+\)", t)] == []
+
+
+def test_a_escala_dos_tamanhos() -> None:
+    blocos = re.findall(r":root \{(.*?)\}", _FOLHA, re.DOTALL)
+    # O primeiro vale em qualquer largura; o do tema escuro não tem tamanho; o do celular troca.
+    assert [re.findall(r"--letra-([a-z]+): (\d+)px;", bloco) for bloco in blocos] == [
+        [
+            ("titulo", "46"),
+            ("destaque", "30"),
+            ("bloco", "22"),
+            ("abertura", "18"),
+            ("nome", "18"),
+            ("corpo", "16"),
+            ("apoio", "14"),
+            ("marca", "20"),
+        ],
+        [],
+        [("titulo", "30"), ("destaque", "24"), ("bloco", "20"), ("abertura", "16")],
+    ]
+
+
+def test_toda_variavel_usada_existe() -> None:
+    usadas = set(re.findall(r"var\(--([a-z-]+)\)", _FOLHA))
+    declaradas = set(re.findall(r"--([a-z-]+):", _FOLHA))
+    assert "papel" in usadas
+    assert usadas <= declaradas
+
+
+def test_a_folha_so_carrega_o_que_vai_ao_ar() -> None:
+    recursos = re.findall(r"url\(([^)]*)\)", _FOLHA)
+    assert recursos == ['"fontes/archivo.woff2"', '"fontes/spline-sans-mono.woff2"']
+    assert {recurso.strip('"') for recurso in recursos} <= set(ARQUIVOS)
+    assert "@import" not in _FOLHA
+    assert "//" not in _FOLHA
+
+
+def test_a_fonte_que_chega_tarde_nao_desloca_a_pagina() -> None:
+    assert _FOLHA.count("@font-face") == 2
+    assert re.findall(r"font-display: ([a-z]+);", _FOLHA) == ["optional", "optional"]
+
+
+@pytest.mark.parametrize(
+    "consulta",
+    [
+        "(prefers-color-scheme: dark)",
+        "(prefers-reduced-motion: reduce)",
+        "(forced-colors: active)",
+    ],
+)
+def test_a_folha_atende_cada_preferencia(consulta: str) -> None:
+    assert f"@media {consulta} {{" in _FOLHA
+
+
+def test_o_leiaute_de_celular_tem_uma_largura_so() -> None:
+    assert re.findall(r"\(width < (\d+)px\)", _FOLHA) == ["760", "760"]
+
+
+def test_o_foco_e_visivel() -> None:
+    assert re.search(r":focus-visible \{\s*outline: 3px solid currentColor;", _FOLHA)
+    assert not re.search(r"outline: (?:none|0)", _FOLHA)
+
+
+def test_sem_script_o_que_depende_dele_some() -> None:
+    assert re.search(
+        r"html:not\(\.com-script\) \.so-com-script \{\s*display: none !important;", _FOLHA
+    )
+
+
+# ---------------------------------------------------------------------------
+# Escolha
+# ---------------------------------------------------------------------------
+
+
+def test_a_escolha_tem_uma_regra_por_tecnologia() -> None:
+    regras = re.findall(
+        r'^ *html\[data-escolha~="([a-z]+)"\] \[data-tec~="([a-z]+)"\]', _FOLHA, re.MULTILINE
+    )
+    assert regras == [(tecnologia, tecnologia) for tecnologia in Tecnologia]
+
+
+def test_a_escolha_esconde_o_resto_e_devolve_o_marcado() -> None:
+    assert re.search(r"html\[data-escolha\] \[data-tec\] \{\s*display: none;\s*\}", _FOLHA)
+    assert re.search(r'\[data-tec~="outras"\] \{\s*display: revert-layer;\s*\}', _FOLHA)
+
+
+def test_a_camada_da_escolha_vem_depois_das_que_ela_esconde() -> None:
+    """Numa camada anterior, o ``revert-layer`` não devolveria o ``display`` do que foi marcado."""
+    camadas = re.search(r"@layer ([a-z, ]+);", _FOLHA)
+    assert camadas
+    assert camadas[1].split(", ") == ["base", "moldura", "escolha", "ajustes"]
+    assert re.findall(r"@layer ([a-z]+) \{", _FOLHA) == ["base", "moldura", "escolha", "ajustes"]

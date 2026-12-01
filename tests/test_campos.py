@@ -51,10 +51,17 @@ def _mensagem(leitura: Callable[[], object]) -> str:
 
 
 def test_as_etapas_da_geracao_dizem_o_que_falhou() -> None:
-    etapas = [Etapa.MODELO, Etapa.INTERFACE, Etapa.CONFERENCIA, Etapa.SITE]
+    etapas = [
+        Etapa.MODELO,
+        Etapa.INTERFACE,
+        Etapa.ESTATICOS,
+        Etapa.CONFERENCIA,
+        Etapa.SITE,
+    ]
     assert [str(etapa) for etapa in etapas] == [
         "leitura do modelo",
         "textos da interface",
+        "arquivos das páginas",
         "conferência do site",
         "gravação do site",
     ]
