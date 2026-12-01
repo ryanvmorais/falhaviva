@@ -1,6 +1,6 @@
 ---
 feature: Páginas do painel, com escolha de tecnologias, dois idiomas e medição só com consentimento
-status: em andamento
+status: concluído
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -117,11 +117,11 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 10 — Documentação e navegador
 
-- [ ] `README.md` e `README.en.md`, juntos: como gerar o site e abri-lo. — RF-20
-- [ ] `CONTRIBUTING.md`: os textos da interface e a paridade. — RF-15, RF-20
-- [ ] `CLAUDE.md`: comando, arquitetura, mapa de leitura e armadilhas. — RF-20, ADR-1, ADR-3, ADR-5
-- [ ] `docs/stack.md`: t-strings, `node --test`, as fontes e a medição. — RF-20, ADR-1, ADR-2
-- [ ] Conferência em navegador real, anotada nas notas de implementação: axe de 320 a 1280 px nos dois temas, sem script, teclado, leitor de tela, alto contraste, deslocamento de leiaute com a escolha guardada e com o banner, e nenhum pedido para fora antes do aceite, com o aceite como controle. — RF-06, RF-18, RF-19, RF-21, RNF-02, RNF-04, RNF-05
-- [ ] Nenhuma dependência em `[project]`. — RNF-01
-- [ ] Rastreabilidade: todo RF, RNF e ADR citado existe, e o `status` é o mesmo nos três arquivos e no índice. — RF-20
-- [ ] Portão de qualidade.
+- [x] `README.md` e `README.en.md`, juntos: como gerar o site e abri-lo. — RF-20
+- [x] `CONTRIBUTING.md`: os textos da interface e a paridade. — RF-15, RF-20
+- [x] `CLAUDE.md`: comando, arquitetura, mapa de leitura e armadilhas. — RF-20, ADR-1, ADR-3, ADR-5
+- [x] `docs/stack.md`: t-strings, `node --test`, as fontes e a medição. — RF-20, ADR-1, ADR-2
+- [x] Conferência em navegador real, anotada nas notas de implementação: axe de 320 a 1280 px nos dois temas, sem script, teclado, leitor de tela, alto contraste, deslocamento de leiaute com a escolha guardada e com o banner, e nenhum pedido para fora antes do aceite, com o aceite como controle. Três achados, corrigidos (desvios 60 a 62). — RF-06, RF-18, RF-19, RF-21, RNF-02, RNF-04, RNF-05
+- [x] Nenhuma dependência em `[project]`. Continua vazia. — RNF-01
+- [x] Rastreabilidade: todo RF, RNF e ADR citado existe, e o `status` é o mesmo nos três arquivos e no índice. — RF-20
+- [x] Portão de qualidade. Verde: 2738 testes, com 100% de linhas e ramos do pacote, e 140 no `node --test`.

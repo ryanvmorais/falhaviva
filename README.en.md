@@ -8,7 +8,7 @@
 
 **FalhaViva is a dashboard of the vulnerabilities that are already being exploited and affect people who write software**, explained in Portuguese and in English, built from public data.
 
-> **Status:** under construction. The repository collects, classifies and explains the data; the dashboard is not online.
+> **Status:** under construction. The repository collects, classifies and explains the data and generates the pages; the dashboard is not online.
 
 ## Where the data comes from
 
@@ -66,6 +66,31 @@ Each vulnerability that affects people who write software brings, besides the da
 The file also holds the `glossario` (glossary), with one entry for each type of flaw in use: what it is, what it allows an attacker to do and how to avoid it in code.
 
 The summaries and the glossary entries are written in Portuguese for the project and reviewed before they go in; nothing is generated or translated during the collection. To propose or fix one, see [the contribution guide](CONTRIBUTING.md#propondo-um-resumo-ou-um-verbete).
+
+## Generating the site
+
+The `gerar` (generate) command reads the file that `coletar` wrote and writes the whole site to a folder, in about one second and without using the network. The pages are ready to serve: any file server can publish them.
+
+```bash
+# Generate the pages from the model
+uv run python -m falhaviva gerar --modelo dados/modelo.json --saida site
+
+# Serve the folder and open http://127.0.0.1:8000 in the browser
+uv run python -m http.server 8000 --bind 127.0.0.1 -d site
+```
+
+The pages need a server, even on your own machine: opened with a double click, they have no style and no script, because the addresses start at the root of the site.
+
+The whole site is built in memory and checked before it is written: links, anchors, outside resources, content security policy and weight. If something does not pass, the command says what, exits with code `1`, and the previous folder stays as it was; the exit codes are the same as those of `coletar`. The output folder is only replaced if it is empty or comes from a previous generation.
+
+| Language   | Address | When it is generated                                                                                  |
+| ---------- | ------- | ----------------------------------------------------------------------------------------------------- |
+| Portuguese | `/`     | Always                                                                                                |
+| English    | `/en/`  | When every glossary entry in use has a text in English; otherwise, the command lists the missing ones |
+
+The choice of technologies stays only in the browser of whoever made it. Without the `GA_MEASUREMENT_ID` variable, the pages have no analytics and no banner. With a Google Analytics 4 identifier in it, the pages ask for consent, and Google's script is only loaded after it is given.
+
+To fix a text in the pages, see [the contribution guide](CONTRIBUTING.md#propondo-um-texto-da-interface).
 
 ## Development
 

@@ -88,6 +88,7 @@ como_evitar = "…"
 - **`cwes`:** os CWEs que são o mesmo erro para quem programa, em ordem numérica. Cada CWE fica em um verbete só; um genérico demais para explicar algo vai para a lista `sem_verbete`, no começo do arquivo.
 - **`nome`:** até 40 caracteres.
 - **`o_que_e`, `o_que_permite` e `como_evitar`:** até 300 caracteres cada um.
+- **`[verbete.en]`:** os mesmos quatro textos em inglês, e é opcional. As páginas em inglês só são geradas quando todos os verbetes usados o têm.
 
 ### As regras de escrita
 
@@ -97,6 +98,25 @@ como_evitar = "…"
 - **Forma:** uma linha só, sem `<`, `>` ou endereço, sem espaço nas pontas e sem espaço repetido ou diferente do comum.
 
 O portão de qualidade confere a forma; para rodar só essa parte, use `uv run pytest tests/test_textos.py`. A revisão confere o conteúdo: no pull request, cite a fonte de cada resumo.
+
+## Propondo um texto da interface
+
+Os textos fixos das páginas (títulos, botões, frases da ação, avisos) ficam em [falhaviva/textos/interface.toml](falhaviva/textos/interface.toml), com os idiomas lado a lado:
+
+```toml
+[acao.atualizar.versao]
+pt = "Atualize {pacote} para a {versao} ou mais nova"
+en = "Update {pacote} to {versao} or newer"
+```
+
+- **Um texto por idioma:** toda chave tem `pt` e `en`, com até 400 caracteres cada um. Mudou um, confira o outro no mesmo pull request.
+- **Os mesmos campos:** o que está entre chaves é preenchido pela página. Os nomes não se traduzem e são os mesmos nos dois idiomas; a ordem pode mudar.
+- **Plural:** `[chave.um]` vale para 1, e `[chave.varios]`, para os demais; os dois trazem `{n}`.
+- **Chave nova:** além do arquivo, ela é declarada em [falhaviva/paginas/interface.py](falhaviva/paginas/interface.py), e uma página tem de usá-la.
+- **Forma:** a mesma dos verbetes, na seção anterior.
+- **Sem exagero:** nenhum texto diz que o painel é completo, que a pessoa está segura ou que o site não usa rastreadores.
+
+Uma chave a mais, uma a menos ou um campo diferente entre os idiomas faz o comando `gerar` falhar. Para rodar só essa parte do portão, use `uv run pytest tests/test_interface.py`; para ver o resultado, siga [Gerar o site](README.md#gerar-o-site). O resumo de cada falha não fica aqui: em português, é o de `resumos.toml`, e em inglês, a descrição original da fonte.
 
 ## Mudando um workflow
 

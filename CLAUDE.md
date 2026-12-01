@@ -4,7 +4,7 @@ Orientação para o Claude Code (claude.ai/code) ao trabalhar neste repositório
 
 ## Visão geral
 
-O FalhaViva é um painel das vulnerabilidades (CVEs) que já estão sendo exploradas e atingem quem programa, em português e em inglês. O pacote `falhaviva/` cuida da coleta, da classificação e da explicação dos dados públicos e produz um modelo de dados independente da página. O projeto não escaneia sistemas de ninguém.
+O FalhaViva é um painel das vulnerabilidades (CVEs) que já estão sendo exploradas e atingem quem programa, em português e em inglês. O pacote `falhaviva/` cuida da coleta, da classificação e da explicação dos dados públicos e produz um modelo de dados independente da página; `falhaviva/paginas/` gera o site estático a partir dele, em português e em inglês. O projeto não escaneia sistemas de ninguém.
 
 ## Comandos
 
@@ -33,6 +33,12 @@ uv run pytest tests/test_identificador.py::test_aceita_a_forma_oficial
 mkdir -p dados
 uv run python -m falhaviva coletar --saida dados/modelo.json
 
+# Gera o site a partir do modelo, sem rede (com GA_MEASUREMENT_ID, com medição)
+uv run python -m falhaviva gerar --modelo dados/modelo.json --saida site
+
+# Serve o site gerado: os endereços partem da raiz, e abrir o arquivo direto não funciona
+uv run python -m http.server 8000 --bind 127.0.0.1 -d site
+
 # Auditoria dos workflows, como o job `workflows` do CI
 uvx --exclude-newer "7 days" zizmor .github/workflows
 
@@ -40,7 +46,7 @@ uvx --exclude-newer "7 days" zizmor .github/workflows
 uv lock --upgrade-package <pacote>
 ```
 
-A coleta lê uma variável de ambiente, `GITHUB_TOKEN`: um token de leitura do GitHub. Ela consulta a rede de verdade por alguns minutos e gasta uma consulta da cota por CVE do período; a suíte de testes não precisa dela nem do token.
+A coleta lê uma variável de ambiente, `GITHUB_TOKEN`: um token de leitura do GitHub. Ela consulta a rede de verdade por alguns minutos e gasta uma consulta da cota por CVE do período; a suíte de testes não precisa dela nem do token. A geração lê `GA_MEASUREMENT_ID`, o identificador do Google Analytics 4: ausente ou vazia, o site sai sem medição e sem banner.
 
 ## Arquitetura
 
@@ -50,15 +56,15 @@ A coleta lê uma variável de ambiente, `GITHUB_TOKEN`: um token de leitura do G
   dependabot.yml              uv + github-actions, semanal, cooldown de 7 dias
   workflows/
     ci.yml                    qualidade, seguranca (pip-audit) e workflows (zizmor)
-    codeql.yml                CodeQL de actions e python
+    codeql.yml                CodeQL de actions, python e javascript-typescript
     dependency-review.yml     barra dependência vulnerável que o PR acrescenta
     pip-audit.yml             auditoria semanal do lock inteiro
 falhaviva/
-  __main__.py                 o comando `coletar`: token, relatório e código de saída
+  __main__.py                 os comandos `coletar` e `gerar`: ambiente, relatório e código de saída
   campos.py                   confere presença, tipo, tamanho e caracteres de um campo
   classificacao.py            decide o que atinge quem programa e levanta as pendências
   coleta.py                   encadeia as etapas, do catálogo ao modelo
-  erros.py                    a falha que derruba a coleta, com a etapa
+  erros.py                    a falha que derruba a coleta ou a geração, com a etapa
   explicacao.py               tipos, resumo, ação e suporte de cada item; pendências de texto
   ghsa.py                     lê os avisos do GHSA já baixados
   identificador.py            reconhece identificadores CVE, GHSA e CWE (forma fechada)
@@ -70,10 +76,43 @@ falhaviva/
   textos.py                   lê e confere os textos do projeto, antes da rede
   textos/
     glossario.toml            os verbetes dos tipos de falha e os CWEs sem verbete
+    interface.toml            os textos das páginas, com os idiomas lado a lado
     resumos.toml              um resumo por CVE
+  paginas/
+    calendario.py             semanas, meses e datas por extenso
+    conferencia.py            confere o site montado, antes de gravar
+    dobra.py                  o bloco que abre e fecha, da lista e do glossário
+    enderecos.py              o endereço do site, o de cada página e os de fora
+    erro.py                   a página de erro
+    estaticos.py              lê os arquivos que as páginas carregam e calcula a impressão
+    falha.py                  a página de cada falha
+    feed.py                   RSS, mapa do site e robots.txt
+    frases.py                 nome, ação, aviso e comando de versão
+    gerador.py                encadeia tudo e troca a pasta de saída
+    glossario.py              a página do glossário
+    idiomas.py                os códigos dos idiomas
+    inicio.py                 a página inicial
+    interface.py              declara as chaves dos textos e confere a paridade
+    leitura.py                lê o modelo gravado e o confere de novo
+    lista.py                  a lista completa, por mês
+    marcacao.py               t-string para HTML ou XML, com escape
+    moldura.py                cabeça, cabeçalho, rodapé e banner
+    politica.py               a política de segurança de conteúdo
+    registro.py               os traços do registro, em SVG
+    estaticos/
+      estilo.css              os estilos, nos dois temas
+      preparo.js              marca a escolha antes da primeira pintura
+      escolha.js              núcleo da escolha, sem DOM
+      painel.js               liga a escolha à página
+      consentimento.js        núcleo do consentimento, sem DOM
+      medicao.js              liga o banner e a medição à página
+      icone.svg               o ícone da aba
+      fontes/                 woff2 reduzidas, a OFL e a origem
 dados/                        destino sugerido da coleta, fora do git (gerado)
+site/                         destino sugerido da geração, fora do git (gerado)
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
                               impessoalidade dos arquivos versionados
+  js/                         testes dos núcleos em JavaScript, do `node --test`
 specs/                        convenções e specs (requirements, design, tasks)
 docs/stack.md                 o que cada ferramenta faz e por que está aqui
 ```
@@ -89,6 +128,9 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 | a coleta ou a classificação    | o [design da spec 001](specs/001-coleta-e-classificacao/design.md), com os ADRs e os desvios |
 | um resumo ou um verbete        | a seção "Propondo um resumo ou um verbete" do [CONTRIBUTING.md](CONTRIBUTING.md)             |
 | a explicação ou a ação         | o [design da spec 002](specs/002-explicacoes/design.md), com os ADRs e os desvios            |
+| um texto das páginas           | a seção "Propondo um texto da interface" do [CONTRIBUTING.md](CONTRIBUTING.md)               |
+| uma página ou um script        | o [design da spec 003](specs/003-paginas/design.md), com os ADRs e os desvios                |
+| as fontes das páginas          | o [LEIAME das fontes](falhaviva/paginas/estaticos/fontes/LEIAME.md)                          |
 
 ### Não regredir
 
@@ -104,6 +146,17 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 - ⚠️ A impressão de um resumo só muda depois de o resumo ser relido contra a descrição nova: é ela que descarta o que ficou em desacordo com a fonte.
 - ⚠️ A marca `maliciosa` vale mesmo com o resumo descartado: sem ela, a ação de uma versão maliciosa viraria `atualizar` ou `aviso`.
 - ⚠️ `falhaviva/textos/` não leva `__init__.py`: viraria um pacote e esconderia o módulo `textos.py`.
+- ⚠️ HTML e XML só saem das t-strings de `marcacao.py`, que escapam todo valor: nunca montar marcação com `str`, nem pôr dado de fonte num `Marcado` à mão.
+- ⚠️ Nada inline (script, `<style>`, `style=`, `on…=`) e nenhum recurso de fora: `conferencia.py` recusa o site inteiro.
+- ⚠️ `preparo.js` é síncrono e repete a leitura de `escolha.js` de propósito: os dois mudam juntos, e um teste compara as respostas.
+- ⚠️ A escolha é aplicada por CSS, com uma regra por tecnologia em `estilo.css`: sem script, a página mostra tudo.
+- ⚠️ A frase que o leitor de tela anuncia muda dois quadros depois do filtro (`depoisDeFiltrar`): no mesmo quadro, o NVDA não a anuncia.
+- ⚠️ Com o banner aberto, a página reserva no pé a altura dele: sem isso, o Tab leva o foco para trás do cartão.
+- ⚠️ Os scripts não têm texto: ele vem da página, em `data-*`, já no idioma.
+- ⚠️ O `gerar` só substitui uma pasta vazia ou com `.falhaviva`: sem essa conferência, ele apagaria o que não é do projeto.
+- ⚠️ Os estáticos ficam em `/estaticos/<impressão>/`: com um endereço fixo, uma página nova usaria um script velho.
+- ⚠️ O `gtag.js` só é pedido depois do aceite, e toda recusa liga a chave `ga-disable-<identificador>`: só com o consentimento negado, o script já carregado ainda envia.
+- ⚠️ O cookie `cookies-accepted` e os valores dele valem em todo o domínio-pai: não renomear.
 - ⚠️ Linha do relatório com dado de fonte passa por `_linha`: o log do GitHub Actions lê `::` e `##[` como comando.
 - ⚠️ Toda Action fixada por **SHA completo** com `# vX.Y.Z`: o repositório exige (`sha_pinning_required`), e um `uses:` por tag faz o workflow falhar.
 - ⚠️ Runner sempre `ubuntu-26.04`, nunca `ubuntu-latest`.
