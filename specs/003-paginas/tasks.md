@@ -56,7 +56,7 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 4 — Estáticos e moldura
 
-- [ ] O desenho mostra o que a spec fixou depois dele: o menu, a frase da semana, o nome, os alvos, o verbete e os textos. — RF-03, RF-07, RF-10, RF-14
+- [x] O desenho mostra o que a spec fixou depois dele: o menu, a frase da semana, o nome, os alvos, o verbete e os textos. — RF-03, RF-07, RF-10, RF-14
 - [ ] `falhaviva/paginas/estaticos/fontes/`: Archivo e Spline Sans Mono reduzidas, `OFL.txt` e `LEIAME.md` com a origem, o hash e o comando da redução; `.gitattributes`: `*.woff2` como binário. — RNF-02, RNF-06
 - [ ] `falhaviva/paginas/estaticos/estilo.css` e `icone.svg`: cores nos dois temas, leiaute, foco, alto contraste, movimento reduzido e uma regra por tecnologia. — RF-04, RNF-04, ADR-3
 - [ ] `falhaviva/paginas/politica.py`: a política, com e sem medição. — RNF-03
