@@ -9,6 +9,7 @@ import json
 import os
 import secrets
 from collections.abc import Iterator, Mapping
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import NoReturn
@@ -23,7 +24,7 @@ from falhaviva.ghsa import AvisosDaCve, Faixa, Pacote
 from falhaviva.kev import CatalogoKev, ItemKev
 from falhaviva.modelo import Catalogo, Item, Modelo, gravar, montar_modelo, serializar
 from falhaviva.tecnologias import Tecnologia
-from falhaviva.textos import Verbete
+from falhaviva.textos import TextosDoVerbete, Verbete
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -40,9 +41,11 @@ _SEM_EXPLICACAO = Explicacao((), None, None, sem_suporte=False)
 
 # Fora da ordem de código, para a do glossário aparecer; os itens não usam o do meio.
 _VERBETES = (
-    Verbete("zeta", ("CWE-502",), "Zeta", "O que é.", "O que permite.", "Como evitar."),
-    Verbete("meio", ("CWE-79",), "a", "b", "c", "d"),
-    Verbete("alfa", ("CWE-9", "CWE-20"), "Ação", "Isto.", "Aquilo.", "Assim."),
+    Verbete(
+        "zeta", ("CWE-502",), TextosDoVerbete("Zeta", "O que é.", "O que permite.", "Como evitar.")
+    ),
+    Verbete("meio", ("CWE-79",), TextosDoVerbete("a", "b", "c", "d")),
+    Verbete("alfa", ("CWE-9", "CWE-20"), TextosDoVerbete("Ação", "Isto.", "Aquilo.", "Assim.")),
 )
 
 # O conteúdo que uma falha na gravação tem de deixar como estava.
@@ -490,6 +493,25 @@ def test_o_tipo_sem_verbete_e_erro() -> None:
 def test_serializa_todos_os_campos_na_ordem_fixa() -> None:
     """Os bytes inteiros: UTF-8 sem escape, fim de linha, recuo e nova linha no fim."""
     assert serializar(_montar_completo()) == _JSON_ESPERADO.encode()
+
+
+def test_o_ingles_de_um_verbete_entra_depois_do_portugues() -> None:
+    """Só o verbete que o tem muda; o ``_JSON_ESPERADO`` é o controle, sem ele."""
+    completo = _montar_completo()
+    alfa, zeta = completo.glossario
+    com_ingles = replace(alfa, en=TextosDoVerbete("Action", "This.", "That.", "So."))
+    esperado = _JSON_ESPERADO.replace(
+        '        "como_evitar": "Assim."\n      }\n',
+        '        "como_evitar": "Assim."\n      },\n'
+        '      "en": {\n'
+        '        "nome": "Action",\n'
+        '        "o_que_e": "This.",\n'
+        '        "o_que_permite": "That.",\n'
+        '        "como_evitar": "So."\n'
+        "      }\n",
+    )
+    assert esperado != _JSON_ESPERADO
+    assert serializar(replace(completo, glossario=(com_ingles, zeta))) == esperado.encode()
 
 
 def test_a_explicacao_nao_mexe_nos_campos_da_spec_001() -> None:

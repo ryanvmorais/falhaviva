@@ -21,7 +21,7 @@ from falhaviva.explicacao import (
 from falhaviva.ghsa import Faixa, Pacote
 from falhaviva.kev import CatalogoKev, ItemKev
 from falhaviva.tecnologias import Tecnologia
-from falhaviva.textos import Resumo, Textos, Verbete, tirar_impressao
+from falhaviva.textos import Resumo, Textos, TextosDoVerbete, Verbete, tirar_impressao
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -32,8 +32,8 @@ _CVE = "CVE-2026-10001"
 _DESCRICAO = "Exemplo Servidor contains a vulnerability."
 
 # Um verbete com dois CWEs e um com um só.
-_CAMINHO = Verbete("caminho", ("CWE-22", "CWE-23"), "a", "b", "c", "d")
-_INJECAO = Verbete("injecao", ("CWE-78",), "a", "b", "c", "d")
+_CAMINHO = Verbete("caminho", ("CWE-22", "CWE-23"), TextosDoVerbete("a", "b", "c", "d"))
+_INJECAO = Verbete("injecao", ("CWE-78",), TextosDoVerbete("a", "b", "c", "d"))
 
 _RESUMO = Resumo(tirar_impressao(_DESCRICAO), False, "O resumo.")
 _RESUMO_MALICIOSO = replace(_RESUMO, maliciosa=True)

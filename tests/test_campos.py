@@ -50,6 +50,16 @@ def _mensagem(leitura: Callable[[], object]) -> str:
 # ---------------------------------------------------------------------------
 
 
+def test_as_etapas_da_geracao_dizem_o_que_falhou() -> None:
+    etapas = [Etapa.MODELO, Etapa.INTERFACE, Etapa.CONFERENCIA, Etapa.SITE]
+    assert [str(etapa) for etapa in etapas] == [
+        "leitura do modelo",
+        "textos da interface",
+        "conferência do site",
+        "gravação do site",
+    ]
+
+
 def test_o_erro_guarda_a_etapa_e_a_mensagem() -> None:
     erro = ErroDeColeta(Etapa.AVISOS, "algo")
     assert (erro.etapa, erro.mensagem, str(erro)) == (
@@ -134,6 +144,7 @@ def test_recusa_um_objeto_aninhado_nulo() -> None:
         pytest.param(lambda leitor: leitor.texto_ou_vazio("a", 10), id="texto-ou-vazio"),
         pytest.param(lambda leitor: leitor.texto_ou_nulo("a", 10), id="texto-ou-nulo"),
         pytest.param(lambda leitor: leitor.inteiro("a"), id="inteiro"),
+        pytest.param(lambda leitor: leitor.booleano("a"), id="booleano"),
         pytest.param(lambda leitor: leitor.lista("a"), id="lista"),
         pytest.param(lambda leitor: leitor.objeto("a"), id="objeto"),
     ],
@@ -227,6 +238,23 @@ def test_le_o_inteiro(valor: int) -> None:
 def test_recusa_o_que_nao_e_inteiro(valor: object) -> None:
     assert _mensagem(lambda: _leitor(a=valor).inteiro("a")) == (
         "catálogo KEV: item 3: campo a: não é um número inteiro"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Booleano
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("valor", [True, False])
+def test_le_o_booleano(valor: bool) -> None:
+    assert _leitor(a=valor).booleano("a") is valor
+
+
+@pytest.mark.parametrize("valor", [1, 0, "true", None, []])
+def test_recusa_o_que_nao_e_booleano(valor: object) -> None:
+    assert _mensagem(lambda: _leitor(a=valor).booleano("a")) == (
+        "catálogo KEV: item 3: campo a: não é true nem false"
     )
 
 

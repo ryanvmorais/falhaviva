@@ -34,13 +34,13 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 2 — Leitura do modelo
 
-- [ ] `falhaviva/textos.py` e `falhaviva/modelo.py`: `[verbete.en]` aceito e gravado quando existe, com as mesmas conferências do português. — RF-15
-- [ ] `tests/test_textos.py` e `tests/test_modelo.py`: as recusas do inglês com o controle positivo, e os mesmos bytes de antes sem ele. — RF-15, RF-21
-- [ ] `falhaviva/erros.py`: as etapas de `gerar`. — RF-01
-- [ ] `falhaviva/paginas/leitura.py`: `ModeloLido` e `ler_modelo`, com a forma de cada campo, o formato, as repetições, os tipos sem verbete, a ação sem tecnologia e os endereços. — RF-02, ADR-8
-- [ ] `tests/construtores.py` e `tests/test_leitura.py`: o modelo mínimo, que é o controle, e uma recusa por campo, com a mensagem; o que `serializar` grava é o que `ler_modelo` devolve. — RF-02, RF-21
-- [ ] Conferência fora da suíte: o modelo de 30/11/2026 é lido inteiro, com os 888 endereços. — RF-02
-- [ ] Portão de qualidade.
+- [x] `falhaviva/textos.py` e `falhaviva/modelo.py`: `[verbete.en]` aceito e gravado quando existe, com as mesmas conferências do português. — RF-15
+- [x] `tests/test_textos.py` e `tests/test_modelo.py`: as recusas do inglês com o controle positivo, e os mesmos bytes de antes sem ele. — RF-15, RF-21
+- [x] `falhaviva/erros.py`: as etapas de `gerar`. — RF-01
+- [x] `falhaviva/campos.py`, `falhaviva/kev.py` e `falhaviva/paginas/leitura.py`: `ler_modelo`, com a forma de cada campo, o formato, as repetições, os tipos sem verbete, a ação sem tecnologia e os endereços. — RF-02, ADR-8
+- [x] `tests/construtores.py`, `tests/test_campos.py` e `tests/test_leitura.py`: o modelo mínimo, que é o controle, e uma recusa por campo, com a mensagem; o que `serializar` grava é o que `ler_modelo` devolve. — RF-02, RF-21
+- [x] Conferência fora da suíte: o modelo de 30/11/2026 é lido inteiro, com os 888 endereços. Lido: 344 itens, 100 que atingem, 41 verbetes e os 888 endereços; regravado, dá os mesmos bytes. — RF-02
+- [x] Portão de qualidade. Verde: 1619 testes, com 100% de linhas e ramos do pacote.
 
 ## Etapa 3 — Textos, frases e registro
 

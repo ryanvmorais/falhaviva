@@ -16,6 +16,7 @@ from falhaviva.erros import ErroDeColeta
 from falhaviva.textos import (
     Resumo,
     Textos,
+    TextosDoVerbete,
     Verbete,
     carregar_textos,
     juntar_espacos,
@@ -43,6 +44,9 @@ _CVE = "CVE-2026-10001"
 # Os textos de um verbete e o teto de cada um.
 _TETOS_DO_VERBETE = [("nome", 40), ("o_que_e", 300), ("o_que_permite", 300), ("como_evitar", 300)]
 _CAMPOS_DO_VERBETE = [campo for campo, _ in _TETOS_DO_VERBETE]
+
+# Os dois idiomas passam pela mesma conferência.
+_IDIOMAS = pytest.mark.parametrize("idioma", ["pt", "en"])
 
 # O que nenhum texto pode ter, com o motivo da recusa.
 _TEXTOS_RECUSADOS = [
@@ -180,8 +184,8 @@ def test_le_o_glossario_na_forma_em_que_ele_e_escrito() -> None:
     """
     assert ler_glossario(corpo.encode()) == (
         (
-            Verbete("a", ("CWE-22",), "a falha", "É.", "Permite.", "Evite."),
-            Verbete("b", ("CWE-78",), "b", "c", "d", "e"),
+            Verbete("a", ("CWE-22",), TextosDoVerbete("a falha", "É.", "Permite.", "Evite.")),
+            Verbete("b", ("CWE-78",), TextosDoVerbete("b", "c", "d", "e")),
         ),
         frozenset({"CWE-19"}),
     )
@@ -246,14 +250,25 @@ def test_le_o_glossario_minimo() -> None:
             Verbete(
                 codigo="exemplo",
                 cwes=("CWE-9", "CWE-22"),
-                nome="exemplo de falha",
-                o_que_e="O programa faz o que não devia.",
-                o_que_permite="Ler o que não devia.",
-                como_evitar="Confira antes.",
+                pt=TextosDoVerbete(
+                    nome="exemplo de falha",
+                    o_que_e="O programa faz o que não devia.",
+                    o_que_permite="Ler o que não devia.",
+                    como_evitar="Confira antes.",
+                ),
+                en=None,
             ),
         ),
         frozenset({"CWE-19", "CWE-669"}),
     )
+
+
+def test_le_os_textos_dos_dois_idiomas_sem_os_misturar() -> None:
+    portugues = textos_do_verbete(nome="a", o_que_e="b", o_que_permite="c", como_evitar="d")
+    ingles = textos_do_verbete(nome="e", o_que_e="f", o_que_permite="g", como_evitar="h")
+    (lido,), _ = ler_glossario(glossario(verbete(pt=portugues, en=ingles)))
+    assert lido.pt == TextosDoVerbete("a", "b", "c", "d")
+    assert lido.en == TextosDoVerbete("e", "f", "g", "h")
 
 
 def test_le_o_glossario_sem_nenhum_cwe_sem_verbete() -> None:
@@ -364,6 +379,17 @@ def test_conta_a_posicao_do_verbete_a_partir_de_um() -> None:
             {"pt": textos_do_verbete(outra="x")},
             "campo pt: tem chave desconhecida",
             id="texto-desconhecido",
+        ),
+        # O inglês pode faltar; presente, passa pela mesma conferência.
+        pytest.param({"en": "x"}, "campo en: não é um objeto", id="ingles-nao-tabela"),
+        pytest.param(
+            {"en": textos_do_verbete(outra="x")},
+            "campo en: tem chave desconhecida",
+            id="texto-desconhecido-em-ingles",
+        ),
+        pytest.param({"es": textos_do_verbete()}, "tem chave desconhecida", id="outro-idioma"),
+        pytest.param(
+            {"pt": AUSENTE, "en": textos_do_verbete()}, "campo pt: não existe", id="so-ingles"
         ),
     ],
 )
@@ -533,27 +559,32 @@ def test_recusa_o_resumo_fora_da_ordem(cves: tuple[str, ...]) -> None:
 # ---------------------------------------------------------------------------
 
 
+@_IDIOMAS
 @pytest.mark.parametrize("texto", _TEXTOS_ACEITOS)
-def test_le_o_texto_sem_mudar_nada(texto: str) -> None:
-    verbetes, _ = ler_glossario(
-        glossario(verbete(pt=textos_do_verbete(o_que_e=texto, como_evitar=texto)))
-    )
-    assert (verbetes[0].o_que_e, verbetes[0].como_evitar) == (texto, texto)
+def test_le_o_texto_sem_mudar_nada(texto: str, idioma: str) -> None:
+    textos = textos_do_verbete(o_que_e=texto, como_evitar=texto)
+    verbetes, _ = ler_glossario(glossario(verbete(**{idioma: textos})))
+    lido = getattr(verbetes[0], idioma)
+    assert (lido.o_que_e, lido.como_evitar) == (texto, texto)
     assert ler_resumos(resumos(**{_CVE: resumo(pt=texto)}))[_CVE].texto == texto
 
 
+@_IDIOMAS
 @pytest.mark.parametrize("campo", _CAMPOS_DO_VERBETE)
 @pytest.mark.parametrize(("valor", "motivo"), _TEXTOS_RECUSADOS)
-def test_recusa_o_texto_de_um_verbete(campo: str, valor: object, motivo: str) -> None:
-    assert _recusa_do_glossario(verbete(pt=textos_do_verbete(**{campo: valor}))) == (
-        f"textos: glossario.toml: exemplo: campo pt: campo {campo}: {motivo}"
+def test_recusa_o_texto_de_um_verbete(campo: str, valor: object, motivo: str, idioma: str) -> None:
+    textos = textos_do_verbete(**{campo: valor})
+    assert _recusa_do_glossario(verbete(**{idioma: textos})) == (
+        f"textos: glossario.toml: exemplo: campo {idioma}: campo {campo}: {motivo}"
     )
 
 
+@_IDIOMAS
 @pytest.mark.parametrize("campo", _CAMPOS_DO_VERBETE)
-def test_recusa_o_verbete_sem_um_dos_textos(campo: str) -> None:
-    assert _recusa_do_glossario(verbete(pt=textos_do_verbete(**{campo: AUSENTE}))) == (
-        f"textos: glossario.toml: exemplo: campo pt: campo {campo}: não existe"
+def test_recusa_o_verbete_sem_um_dos_textos(campo: str, idioma: str) -> None:
+    textos = textos_do_verbete(**{campo: AUSENTE})
+    assert _recusa_do_glossario(verbete(**{idioma: textos})) == (
+        f"textos: glossario.toml: exemplo: campo {idioma}: campo {campo}: não existe"
     )
 
 
@@ -564,14 +595,18 @@ def test_recusa_o_texto_de_um_resumo(valor: object, motivo: str) -> None:
     )
 
 
+@_IDIOMAS
 @pytest.mark.parametrize(("campo", "teto"), _TETOS_DO_VERBETE)
-def test_o_teto_de_cada_texto_de_um_verbete(campo: str, teto: int) -> None:
+def test_o_teto_de_cada_texto_de_um_verbete(campo: str, teto: int, idioma: str) -> None:
     # No teto exato, contado em caracteres e não em bytes.
-    verbetes, _ = ler_glossario(glossario(verbete(pt=textos_do_verbete(**{campo: "é" * teto}))))
-    assert getattr(verbetes[0], campo) == "é" * teto
+    no_teto = textos_do_verbete(**{campo: "é" * teto})
+    verbetes, _ = ler_glossario(glossario(verbete(**{idioma: no_teto})))
+    assert getattr(getattr(verbetes[0], idioma), campo) == "é" * teto
 
-    assert _recusa_do_glossario(verbete(pt=textos_do_verbete(**{campo: "é" * (teto + 1)}))) == (
-        f"textos: glossario.toml: exemplo: campo pt: campo {campo}: passa de {teto} caracteres"
+    acima = textos_do_verbete(**{campo: "é" * (teto + 1)})
+    assert _recusa_do_glossario(verbete(**{idioma: acima})) == (
+        f"textos: glossario.toml: exemplo: campo {idioma}: campo {campo}: "
+        f"passa de {teto} caracteres"
     )
 
 

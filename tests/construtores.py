@@ -1,5 +1,5 @@
 """
-Respostas das fontes e arquivos de textos, mínimos e válidos, com um campo trocável por vez.
+Respostas das fontes, arquivos de textos e modelo, mínimos e válidos, com um campo trocável por vez.
 
 Os textos são inventados; nenhum catálogo real é versionado. Cada construtor monta a forma
 aceita, que é o controle positivo, e recebe por nome o que o teste quer trocar.
@@ -283,3 +283,118 @@ def resumos(**campos: object) -> bytes:
         bytes: O arquivo, com o resumo da CVE do ``item_kev()``.
     """
     return em_toml(_trocar({"CVE-2026-10001": resumo()}, campos))
+
+
+# ---------------------------------------------------------------------------
+# Modelo
+# ---------------------------------------------------------------------------
+
+
+def faixa_do_modelo(**campos: object) -> dict[str, object]:
+    """
+    Monta uma faixa de um pacote do modelo.
+
+    Args:
+        **campos (object): Os campos a trocar.
+
+    Returns:
+        dict[str, object]: A faixa.
+    """
+    return _trocar({"versoes": "< 1.2.3", "corrigida": "1.2.3"}, campos)
+
+
+def pacote_do_modelo(**campos: object) -> dict[str, object]:
+    """
+    Monta um pacote de um item do modelo.
+
+    Args:
+        **campos (object): Os campos a trocar.
+
+    Returns:
+        dict[str, object]: O pacote, com uma faixa.
+    """
+    base: dict[str, object] = {
+        "ecossistema": "npm",
+        "nome": "exemplo",
+        "faixas": [faixa_do_modelo()],
+    }
+    return _trocar(base, campos)
+
+
+def item_do_modelo(**campos: object) -> dict[str, object]:
+    """
+    Monta um item do modelo que atinge quem programa.
+
+    Args:
+        **campos (object): Os campos a trocar.
+
+    Returns:
+        dict[str, object]: O item.
+    """
+    base: dict[str, object] = {
+        "cve": "CVE-2026-10001",
+        "entrada": "2026-11-27",
+        "fabricante": "Exemplo",
+        "produto": "Servidor",
+        "nome": "Exemplo Servidor Vulnerability",
+        "descricao": "Exemplo Servidor contains a vulnerability.",
+        "cwes": ["CWE-22"],
+        "ransomware": False,
+        "links": ["https://example.com/aviso"],
+        "avisos": ["https://github.com/advisories/GHSA-jfh8-c2jp-5v3q"],
+        "atinge": True,
+        "motivos": ["pacote"],
+        "tecnologias": ["js"],
+        "pacotes": [pacote_do_modelo()],
+        "tipos": ["exemplo"],
+        "resumo": {"pt": "O servidor de exemplo tem uma falha."},
+        "acao": "atualizar",
+        "sem_suporte": False,
+    }
+    return _trocar(base, campos)
+
+
+def item_que_nao_atinge(**campos: object) -> dict[str, object]:
+    """
+    Monta um item do modelo que não atinge quem programa.
+
+    Args:
+        **campos (object): Os campos a trocar.
+
+    Returns:
+        dict[str, object]: O item, sem explicação.
+    """
+    base: dict[str, object] = {
+        "cve": "CVE-2026-10002",
+        "avisos": [],
+        "atinge": False,
+        "motivos": [],
+        "tecnologias": [],
+        "pacotes": [],
+        "tipos": [],
+        "resumo": {},
+        "acao": None,
+    }
+    return item_do_modelo(**(base | campos))
+
+
+def modelo_gravado(*itens: object, **campos: object) -> bytes:
+    """
+    Monta o arquivo do modelo.
+
+    Args:
+        *itens (object): Os itens. Sem nenhum, o modelo tem um ``item_do_modelo()``.
+        **campos (object): Os campos da raiz a trocar.
+
+    Returns:
+        bytes: O arquivo, com o verbete do ``verbete()``.
+    """
+    base: dict[str, object] = {
+        "formato": 1,
+        "cobertura_desde": "2025-12-01",
+        "coletado_em": "2026-11-30T09:08:07.654Z",
+        "catalogo": {"versao": "2026.11.27", "publicado_em": "2026-11-27T18:03:12.573Z"},
+        "itens": list(itens) or [item_do_modelo()],
+        "glossario": [verbete()],
+    }
+    return em_bytes(_trocar(base, campos))

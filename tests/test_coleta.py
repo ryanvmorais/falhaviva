@@ -16,7 +16,7 @@ from falhaviva.explicacao import Acao
 from falhaviva.ghsa import Faixa, Pacote
 from falhaviva.modelo import Catalogo, Item
 from falhaviva.tecnologias import Tecnologia
-from falhaviva.textos import Resumo, Textos, Verbete
+from falhaviva.textos import Resumo, Textos, TextosDoVerbete, Verbete
 from tests.construtores import aviso_ghsa, catalogo_kev, em_bytes, faixa_ghsa, item_kev
 
 # ---------------------------------------------------------------------------
@@ -27,10 +27,10 @@ _AGORA = datetime(2026, 11, 30, 9, 8, 7, tzinfo=UTC)
 
 # O tipo e o resumo do item_kev(), um verbete que ninguém usa e dois resumos a apontar: o de um item
 # que não atinge quem programa e o de uma CVE de fora do período.
-_VERBETE = Verbete("desserializacao", ("CWE-502",), "a", "b", "c", "d")
+_VERBETE = Verbete("desserializacao", ("CWE-502",), TextosDoVerbete("a", "b", "c", "d"))
 _RESUMO = Resumo("df4bef4bd77886a1", maliciosa=False, texto="O resumo.")
 _TEXTOS = Textos(
-    (Verbete("caminho", ("CWE-22",), "a", "b", "c", "d"), _VERBETE),
+    (Verbete("caminho", ("CWE-22",), TextosDoVerbete("a", "b", "c", "d")), _VERBETE),
     frozenset({"CWE-19"}),
     {"CVE-2020-0001": _RESUMO, "CVE-2026-10001": _RESUMO, "CVE-2026-10002": _RESUMO},
 )

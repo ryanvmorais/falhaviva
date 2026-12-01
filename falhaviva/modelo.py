@@ -21,7 +21,7 @@ from falhaviva.ghsa import AvisosDaCve, Pacote
 from falhaviva.identificador import ordem_da_cve
 from falhaviva.kev import COBERTURA_DESDE, CatalogoKev, ItemKev
 from falhaviva.tecnologias import Tecnologia
-from falhaviva.textos import Verbete
+from falhaviva.textos import TextosDoVerbete, Verbete
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -253,7 +253,7 @@ def montar_modelo(
 # ---------------------------------------------------------------------------
 
 
-def _momento_em_texto(momento: datetime) -> str:
+def momento_em_texto(momento: datetime) -> str:
     """
     Escreve um momento na forma do modelo.
 
@@ -318,6 +318,24 @@ def _item_em_json(item: Item) -> dict[str, object]:
     }
 
 
+def _textos_em_json(textos: TextosDoVerbete) -> dict[str, object]:
+    """
+    Converte os textos de um verbete num idioma para os tipos do JSON.
+
+    Args:
+        textos (TextosDoVerbete): Os textos.
+
+    Returns:
+        dict[str, object]: O objeto, com os campos na ordem do arquivo.
+    """
+    return {
+        "nome": textos.nome,
+        "o_que_e": textos.o_que_e,
+        "o_que_permite": textos.o_que_permite,
+        "como_evitar": textos.como_evitar,
+    }
+
+
 def _verbete_em_json(verbete: Verbete) -> dict[str, object]:
     """
     Converte um verbete para os tipos do JSON.
@@ -328,16 +346,15 @@ def _verbete_em_json(verbete: Verbete) -> dict[str, object]:
     Returns:
         dict[str, object]: O objeto, com os campos na ordem do arquivo.
     """
-    return {
+    objeto: dict[str, object] = {
         "codigo": verbete.codigo,
         "cwes": verbete.cwes,
-        "pt": {
-            "nome": verbete.nome,
-            "o_que_e": verbete.o_que_e,
-            "o_que_permite": verbete.o_que_permite,
-            "como_evitar": verbete.como_evitar,
-        },
+        "pt": _textos_em_json(verbete.pt),
     }
+    # O idioma que falta não deixa rastro no arquivo.
+    if verbete.en is not None:
+        objeto["en"] = _textos_em_json(verbete.en)
+    return objeto
 
 
 def serializar(modelo: Modelo) -> bytes:
@@ -353,10 +370,10 @@ def serializar(modelo: Modelo) -> bytes:
     raiz = {
         "formato": modelo.formato,
         "cobertura_desde": modelo.cobertura_desde.isoformat(),
-        "coletado_em": _momento_em_texto(modelo.coletado_em),
+        "coletado_em": momento_em_texto(modelo.coletado_em),
         "catalogo": {
             "versao": modelo.catalogo.versao,
-            "publicado_em": _momento_em_texto(modelo.catalogo.publicado_em),
+            "publicado_em": momento_em_texto(modelo.catalogo.publicado_em),
         },
         "itens": [_item_em_json(item) for item in modelo.itens],
         "glossario": [_verbete_em_json(verbete) for verbete in modelo.glossario],

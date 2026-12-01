@@ -2,7 +2,7 @@
 Conferência de campo de um JSON que veio de fora ou de um TOML do projeto.
 
 Cada função confere a presença, o tipo, o tamanho e os caracteres de um valor, e recusa o que não
-passa. Nada é cortado, limpo nem convertido: um dado fora da forma derruba a coleta.
+passa. Nada é cortado, limpo nem convertido: um dado fora da forma derruba o comando.
 """
 
 import json
@@ -39,13 +39,14 @@ def _recusar_constante(_: str) -> NoReturn:
     raise ValueError
 
 
-def ler_json(corpo: bytes, etapa: Etapa) -> object:
+def ler_json(corpo: bytes, etapa: Etapa, o_que: str = "a resposta") -> object:
     """
     Lê um corpo JSON em UTF-8.
 
     Args:
-        corpo (bytes): A resposta da fonte, como chegou.
+        corpo (bytes): O conteúdo, como chegou.
         etapa (Etapa): A etapa citada na falha.
+        o_que (str, optional): O que o corpo é, citado na falha. Padrão: ``"a resposta"``.
 
     Returns:
         object: O valor lido, ainda sem conferência.
@@ -58,7 +59,7 @@ def ler_json(corpo: bytes, etapa: Etapa) -> object:
     except ValueError, RecursionError:
         # ValueError cobre o JSONDecodeError e o UnicodeDecodeError. Sem encadear: a exceção
         # original carrega o corpo recusado.
-        raise ErroDeColeta(etapa, "a resposta não é um JSON válido em UTF-8") from None
+        raise ErroDeColeta(etapa, f"{o_que} não é um JSON válido em UTF-8") from None
     return valor
 
 
@@ -226,6 +227,24 @@ class Leitor:
         # bool é subclasse de int em Python: o true do JSON passaria por 1.
         if not isinstance(valor, int) or isinstance(valor, bool):
             self.falhar(campo, "não é um número inteiro")
+        return valor
+
+    def booleano(self, campo: str) -> bool:
+        """
+        Lê um ``true`` ou um ``false``.
+
+        Args:
+            campo (str): O nome do campo.
+
+        Returns:
+            bool: O valor.
+
+        Raises:
+            ErroDeColeta: Se o campo não existir ou não for um booleano.
+        """
+        valor = self._presente(campo)
+        if not isinstance(valor, bool):
+            self.falhar(campo, "não é true nem false")
         return valor
 
     def lista(self, campo: str, maximo: int | None = None) -> list[object]:
