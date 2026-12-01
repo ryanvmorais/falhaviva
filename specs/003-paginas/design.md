@@ -92,7 +92,7 @@ tests/
 
 ### O que se lê
 
-`leitura.ler_modelo` recebe bytes e devolve um `ModeloLido`: cobertura, catálogo, itens (os mesmos `Item`, `Pacote` e `Faixa` das specs anteriores) e verbetes, estes com os textos por idioma. Usa o `Leitor` de `campos.py` e as formas fechadas de `identificador.py`, `tecnologias.py` e `Acao`.
+`leitura.ler_modelo` recebe bytes e devolve o mesmo `Modelo` que a coleta grava, com os textos dos verbetes por idioma. Usa o `Leitor` de `campos.py` e as formas fechadas de `identificador.py`, `tecnologias.py` e `Acao`.
 
 Além da forma de cada campo, a leitura recusa:
 
@@ -344,8 +344,13 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 3. **Marcação montada (RF-02):** um `Marcado` não entra em atributo, porque as aspas dele o fechariam, e o de HTML não entra em XML, nem o contrário. Conversão e formato (`{x!r}`, `{x:03}`) são recusados.
 4. **Caracteres (RF-02):** um valor com caractere que a XML 1.0 não aceita é recusado nas duas linguagens. A conferência de campo da coleta deixa passar alguns, como o U+FFFE.
 5. **Mockups:** as imagens deixam o repositório na etapa 10, com as ligações para elas.
+6. **Modelo lido (RF-02):** `ler_modelo` devolve o `Modelo` das specs anteriores, sem um `ModeloLido` à parte. `Verbete` passa a guardar os textos em `pt` e em `en`, e com isso o que `serializar` grava é, por igualdade, o que `ler_modelo` devolve.
+7. **Recusas a mais (RF-02):** `atinge`, `tecnologias` e `acao` precisam concordar com `motivos`; motivo, tecnologia e tipo repetidos num item e pacote sem faixa são recusados. Um campo desconhecido é ignorado, porque o formato só cresce.
+8. **Conferências compartilhadas (RF-02):** `eh_link`, em `kev.py`, e `eh_codigo_de_verbete`, em `textos.py`, valem na coleta e na leitura. `Leitor` ganha `booleano`, e `ler_json`, o nome do que está lendo.
 
 ## Notas de implementação
 
 - **Etapa 1:** 225 sabotagens (gramática, caracteres, posições, tipos, escape, marcação montada, códigos dos idiomas, semanas, meses, fuso e cada texto por extenso), todas vistas falhando. O cruzamento por caso mostrou um que elas não derrubavam na primeira rodada, o da t-string vazia, que ganhou a sua. Os 247 testes novos foram vistos falhando.
 - **Datas em inglês:** o design só trazia os textos em português. Ficaram "November 23 to 29", "November 30 to December 6" e "December 29, 2025, to January 4, 2026".
+- **Etapa 2:** 249 sabotagens (etapas, booleano, textos dos dois idiomas, serialização, tetos, datas, momentos, endereços, códigos, glossário, pacotes, tipos, ação, contradições e raiz), todas vistas falhando. O cruzamento por caso só deixou de fora casos que já existiam e não mudaram; os 463 testes novos foram vistos falhando.
+- **Modelo de 30/11/2026, fora da suíte:** lido inteiro, com 344 itens, 100 que atingem, 41 verbetes e 888 endereços, o mais longo com 184 caracteres. Regravado, dá os mesmos 417.359 bytes.

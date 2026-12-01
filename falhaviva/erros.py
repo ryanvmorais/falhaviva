@@ -1,7 +1,7 @@
 """
-Erros da coleta.
+Erros da coleta e da geração das páginas.
 
-Uma falha em qualquer etapa derruba a coleta inteira. A mensagem diz a etapa e o que não passou, e
+Uma falha em qualquer etapa derruba o comando inteiro. A mensagem diz a etapa e o que não passou, e
 nunca repete um valor que a conferência recusou: ele poderia levar caracteres de controle ao
 terminal ou ao log.
 """
@@ -15,7 +15,7 @@ from enum import StrEnum
 
 class Etapa(StrEnum):
     """
-    Etapa da coleta em que a falha aconteceu.
+    Etapa da coleta ou da geração em que a falha aconteceu.
 
     Attributes:
         PREPARO (str): Conferência do ambiente e do caminho de saída, antes de qualquer consulta.
@@ -23,6 +23,10 @@ class Etapa(StrEnum):
         CATALOGO (str): Consulta e leitura do catálogo KEV.
         AVISOS (str): Consultas e leitura dos avisos do GHSA.
         GRAVACAO (str): Gravação do modelo.
+        MODELO (str): Leitura do modelo gravado, para gerar as páginas.
+        INTERFACE (str): Leitura dos textos da interface.
+        CONFERENCIA (str): Conferência do site montado.
+        SITE (str): Gravação do site.
     """
 
     PREPARO = "preparo"
@@ -30,6 +34,10 @@ class Etapa(StrEnum):
     CATALOGO = "catálogo KEV"
     AVISOS = "avisos do GHSA"
     GRAVACAO = "gravação do modelo"
+    MODELO = "leitura do modelo"
+    INTERFACE = "textos da interface"
+    CONFERENCIA = "conferência do site"
+    SITE = "gravação do site"
 
 
 # ---------------------------------------------------------------------------
@@ -39,7 +47,7 @@ class Etapa(StrEnum):
 
 class ErroDeColeta(Exception):
     """
-    Falha que impede a coleta de produzir um modelo.
+    Falha que impede a coleta de produzir um modelo, ou a geração de produzir o site.
 
     Attributes:
         etapa (Etapa): Onde a falha aconteceu.

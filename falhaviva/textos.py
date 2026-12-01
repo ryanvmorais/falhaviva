@@ -57,6 +57,24 @@ _FORMA_ENDERECO = re.compile(r"://|www\.", re.IGNORECASE)
 
 
 @dataclass(frozen=True, slots=True)
+class TextosDoVerbete:
+    """
+    Os textos de um verbete num idioma.
+
+    Attributes:
+        nome (str): O nome curto.
+        o_que_e (str): O que é a falha.
+        o_que_permite (str): O que ela permite a quem ataca.
+        como_evitar (str): Como não a repetir no código.
+    """
+
+    nome: str
+    o_que_e: str
+    o_que_permite: str
+    como_evitar: str
+
+
+@dataclass(frozen=True, slots=True)
 class Verbete:
     """
     Um tipo de falha do glossário.
@@ -64,18 +82,14 @@ class Verbete:
     Attributes:
         codigo (str): O código estável do tipo.
         cwes (tuple[str, ...]): Os CWEs que o verbete reúne, em ordem numérica.
-        nome (str): O nome curto, em português.
-        o_que_e (str): O que é a falha, em português.
-        o_que_permite (str): O que ela permite a quem ataca, em português.
-        como_evitar (str): Como não a repetir no código, em português.
+        pt (TextosDoVerbete): Os textos em português.
+        en (TextosDoVerbete | None): Os textos em inglês, ou ``None`` enquanto não há.
     """
 
     codigo: str
     cwes: tuple[str, ...]
-    nome: str
-    o_que_e: str
-    o_que_permite: str
-    como_evitar: str
+    pt: TextosDoVerbete
+    en: TextosDoVerbete | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -224,6 +238,19 @@ def _ler_texto(leitor: Leitor, campo: str, maximo: int) -> str:
 # ---------------------------------------------------------------------------
 
 
+def eh_codigo_de_verbete(texto: str) -> bool:
+    """
+    Diz se um texto é, por inteiro, um código de verbete.
+
+    Args:
+        texto (str): O texto a conferir.
+
+    Returns:
+        bool: ``True`` só para letras minúsculas do ASCII, com hífens simples no meio.
+    """
+    return _FORMA_CODIGO.fullmatch(texto) is not None
+
+
 def _ler_cwes(leitor: Leitor, campo: str) -> tuple[str, ...]:
     """
     Lê uma lista de CWEs.
@@ -251,6 +278,28 @@ def _ler_cwes(leitor: Leitor, campo: str) -> tuple[str, ...]:
     return tuple(cwes)
 
 
+def _ler_textos_do_verbete(leitor: Leitor) -> TextosDoVerbete:
+    """
+    Lê os textos de um verbete num idioma.
+
+    Args:
+        leitor (Leitor): O leitor da tabela do idioma.
+
+    Returns:
+        TextosDoVerbete: Os textos.
+
+    Raises:
+        ErroDeColeta: Se um texto não passar na conferência.
+    """
+    _conferir_chaves(leitor, frozenset({"nome", "o_que_e", "o_que_permite", "como_evitar"}))
+    return TextosDoVerbete(
+        nome=_ler_texto(leitor, "nome", _MAXIMO_NOME),
+        o_que_e=_ler_texto(leitor, "o_que_e", _MAXIMO_EXPLICACAO),
+        o_que_permite=_ler_texto(leitor, "o_que_permite", _MAXIMO_EXPLICACAO),
+        como_evitar=_ler_texto(leitor, "como_evitar", _MAXIMO_EXPLICACAO),
+    )
+
+
 def _ler_verbete(leitor: Leitor, codigo: str) -> Verbete:
     """
     Lê um verbete.
@@ -265,19 +314,15 @@ def _ler_verbete(leitor: Leitor, codigo: str) -> Verbete:
     Raises:
         ErroDeColeta: Se um campo não passar na conferência.
     """
-    _conferir_chaves(leitor, frozenset({"codigo", "cwes", "pt"}))
+    _conferir_chaves(leitor, frozenset({"codigo", "cwes", "pt", "en"}))
     cwes = _ler_cwes(leitor, "cwes")
     if not cwes:
         leitor.falhar("cwes", "está vazio")
-    textos = leitor.objeto("pt")
-    _conferir_chaves(textos, frozenset({"nome", "o_que_e", "o_que_permite", "como_evitar"}))
     return Verbete(
         codigo=codigo,
         cwes=cwes,
-        nome=_ler_texto(textos, "nome", _MAXIMO_NOME),
-        o_que_e=_ler_texto(textos, "o_que_e", _MAXIMO_EXPLICACAO),
-        o_que_permite=_ler_texto(textos, "o_que_permite", _MAXIMO_EXPLICACAO),
-        como_evitar=_ler_texto(textos, "como_evitar", _MAXIMO_EXPLICACAO),
+        pt=_ler_textos_do_verbete(leitor.objeto("pt")),
+        en=_ler_textos_do_verbete(leitor.objeto("en")) if "en" in leitor.valores else None,
     )
 
 
@@ -306,7 +351,7 @@ def ler_glossario(corpo: bytes) -> tuple[tuple[Verbete, ...], frozenset[str]]:
         onde = f"{_GLOSSARIO}: verbete {posicao}"
         por_posicao = Leitor.de_objeto(valor, raiz.etapa, onde)
         codigo = por_posicao.texto("codigo", _MAXIMO_CODIGO)
-        if not _FORMA_CODIGO.fullmatch(codigo):
+        if not eh_codigo_de_verbete(codigo):
             por_posicao.falhar("codigo", "não tem a forma de um código")
 
         # Daqui em diante o código está conferido e pode ir na mensagem.

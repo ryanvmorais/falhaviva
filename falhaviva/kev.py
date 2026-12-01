@@ -221,6 +221,19 @@ def _ler_ransomware(leitor: Leitor) -> bool:
     return _RANSOMWARE[texto]
 
 
+def eh_link(texto: str) -> bool:
+    """
+    Diz se um texto é, por inteiro, um endereço que pode virar link.
+
+    Args:
+        texto (str): O texto a conferir.
+
+    Returns:
+        bool: ``True`` só para um endereço ``https`` com domínio, sem usuário, senha nem porta.
+    """
+    return _FORMA_LINK.fullmatch(texto) is not None
+
+
 def _tirar_links(notas: str) -> tuple[str, ...]:
     """
     Tira das notas os endereços que vão ao modelo.
@@ -239,8 +252,7 @@ def _tirar_links(notas: str) -> tuple[str, ...]:
         dict.fromkeys(
             trecho
             for trecho in trechos
-            if _FORMA_LINK.fullmatch(trecho)
-            and not trecho.casefold().startswith(_DIRETIVAS_FEDERAIS)
+            if eh_link(trecho) and not trecho.casefold().startswith(_DIRETIVAS_FEDERAIS)
         )
     )
 
