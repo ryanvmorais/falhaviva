@@ -24,6 +24,10 @@ AVISOS_DO_GITHUB = "https://github.com/advisories"
 TERMOS_DA_CVE = "https://www.cve.org/Legal/TermsOfUse"
 CODIGO = "https://github.com/ryanvmorais/falhaviva"
 
+# Por onde relatar uma falha do próprio projeto.
+RELATO_PRIVADO = f"{CODIGO}/security/advisories/new"
+POLITICA_DE_SEGURANCA = f"{CODIGO}/blob/main/SECURITY.md"
+
 # As páginas do site do domínio-pai. A newsletter só existe em português.
 NEWSLETTER = "https://ryanmorais.com.br/newsletter/"
 POLITICA_DE_PRIVACIDADE: Mapping[Idioma, str] = MappingProxyType(
@@ -47,6 +51,11 @@ SITE = "https://falhaviva.ryanmorais.com.br"
 
 MAPA_DO_SITE = "/sitemap.xml"
 ROBOTS = "/robots.txt"
+SECURITY_TXT = "/.well-known/security.txt"
+
+# O que a hospedagem lê da pasta, e não serve.
+CABECALHOS = "/_headers"
+EXCLUSOES = "/.assetsignore"
 
 
 class Pagina(StrEnum):

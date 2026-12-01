@@ -39,10 +39,10 @@ Cada etapa é um pull request. Até a etapa 5 nada é publicado: são funções 
 
 ## Etapa 2 — Arquivos da hospedagem
 
-- [ ] `falhaviva/paginas/hospedagem.py` e `falhaviva/paginas/enderecos.py`: `_headers`, `.assetsignore` e `security.txt`, com a recusa de valor com quebra de linha ou longo demais. — RF-06, RF-07, RF-14
-- [ ] `falhaviva/paginas/gerador.py`: os três no mapa do site. — RF-06, RNF-05
-- [ ] `tests/test_hospedagem.py` e `tests/test_gerador.py`: os textos inteiros, com e sem medição, a política igual à de `politica.py`, a validade de 90 dias, as recusas com o controle, e os mesmos bytes em duas gerações. — RF-06, RF-14, RF-17, RNF-05
-- [ ] Portão de qualidade.
+- [x] `falhaviva/paginas/hospedagem.py` e `falhaviva/paginas/enderecos.py`: `_headers`, `.assetsignore` e `security.txt`, com a recusa de valor com quebra de linha ou longo demais. — RF-06, RF-07, RF-14
+- [x] `falhaviva/paginas/gerador.py`: os três no mapa do site. — RF-06, RNF-05
+- [x] `tests/test_hospedagem.py` e `tests/test_gerador.py`: os textos inteiros, com e sem medição, a política igual à de `politica.py`, a validade de 90 dias, as recusas com o controle, e os mesmos bytes em duas gerações. — RF-06, RF-14, RF-17, RNF-05
+- [x] Portão de qualidade: 2.776 testes do pytest e 151 do `node --test`, todos passando.
 
 ## Etapa 3 — Visita ao site
 

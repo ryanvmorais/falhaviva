@@ -20,6 +20,9 @@ from falhaviva.erros import ErroDeColeta, Etapa
 # A pasta tem o nome deste módulo e não tem __init__.py: o import acha o módulo primeiro.
 PASTA = Path(__file__).with_name("estaticos")
 
+# Onde a pasta da impressão fica no site.
+RAIZ = "/estaticos/"
+
 ESTILO = "estilo.css"
 PREPARO = "preparo.js"
 PAINEL = "painel.js"
@@ -95,7 +98,7 @@ class Estaticos:
         """
         if nome not in self.arquivos:
             raise KeyError(nome)
-        return f"/estaticos/{self.impressao}/{nome}"
+        return f"{RAIZ}{self.impressao}/{nome}"
 
 
 def carregar_estaticos(pasta: Path = PASTA) -> Estaticos:
