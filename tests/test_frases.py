@@ -23,6 +23,7 @@ from falhaviva.paginas.frases import (
     comando_de_versao,
     endereco_do_aviso,
     frase_da_acao,
+    no_comeco,
     nome_do_ecossistema,
     nome_do_item,
     nomes_das_tecnologias,
@@ -109,6 +110,19 @@ def _item(acao: Acao | None, *pacotes: Pacote) -> Item:
 # ---------------------------------------------------------------------------
 # Nome
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("texto", "no_titulo"),
+    [
+        ("injeção de SQL", "Injeção de SQL"),
+        ("ética", "Ética"),
+        ("XSS e mais", "XSS e mais"),
+        ("a", "A"),
+    ],
+)
+def test_no_comeco_so_muda_a_primeira_letra(texto: str, no_titulo: str) -> None:
+    assert no_comeco(texto) == no_titulo
 
 
 @pytest.mark.parametrize(

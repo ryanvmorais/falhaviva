@@ -376,9 +376,32 @@ def test_a_coluna_do_nome_em_cada_largura_e_idioma() -> None:
     assert re.search(r"@media \(width < 760px\) \{\s*:root \{[^}]*\}\s*:root:lang\(en\) \{", _FOLHA)
 
 
+def test_o_que_some_numa_largura_aparece_na_outra() -> None:
+    geral, *celulares = re.split(r"@media \(width < 760px\) \{", _FOLHA)
+    de_paginas = celulares[-1]
+    assert re.search(r"\.so-no-celular \{\s*display: none;", "".join([geral, *celulares[:-1]]))
+    assert re.search(r"\.so-no-celular \{\s*display: revert;", de_paginas)
+    assert re.search(r"\.so-no-largo \{\s*display: none;", de_paginas)
+    # A regra do celular não é escondida pela do largo, que vem antes.
+    assert _FOLHA.count(".so-no-largo {") == 1
+
+
+def test_o_marcador_de_um_bloco_nao_aparece_ao_lado_da_seta() -> None:
+    assert re.search(r"\.dobra > summary \{[^}]*list-style: none;", _FOLHA)
+    assert re.search(r"\.dobra > summary::-webkit-details-marker \{\s*display: none;\s*\}", _FOLHA)
+
+
 # ---------------------------------------------------------------------------
 # Escolha
 # ---------------------------------------------------------------------------
+
+
+def test_a_faixa_da_lista_so_aparece_com_escolha() -> None:
+    """Sem script não há escolha, e a faixa tem o único botão da lista."""
+    paginas, escolha = _FOLHA.split("@layer escolha {")
+    assert re.search(r"\.faixa \{\s*display: none;", paginas)
+    assert re.search(r"html\[data-escolha\] \.faixa \{\s*display: flex;\s*\}", escolha)
+    assert re.findall(r"\.faixa \{\s*display: (\w+);", _FOLHA) == ["none", "flex"]
 
 
 def test_a_escolha_tem_uma_regra_por_tecnologia() -> None:

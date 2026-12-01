@@ -105,6 +105,19 @@ _ENTRE_FAIXAS = " | "
 # ---------------------------------------------------------------------------
 
 
+def no_comeco(texto: str) -> str:
+    """
+    Põe no começo de uma frase, ou num título, um texto escrito para o meio dela.
+
+    Args:
+        texto (str): O texto, que não é vazio.
+
+    Returns:
+        str: O mesmo texto, com a primeira letra maiúscula.
+    """
+    return f"{texto[0].upper()}{texto[1:]}"
+
+
 def nome_do_item(item: Item) -> str:
     """
     Dá o nome com que um item aparece nas páginas.

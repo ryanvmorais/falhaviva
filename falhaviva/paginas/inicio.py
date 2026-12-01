@@ -20,6 +20,7 @@ from falhaviva.paginas.enderecos import Pagina, caminho, caminho_da_falha, camin
 from falhaviva.paginas.frases import (
     acao_em_destaque,
     frase_da_acao,
+    no_comeco,
     nome_da_tecnologia,
     nome_do_item,
     nomes_das_tecnologias,
@@ -32,6 +33,7 @@ from falhaviva.paginas.moldura import Folha, Site
 from falhaviva.paginas.registro import (
     QUADRO_DA_INICIAL,
     SEMANAS,
+    TECNOLOGIAS_POR_PREENCHER,
     Linha,
     desenho_da_linha,
     eixo_dos_meses,
@@ -48,9 +50,6 @@ from falhaviva.textos import TextosDoVerbete
 
 # A de referência e as duas anteriores.
 _SEMANAS_DA_LISTA = 3
-
-# Em volta dos nomes das tecnologias, que só o script sabe quais são.
-_TECNOLOGIAS_POR_PREENCHER = "{tecnologias}"
 
 # ---------------------------------------------------------------------------
 # Semanas
@@ -156,8 +155,7 @@ def _registro(modelo: Modelo, site: Site, semana: Semana, interface: Interface) 
     linhas = linhas_da_inicial(modelo.itens, semana, modelo.cobertura_desde)
     escala = escala_das_linhas(linhas)
     legenda = legenda_da_cobertura(linhas, modelo.cobertura_desde, interface)
-    # A legenda é escrita para o meio de uma frase.
-    sem_dados = "" if legenda is None else f" {legenda[0].upper()}{legenda[1:]}."
+    sem_dados = "" if legenda is None else f" {no_comeco(legenda)}."
     nota = interface.texto("inicio.nota", semana=semana_por_extenso(semana, idioma))
     nome = interface.texto("registro.nome", semanas=SEMANAS)
     return html(
@@ -298,7 +296,7 @@ def _resposta(da_semana: int, semana: Semana, interface: Interface) -> Marcado:
     um, varios = interface.formas("resposta.marcadas", semana=por_extenso)
     nenhuma = interface.texto("resposta.marcadas.nenhuma", semana=por_extenso)
     total_um, total_varios = interface.formas(
-        "resposta.total", tecnologias=_TECNOLOGIAS_POR_PREENCHER, semanas=SEMANAS
+        "resposta.total", tecnologias=TECNOLOGIAS_POR_PREENCHER, semanas=SEMANAS
     )
     return html(
         t'<h2 class="destaque" aria-live="polite" data-resposta data-um="{um}" '

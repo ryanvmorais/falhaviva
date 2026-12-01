@@ -420,6 +420,185 @@ en = "{tipo}, added on {data}"
 pt = "Entrou em {data}"
 en = "Added on {data}"
 
+# --- Lista completa ----------------------------------------------------------
+
+[lista.titulo]
+pt = "Todas as falhas exploradas desde {mes} | FalhaViva"
+en = "All exploited flaws since {mes} | FalhaViva"
+
+[lista.descricao]
+pt = "As vulnerabilidades (CVEs) que entraram no catálogo de exploradas, mês a mês: as que atingem quem programa, com página própria, e os demais itens."
+en = "The vulnerabilities (CVEs) added to the exploited list, month by month: the ones that affect developers, each with its own page, and the other items."
+
+[lista.chamada]
+pt = "Todas as falhas desde {mes}"
+en = "All flaws since {mes}"
+
+[lista.abertura.frase]
+pt = "Das {total} falhas que entraram no catálogo de exploradas, {atingem} atingem quem programa e têm página aqui. As outras {outras} ficam numa tabela em cada mês, com a ligação para o registro no NVD."
+en = "Of the {total} flaws added to the exploited list, {atingem} affect developers and have a page here. The other {outras} are in a table in each month, with a link to the NVD record."
+
+# Serve a qualquer quantidade: é a de quando um dos lados tem uma só, ou nenhuma.
+[lista.abertura.contagens]
+pt = "Falhas que entraram no catálogo de exploradas: {total}. Atingem quem programa e têm página aqui: {atingem}. Demais, numa tabela em cada mês, com a ligação para o registro no NVD: {outras}."
+en = "Flaws added to the exploited list: {total}. Affecting developers, with a page here: {atingem}. Others, in a table in each month, with a link to the NVD record: {outras}."
+
+# As quantidades do título de um mês: a inteira e, no celular, a curta.
+[lista.mes.inteira]
+pt = "{n} de quem programa, de {total} no catálogo"
+en = "{n} for developers, of {total} in the catalog"
+
+[lista.mes.marcadas]
+pt = "{n} no que você usa, de {total} no catálogo"
+en = "{n} in what you use, of {total} in the catalog"
+
+[lista.mes.curta]
+pt = "{n} de {total}"
+en = "{n} of {total}"
+
+[lista.atingem.todas]
+pt = "Atingem quem programa: {n}"
+en = "Affecting developers: {n}"
+
+[lista.atingem.marcadas]
+pt = "No que você usa: {n}"
+en = "In what you use: {n}"
+
+[lista.vazia]
+pt = "Nenhuma falha de tecnologias de quem programa."
+en = "No flaws in technologies developers use."
+
+[lista.vazia-nas-marcadas]
+pt = "Nenhuma falha no que você marcou."
+en = "No flaws in what you picked."
+
+[lista.demais]
+pt = "Demais itens do catálogo em {mes}: {n}"
+en = "Other catalog items in {mes}: {n}"
+
+[lista.coluna.produto]
+pt = "Produto"
+en = "Product"
+
+# No celular, as três colunas viram uma.
+[lista.coluna.tudo]
+pt = "Produto, fabricante e entrada"
+en = "Product, vendor and date added"
+
+[lista.coluna.fabricante]
+pt = "Fabricante"
+en = "Vendor"
+
+[lista.coluna.entrada]
+pt = "Entrou em"
+en = "Added on"
+
+# --- Lista completa: a faixa da escolha --------------------------------------
+
+[lista.faixa.marcadas]
+pt = "Mostrando {n} de {total}."
+en = "Showing {n} of {total}."
+
+[lista.faixa.apoio-das-marcadas]
+pt = "Só o que você usa: {tecnologias}. As tabelas do catálogo não mudam."
+en = "Only what you use: {tecnologias}. The catalog tables do not change."
+
+[lista.faixa.todas]
+pt = "Mostrando todas as {total}."
+en = "Showing all {total}."
+
+[lista.faixa.apoio-de-todas]
+pt = "A sua escolha continua guardada neste navegador."
+en = "Your choice is still kept in this browser."
+
+[lista.faixa.ver-todas]
+pt = "Ver todas"
+en = "See all"
+
+[lista.faixa.ver-marcadas]
+pt = "Só o que eu uso"
+en = "Only what I use"
+
+[lista.faixa.mudar]
+pt = "Mudar a escolha"
+en = "Change your choice"
+
+# --- Glossário ---------------------------------------------------------------
+
+[glossario.titulo]
+pt = "Glossário dos tipos de falha explorados | FalhaViva"
+en = "Glossary of exploited flaw types | FalhaViva"
+
+[glossario.descricao]
+pt = "Os tipos das falhas que já estão sendo exploradas: o que é cada um, o que permite a quem ataca, como evitar no código e as falhas reais dele."
+en = "The types of the flaws already being exploited: what each one is, what it allows, how to avoid it in code and its real flaws."
+
+[glossario.chamada]
+pt = "Glossário dos tipos de falha explorados"
+en = "Glossary of exploited flaw types"
+
+[glossario.abertura.um]
+pt = "{n} tipo de falha neste painel desde {mes}: o que é, o que permite a quem ataca e como evitar no código."
+en = "{n} type of flaw on this dashboard since {mes}: what it is, what it allows and how to avoid it in code."
+
+[glossario.abertura.varios]
+pt = "Os {n} tipos das falhas que estão neste painel, do mais visto ao menos visto desde {mes}. Cada um diz o que é, o que permite a quem ataca e como evitar no código."
+en = "The {n} types of the flaws on this dashboard, from the most to the least seen since {mes}. Each one covers what it is, what it allows and how to avoid it in code."
+
+[glossario.nenhum]
+pt = "Nenhuma das falhas que estão neste painel tem um tipo registrado."
+en = "None of the flaws on this dashboard has a recorded type."
+
+[glossario.quantidade.um]
+pt = "{n} falha"
+en = "{n} flaw"
+
+[glossario.quantidade.varios]
+pt = "{n} falhas"
+en = "{n} flaws"
+
+[glossario.falhas]
+pt = "Falhas deste tipo"
+en = "Flaws of this type"
+
+[glossario.cwe]
+pt = "Na lista CWE:"
+en = "In the CWE list:"
+
+# --- Erro --------------------------------------------------------------------
+
+[erro.titulo]
+pt = "Página não encontrada | FalhaViva"
+en = "Page not found | FalhaViva"
+
+[erro.descricao]
+pt = "Este endereço não existe no FalhaViva."
+en = "This address does not exist on FalhaViva."
+
+[erro.sinal]
+pt = "Sem sinal neste endereço"
+en = "No signal at this address"
+
+[erro.chamada]
+pt = "Esta página não existe"
+en = "This page does not exist"
+
+[erro.motivo]
+pt = "O endereço pode ter sido digitado errado, ou a falha não tem página aqui."
+en = "The address may be mistyped, or the flaw has no page here."
+
+[erro.quais]
+pt = "Só têm página as falhas que entraram no catálogo de exploradas desde {mes} e atingem quem programa. Uma CVE fora daqui ainda pode ser perigosa: confira o aviso do fabricante."
+en = "Only flaws added to the exploited list since {mes} that affect developers have a page. A CVE missing here can still be dangerous: check the vendor’s advisory."
+
+[erro.semana]
+pt = "Ver as falhas da semana"
+en = "See the week’s flaws"
+
+[erro.kev]
+pt = "Procurar no catálogo KEV"
+en = "Search the KEV catalog"
+
 # --- Menus -------------------------------------------------------------------
 
 [menu.principal]
