@@ -1,0 +1,275 @@
+---
+feature: Publicação agendada, com cabeçalhos, conferência no ar e aviso de dado velho
+status: aprovado
+date: 2026-12-01
+related:
+  - 001-coleta-e-classificacao/requirements.md
+  - 003-paginas/requirements.md
+origin: conception
+---
+
+# 004 — Publicação agendada — design
+
+## Visão geral da abordagem
+
+Um workflow novo, `publicar.yml`, com três gatilhos: o agendamento, o push na `main` que muda o que vai ao ar e o disparo à mão. Ele roda o portão de qualidade no próprio commit e, num segundo job, coleta, gera, compara com o que está no ar, envia e confere. Um terceiro job mede o desempenho. Nenhum dado passa de uma execução para outra.
+
+O que tem lógica fica em Python, no pacote, com teste: os arquivos da hospedagem (`paginas/hospedagem.py`), a comparação (`publicacao/comparacao.py`) e a conferência no ar (`publicacao/no_ar.py`). O workflow só encadeia comandos. O aviso de dado velho é HTML de toda página, escondido, que o `preparo.js` mostra antes da primeira pintura.
+
+## Desenho
+
+O aviso é uma faixa entre o cabeçalho e o `<main>`, igual nas cinco páginas.
+
+| Item           | Valor                                                                            |
+| -------------- | -------------------------------------------------------------------------------- |
+| Lugar          | logo abaixo do cabeçalho, da largura da página, com o texto na coluna de 1160 px |
+| Fundo          | `--realce` (`#D6DFD2` no claro, `#1E2924` no escuro)                             |
+| Borda          | embaixo, 1 px, `--linha`                                                         |
+| Espaço interno | 12 px em cima e embaixo, `--margem` dos lados (40 px; 16 px no celular)          |
+| Letra          | 16 px, entrelinha 1,5, `--tinta`; a data em negrito; `text-wrap: pretty`         |
+| Ligação        | no texto, sublinhada, na cor dele                                                |
+| Altura         | 73 px a 1280 px e 121 px a 390 px, com a linha de baixo                          |
+| Papel          | `role="status"`                                                                  |
+
+O texto em português: "**Sem atualização desde {data}.** A coleta automática não está funcionando, e falhas mais novas podem não aparecer aqui. Consulte também o catálogo KEV, da CISA." Em inglês: "**Not updated since {data}.** The automatic collection is not running, and newer flaws may be missing here. Check the CISA KEV catalog as well." A ligação é "catálogo KEV" ("CISA KEV catalog").
+
+Decisões:
+
+- **"Sem atualização desde", e não "Dados parados desde".** A data da faixa é a da coleta. A do painel e a do rodapé ("Dados de…") são a da publicação do catálogo, quase sempre anterior, e as duas na mesma tela se contradiriam.
+- **O catálogo KEV é uma ligação.** É o que o leitor precisa fazer quando o dado parou.
+- **Sem botão de fechar.** O aviso vale enquanto o dado estiver parado, e guardar a dispensa pediria mais um dado no navegador.
+- **Sem a cor de sinal.** Ela marca a ação de cada falha; a faixa fala do site, não de uma delas.
+
+## Layout de módulos
+
+```text
+.github/
+  dependabot.yml                  + npm, em /hospedagem, mensal
+  lighthouse/
+    celular.json, computador.json limites da medição no ar
+  workflows/
+    publicar.yml                  portão, publicação e medição
+falhaviva/
+  __main__.py                     + `comparar`, `conferir` e `coletar --anotar`
+  erros.py                        + as etapas COMPARACAO e NO_AR
+  rede.py                         + `Visitante`, o cliente do próprio site
+  publicacao/
+    __init__.py
+    comparacao.py                 as páginas que sumiriam
+    no_ar.py                      a conferência do que está no ar
+  paginas/
+    hospedagem.py                 cabeçalhos, exclusões e security.txt
+    enderecos.py                  + caminhos dos arquivos da hospedagem
+    gerador.py                    + os três arquivos no mapa do site
+    moldura.py                    + a faixa e o momento da coleta na marca do preparo
+    interface.py                  + as chaves do aviso
+    estaticos/preparo.js          + a idade do dado
+    estaticos/estilo.css          + a faixa
+  textos/interface.toml           + o aviso, nos dois idiomas
+hospedagem/
+  package.json, package-lock.json o wrangler, com a árvore travada
+  wrangler.json                   domínio, pasta e opções
+docs/publicacao.md                o guia de quem mantém ou faz um fork
+```
+
+## Modelo de dados
+
+`moldura.Site` ganha `coletado_em: datetime` (UTC), do campo que o modelo já tem. O formato do modelo não muda.
+
+- **`rede.Visita`** (dataclass congelada): `status: int`, `cabecalhos: Mapping[str, str]` (nomes em minúsculas), `corpo: bytes`.
+- **`comparacao.Comparacao`**: `no_ar: int`, `sumiram: tuple[str, ...]` (caminhos de página de falha, já conferidos).
+- **`no_ar.Verificacao`**: `nome: str`, `problemas: tuple[str, ...]`, `tentativas: int`.
+
+## Componentes
+
+### Arquivos da hospedagem
+
+`hospedagem.py` monta, a partir da medição (sim ou não) e do momento da coleta:
+
+- **`/_headers`**: a regra `/*` com os cabeçalhos da tabela em "Interfaces", e a `/estaticos/*` com o cache longo. A política vem de `politica.politica`. Um valor com quebra de linha ou acima de 2.000 caracteres é recusado.
+- **`/.assetsignore`**: a marca `.falhaviva`, que a hospedagem não deve receber.
+- **`/.well-known/security.txt`** (RF-14): `Contact`, `Policy`, `Preferred-Languages: pt, en`, `Canonical` e `Expires`, 90 dias depois da coleta.
+
+Os três entram no mapa de `montar_site` como os demais arquivos: são determinísticos e passam pela gravação inteira ou nada.
+
+### Aviso
+
+`moldura.py` põe a faixa em toda página, com a data por extenso, e `data-coleta` (ISO 8601, UTC) na marca do `preparo.js`. O preparo calcula `Date.now() - Date.parse(coleta)` e, acima de 48 horas, acrescenta a classe `parado` ao `<html>`. A folha esconde a faixa e só a mostra com essa classe. Data ilegível dá `NaN`, e relógio anterior à coleta dá negativo: nos dois a comparação é falsa, sem tratamento à parte. A faixa tem `data-nosnippet`, para um buscador não a mostrar como resumo da página.
+
+### Visita ao site
+
+`rede.Visitante` é a segunda saída da rede, sem token, e usa o mesmo `montar_abridor()`. O endereço é fixo no domínio de `enderecos.SITE`; só o caminho entra por parâmetro, e começa por uma barra só. Um status fora do 200 não é falha: é parte da resposta. O corpo tem teto de 2 MB e prazo, e a leitura em blocos é a mesma do `Cliente`, extraída para uma função comum. Uma exceção à parte, `visitar_sem_tls`, monta um abridor só com HTTP para a verificação do redirecionamento (RF-07), e lê apenas o status e o `Location`.
+
+### Comparação
+
+`comparar --site PASTA` lê o mapa do site no ar e o gerado, e extrai os caminhos de página de falha: só os que têm a forma fechada de `caminho_da_falha`, em qualquer idioma, com a CVE conferida. O resto do arquivo é ignorado e nunca é impresso. Se mais de 5 sumirem, falha e lista. Um mapa ausente, com status diferente de 200, sem nenhuma página de falha ou acima do teto é falha, e não "site vazio".
+
+Conta páginas, e não CVEs: assim também pega um idioma inteiro que deixe de ser gerado, por faltar o texto de um verbete.
+
+### Conferência no ar
+
+`conferir --site PASTA` roda a lista de verificações do RF-07 e do RF-08, e imprime uma linha por verificação. Antes, espera o domínio responder (até 5 minutos, de 15 em 15 segundos: o certificado de um domínio novo demora). Um corpo diferente é conferido de novo, num orçamento de 3 minutos dividido por todas; status e cabeçalho errados reprovam na hora. O corpo é comparado com o arquivo da pasta, byte a byte.
+
+| Verificação                                      | O que se espera                                               |
+| ------------------------------------------------ | ------------------------------------------------------------- |
+| Inicial, lista, glossário e a falha mais recente | 200, corpo, cabeçalhos da regra geral e revalidação           |
+| RSS, mapa do site e `security.txt`               | 200, corpo e revalidação                                      |
+| `robots.txt`                                     | 200, e termina com o texto gerado                             |
+| Cada estático                                    | 200, corpo, cabeçalhos e cache longo                          |
+| Endereço que não existe, em cada idioma gerado   | 404, o corpo da página de erro e os cabeçalhos da regra geral |
+| Página sem a barra do fim                        | 307 ou 308, para o endereço canônico                          |
+| `/_headers`, `/.assetsignore` e `/.falhaviva`    | 404                                                           |
+| `http://`                                        | 301 ou 308, para o mesmo endereço em `https`                  |
+
+O `robots.txt` é a única folga: a zona pode pôr um bloco na frente dele. As mensagens nunca repetem o corpo nem um cabeçalho recebido; dizem o nome do cabeçalho e o tamanho do corpo.
+
+### Anotação das pendências
+
+`coletar --anotar` imprime, depois do relatório, uma linha `::warning title=Pendências::` com a contagem de cada tipo que tem alguma, só números e textos fixos. A lista continua no log, onde `_linha` já impede que um dado de fonte seja lido como comando. Sem a opção, nada muda para quem coleta à mão.
+
+### Workflow
+
+| Job        | Depende de | O que faz                                                                      |
+| ---------- | ---------- | ------------------------------------------------------------------------------ |
+| `portao`   |            | os mesmos passos do job `Qualidade` do CI, no mesmo commit                     |
+| `publicar` | `portao`   | no ambiente `producao`; os passos abaixo                                       |
+| `medir`    | `publicar` | Lighthouse no endereço real, celular e desktop; relatório guardado por 14 dias |
+
+Os passos de `publicar`, nesta ordem:
+
+1. Confere que `GA_MEASUREMENT_ID` existe e tem a forma (RF-09).
+2. Baixa o commit, instala o uv e o Python.
+3. Coleta, com o `GITHUB_TOKEN` só no ambiente desse passo, e `--anotar`.
+4. Gera, com o identificador.
+5. Compara com o que está no ar; pulado se a execução à mão pediu `sem-comparacao`.
+6. Confere a ponta: baixa a `main` e compara as pastas que vão ao ar. Se diferem, avisa e pula o resto (RF-04).
+7. Instala o wrangler (`npm ci --ignore-scripts`), sem credencial.
+8. Envia, com `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` só no ambiente desse passo.
+9. Confere no ar.
+
+Todos os jobs só rodam no repositório de origem e na `main`.
+
+## Interfaces
+
+### Comandos
+
+```bash
+python -m falhaviva coletar --saida CAMINHO [--anotar]
+python -m falhaviva comparar --site PASTA
+python -m falhaviva conferir --site PASTA
+```
+
+Códigos: 0 no sucesso, 1 na falha, 2 no argumento errado. Os dois comandos novos usam a rede, e nenhum lê variável de ambiente.
+
+### Cabeçalhos
+
+| Cabeçalho                      | Valor                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `Content-Security-Policy`      | o de `politica.py`                                                                                                        |
+| `Strict-Transport-Security`    | `max-age=31536000`                                                                                                        |
+| `X-Content-Type-Options`       | `nosniff`                                                                                                                 |
+| `Referrer-Policy`              | `no-referrer`                                                                                                             |
+| `Permissions-Policy`           | câmera, microfone, localização, pagamento, USB, Bluetooth, serial, acelerômetro, giroscópio e magnetômetro, todos negados |
+| `Cross-Origin-Opener-Policy`   | `same-origin`                                                                                                             |
+| `Cross-Origin-Resource-Policy` | `same-origin`                                                                                                             |
+| `Cache-Control`, em estáticos  | `public, max-age=31536000, immutable`                                                                                     |
+
+Fora dos estáticos, o `Cache-Control` é o padrão da hospedagem, `public, max-age=0, must-revalidate`: uma regra geral se somaria à dos estáticos na mesma resposta.
+
+### Hospedagem
+
+`hospedagem/wrangler.json`: só arquivos, sem código; `custom_domain` com o domínio de `enderecos.SITE` (um teste confere que são o mesmo); `workers_dev` e `preview_urls` desligados; `observability` desligada; `not_found_handling: "404-page"`, que serve o `404.html` mais próximo e por isso responde no idioma do endereço; `html_handling: "auto-trailing-slash"`.
+
+### Gatilhos e entradas
+
+| Gatilho             | Detalhe                                                                   |
+| ------------------- | ------------------------------------------------------------------------- |
+| `schedule`          | `17 8,20 * * *`, em UTC: 5h17 e 17h17 em Brasília, fora do início da hora |
+| `push` na `main`    | `falhaviva/**`, `hospedagem/**`, `.python-version` e o próprio workflow   |
+| `workflow_dispatch` | `sem-comparacao` (booleano, padrão falso), lido por variável de ambiente  |
+| Concorrência        | um grupo só, sem cancelar o que está em andamento                         |
+
+### Ambiente `producao`
+
+Segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`, variável `GA_MEASUREMENT_ID`, e só a `main` como origem. O token edita Workers e as rotas deles, numa conta e numa zona só.
+
+## ADRs
+
+### ADR-1 — Um workflow à parte, com o portão dentro
+
+**Decisão.** `publicar.yml` dispara por `push` com filtro de caminhos e roda o portão no próprio commit.
+**Alternativas.** (a) `workflow_run` depois do CI. (b) Um job de publicação no `ci.yml`. (c) Consultar pela API se o CI do commit passou.
+**Porquê.** O `workflow_run` não filtra por caminho, e o zizmor o aponta como gatilho perigoso. Dentro do CI, uma coleta que falha deixaria o CI vermelho. Com a consulta à API, o `push` e o CI correriam juntos. Com o portão dentro, a execução agendada também o confere.
+**Trade-off.** Os passos do portão ficam em dois workflows; um teste confere que são os mesmos. Uma falha só da auditoria de dependências ou de workflows, que não vão ao ar, não impede a publicação.
+
+### ADR-2 — A ponta é comparada pelo conteúdo que vai ao ar
+
+**Decisão.** Antes de enviar, comparar com `git diff` as pastas do filtro entre o commit da execução e a ponta da `main`.
+**Alternativas.** (a) Comparar o SHA.
+**Porquê.** Um commit só de documentação muda o SHA e não dispara outra publicação. Com o SHA, ele impediria a anterior, e ninguém publicaria a mudança até a próxima execução agendada.
+**Trade-off.** A lista de caminhos existe no filtro e no passo; um teste confere que são iguais.
+
+### ADR-3 — O wrangler com lock próprio
+
+**Decisão.** `hospedagem/package.json` com a versão exata, `package-lock.json` e `npm ci --ignore-scripts`, atualizados pelo Dependabot com 7 dias de espera, uma vez por mês.
+**Alternativas.** (a) `npx` com versão fixa e a espera de 7 dias na árvore. (b) Falar com a API da Cloudflare em Python. (c) A Action oficial.
+**Porquê.** No mesmo passo em que está a credencial, roda uma árvore de terceiros. O lock a fixa por hash, deixa a mudança visível num pull request e não executa script de instalação. A API de envio tem sessões e lotes, e seria código a manter. A Action instala o wrangler por conta própria.
+**Trade-off.** Um lock e um ecossistema a mais, e alertas do Dependabot sobre a árvore do wrangler.
+
+### ADR-4 — Comparação e conferência em Python
+
+**Decisão.** Dois comandos do pacote, sobre a `rede.py`.
+**Alternativas.** (a) Scripts em Node. (b) `curl` no workflow.
+**Porquê.** O pacote já tem o abridor sem redirecionamento, a leitura com teto e prazo, a forma fechada dos endereços e um servidor de teste. Em `curl`, nada disso teria teste.
+**Trade-off.** A `rede.py` deixa de falar com um endereço só. Cada saída tem o endereço fixo e a sua classe, e só uma leva o token.
+
+### ADR-5 — A comparação usa o mapa do site no ar
+
+**Decisão.** O estado anterior é o que o próprio site publica.
+**Alternativas.** (a) Guardar um artefato da execução anterior. (b) Um número mínimo fixo de itens.
+**Porquê.** O que importa é o endereço que alguém pode ter guardado, e o mapa é essa lista. Um artefato expira e depende da execução anterior. Um mínimo fixo envelhece, e não pega um idioma que some.
+**Trade-off.** Se o site estiver fora do ar, a publicação não sai sozinha: alguém dispara à mão, sem a comparação.
+
+### ADR-6 — O aviso é calculado no navegador
+
+**Decisão.** A página traz o momento da coleta, e o preparo compara com o relógio de quem lê.
+**Alternativas.** (a) Um segundo workflow que republica com o aviso. (b) Código no servidor.
+**Porquê.** O aviso existe para quando a publicação parou: não pode depender dela. O servidor só devolve arquivos (decisão 1 dos requisitos).
+**Trade-off.** Sem script ou com o relógio errado, o aviso pode faltar. A data dos dados continua escrita na página.
+
+### ADR-7 — Conferir depois de enviar, sem desfazer
+
+**Decisão.** Uma diferença no ar deixa a execução vermelha, e o envio fica.
+**Alternativas.** (a) Voltar à versão anterior automaticamente. (b) Enviar a um endereço de pré-visualização e conferir antes.
+**Porquê.** A versão anterior teria os mesmos cabeçalhos ou a mesma zona, e quase toda diferença vem deles. Uma pré-visualização seria outro endereço público, com outra configuração.
+**Trade-off.** Por alguns minutos, uma página errada pode estar no ar; o conteúdo já passou pela conferência da geração.
+
+### ADR-8 — O portão da medição só reprova o que é estável
+
+**Decisão.** Acessibilidade, deslocamento, erros de console e boas práticas são erro; a nota de desempenho é aviso.
+**Alternativas.** (a) Tudo como erro. (b) Tudo como aviso.
+**Porquê.** A nota varia com a máquina da execução, e um vermelho frequente e sem motivo ensinaria a ignorar o vermelho que importa.
+**Trade-off.** Uma queda só da nota precisa ser vista no relatório.
+
+## Impacto no código existente
+
+- **`moldura.Site`** ganha um campo obrigatório: todo teste que monta um muda.
+- **`tests/paginas.py` e as conferências de site** passam a ver três arquivos novos.
+- **`rede.py`**: a leitura do corpo sai do `Cliente` para uma função comum; o comportamento dele não muda.
+- **`preparo.js`** muda a impressão dos estáticos: todos os endereços deles mudam uma vez.
+- **`test_workflows.py`** passa a conferir `publicar.yml`; a regra de concorrência de pull request não o alcança.
+- **Documentação:** README nos dois idiomas, `CLAUDE.md`, `CONTRIBUTING.md`, `docs/stack.md` e `docs/publicacao.md`.
+
+## Estratégia de testes
+
+- **Hospedagem:** os textos inteiros, com e sem medição; a política é a de `politica.py`; valor com quebra de linha ou longo demais é recusado, e o vizinho na forma passa; `Expires` muda com a coleta e só com ela.
+- **Aviso:** no `node --test`, com `Date` injetado: 48 horas exatas (não), um milissegundo depois (sim), data ilegível, ausente e futura (não). Na moldura: em toda página, nos dois idiomas, com a data certa e a ligação. A cada "não", o controle é o mesmo preparo com o relógio adiantado.
+- **Visitante:** com o servidor de teste: 200, 404 e 307 sem seguir, corpo acima do teto, conexão cortada, prazo; nenhum pedido leva `Authorization` (controle: o `Cliente`, no mesmo servidor, leva).
+- **Comparação:** 5 somem (passa), 6 somem (falha), idioma que some, mapa vazio, 500, endereço fora da forma (ignorado, e ausente da saída).
+- **Conferência:** cada linha da tabela com a resposta certa e com uma quebrada; corpo velho que muda na segunda tentativa; orçamento que acaba; domínio que só responde na terceira. O relógio e a espera são injetados.
+- **Anotação:** com e sem pendência; um nome de produto com `::` não aparece na linha.
+- **Workflow:** gatilhos, caminhos iguais no filtro e no passo, portão igual ao do CI, permissões só de leitura, um `secrets.` só no passo que envia, nenhuma expressão dentro de `run:`, versões fixas e domínio igual ao de `enderecos.py`.
+- **Tela:** cada página com o aviso contra a seção "Desenho", a 390 e a 1280 px, nos dois temas, com zero diferença; axe nos dois temas; CLS abaixo de 0,1 com o aviso presente.
+- **No ar:** o site, num navegador real, pelo último critério do RF-17.
+
+Cada guarda é vista falhando: quebra-se a linha, roda-se o teste, desfaz-se.
