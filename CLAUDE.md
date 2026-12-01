@@ -39,6 +39,9 @@ uv run python -m falhaviva gerar --modelo dados/modelo.json --saida site
 # Serve o site gerado: os endereços partem da raiz, e abrir o arquivo direto não funciona
 uv run python -m http.server 8000 --bind 127.0.0.1 -d site
 
+# Compara o site gerado com o que está no ar (usa a rede, sem token)
+uv run python -m falhaviva comparar --site site
+
 # Auditoria dos workflows, como o job `workflows` do CI
 uvx --exclude-newer "7 days" zizmor .github/workflows
 
@@ -60,11 +63,11 @@ A coleta lê uma variável de ambiente, `GITHUB_TOKEN`: um token de leitura do G
     dependency-review.yml     barra dependência vulnerável que o PR acrescenta
     pip-audit.yml             auditoria semanal do lock inteiro
 falhaviva/
-  __main__.py                 os comandos `coletar` e `gerar`: ambiente, relatório e código de saída
+  __main__.py                 os comandos: ambiente, relatório e código de saída
   campos.py                   confere presença, tipo, tamanho e caracteres de um campo
   classificacao.py            decide o que atinge quem programa e levanta as pendências
   coleta.py                   encadeia as etapas, do catálogo ao modelo
-  erros.py                    a falha que derruba a coleta ou a geração, com a etapa
+  erros.py                    a falha que derruba um comando, com a etapa
   explicacao.py               tipos, resumo, ação e suporte de cada item; pendências de texto
   ghsa.py                     lê os avisos do GHSA já baixados
   identificador.py            reconhece identificadores CVE, GHSA e CWE (forma fechada)
@@ -109,6 +112,8 @@ falhaviva/
       medicao.js              liga o banner e a medição à página
       icone.svg               o ícone da aba
       fontes/                 woff2 reduzidas, a OFL e a origem
+  publicacao/
+    comparacao.py             as páginas no ar que deixariam de existir
 dados/                        destino sugerido da coleta, fora do git (gerado)
 site/                         destino sugerido da geração, fora do git (gerado)
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
@@ -158,6 +163,7 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 - ⚠️ Os scripts não têm texto: ele vem da página, em `data-*`, já no idioma.
 - ⚠️ O `gerar` só substitui uma pasta vazia ou com `.falhaviva`: sem essa conferência, ele apagaria o que não é do projeto.
 - ⚠️ Os estáticos ficam em `/estaticos/<impressão>/`: com um endereço fixo, uma página nova usaria um script velho.
+- ⚠️ Mapa do site que não pôde ser lido, cortado ou sem nenhuma falha **para** a publicação: nunca é lido como um site vazio. Dele só sai o endereço conferido por inteiro.
 - ⚠️ O `gtag.js` só é pedido depois do aceite, e toda recusa liga a chave `ga-disable-<identificador>`: só com o consentimento negado, o script já carregado ainda envia.
 - ⚠️ O cookie `cookies-accepted` e os valores dele valem em todo o domínio-pai: não renomear.
 - ⚠️ Linha do relatório com dado de fonte passa por `_linha`: o log do GitHub Actions lê `::` e `##[` como comando.

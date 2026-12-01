@@ -1,10 +1,11 @@
 """
-Comandos do projeto: ``python -m falhaviva coletar`` e ``python -m falhaviva gerar``.
+Comandos do projeto, na forma ``python -m falhaviva COMANDO``.
 
 ``coletar --saida CAMINHO`` lê o token de leitura do GitHub na variável ``GITHUB_TOKEN`` e os textos
 do projeto, coleta, grava o modelo e mostra o relatório. ``gerar --modelo CAMINHO --saida PASTA`` lê
 o modelo gravado e gera o site, sem rede; com a variável ``GA_MEASUREMENT_ID``, as páginas têm
-medição.
+medição. ``comparar --site PASTA`` vê quais páginas de falha que estão no ar não existem no site
+gerado, e falha se forem muitas.
 
 O código de saída é 0 no sucesso, 1 na falha de uma etapa e 2 no argumento errado.
 """
@@ -14,9 +15,10 @@ import os
 import sys
 import time
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+from types import MappingProxyType
 
 from falhaviva.coleta import Coleta, coletar
 from falhaviva.erros import ErroDeColeta, Etapa
@@ -24,7 +26,8 @@ from falhaviva.identificador import eh_identificador_de_medicao
 from falhaviva.kev import ItemKev
 from falhaviva.modelo import gravar
 from falhaviva.paginas.gerador import Geracao, gerar
-from falhaviva.rede import Cliente
+from falhaviva.publicacao.comparacao import Comparacao, comparar
+from falhaviva.rede import Cliente, Visitante
 from falhaviva.tecnologias import Tecnologia
 from falhaviva.textos import carregar_textos, tirar_impressao
 
@@ -35,6 +38,11 @@ from falhaviva.textos import carregar_textos, tirar_impressao
 _VARIAVEL_DO_TOKEN = "GITHUB_TOKEN"  # noqa: S105 - é o nome da variável, não o token
 # Sem ela, o site sai sem medição e sem banner.
 _VARIAVEL_DA_MEDICAO = "GA_MEASUREMENT_ID"
+
+# O nome de cada comando, na mensagem de falha.
+_NOMES: Mapping[str, str] = MappingProxyType(
+    {"coletar": "coleta", "gerar": "geração", "comparar": "comparação"}
+)
 
 _SUCESSO = 0
 _FALHA = 1
@@ -158,6 +166,21 @@ def montar_relatorio_da_geracao(geracao: Geracao) -> str:
     return "\n".join(linhas)
 
 
+def montar_relatorio_da_comparacao(comparacao: Comparacao) -> str:
+    """
+    Monta o relatório de uma comparação.
+
+    Args:
+        comparacao (Comparacao): O resultado da comparação.
+
+    Returns:
+        str: O texto, com quantas páginas de falha estão no ar e quais deixam de existir.
+    """
+    linhas = [f"Páginas de falha no ar: {comparacao.no_ar}"]
+    linhas += _bloco("Deixam de existir", comparacao.sumiram)
+    return "\n".join(linhas)
+
+
 # ---------------------------------------------------------------------------
 # Comandos
 # ---------------------------------------------------------------------------
@@ -213,6 +236,19 @@ def _ler_argumentos(argumentos: Sequence[str] | None) -> argparse.Namespace:
         type=Path,
         metavar="PASTA",
         help="a pasta do site: nova, vazia ou de uma geração anterior, que é substituída",
+    )
+    de_comparar = comandos.add_parser(
+        "comparar",
+        help="compara o site gerado com o que está no ar",
+        description="Falha se muitas páginas de falha que estão no ar não existem no site gerado.",
+        allow_abbrev=False,
+    )
+    de_comparar.add_argument(
+        "--site",
+        required=True,
+        type=Path,
+        metavar="PASTA",
+        help="a pasta que o comando gerar gravou",
     )
     return leitor.parse_args(argumentos)
 
@@ -280,14 +316,17 @@ def main(argumentos: Sequence[str] | None = None) -> int:
         int: O código de saída.
     """
     lidos = _ler_argumentos(argumentos)
-    coletando = lidos.comando == "coletar"
     try:
-        if coletando:
-            relatorio = montar_relatorio(_coletar(lidos.saida))
-        else:
-            relatorio = montar_relatorio_da_geracao(_gerar(lidos.modelo, lidos.saida))
+        match lidos.comando:
+            case "coletar":
+                relatorio = montar_relatorio(_coletar(lidos.saida))
+            case "gerar":
+                relatorio = montar_relatorio_da_geracao(_gerar(lidos.modelo, lidos.saida))
+            case _:
+                visitante = Visitante(relogio=time.monotonic)
+                relatorio = montar_relatorio_da_comparacao(comparar(lidos.site, visitante.visitar))
     except ErroDeColeta as erro:
-        print(f"Falha na {'coleta' if coletando else 'geração'}: {erro}", file=sys.stderr)
+        print(f"Falha na {_NOMES[lidos.comando]}: {erro}", file=sys.stderr)
         return _FALHA
     print(relatorio)
     return _SUCESSO
