@@ -89,18 +89,19 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 7 — Conferência e comando
 
-- [ ] `falhaviva/paginas/conferencia.py`: as regras do design, com o peso. — RF-16, RNF-02, RNF-03, RNF-05, ADR-4
-- [ ] `tests/test_conferencia.py`: cada regra com a página que a viola e a mesma sem a violação, e a contagem de páginas lidas. — RF-21, RNF-03, RNF-05
-- [ ] `falhaviva/paginas/gerador.py`: o encadeamento, os idiomas completos, a pasta marcada e a troca. — RF-01, RF-15, ADR-4, ADR-5
-- [ ] `falhaviva/__main__.py`: o comando `gerar`, a variável da medição e o relatório; `.gitignore`: `site/`. — RF-01, RF-15, RF-17
-- [ ] `tests/test_gerador.py` e `tests/test_comando.py`: o site de teste nos dois idiomas e o sem inglês, o escape de ponta a ponta, o determinismo com outro `PYTHONHASHSEED`, a pasta alheia intacta, a falha em cada passo da troca, e o identificador ausente, inválido e válido. — RF-01, RF-02, RF-15, RF-17, RF-21
-- [ ] Conferência fora da suíte: o site do modelo de 30/11/2026, com o número de páginas, o tempo e o peso anotados. — RF-01, RNF-05
-- [ ] Portão de qualidade.
+- [x] `falhaviva/paginas/conferencia.py`: as regras do design, com o peso. — RF-16, RNF-02, RNF-03, RNF-05, ADR-4
+- [x] `tests/test_conferencia.py`: cada regra com a página que a viola e a mesma sem a violação, e a contagem de páginas lidas. — RF-21, RNF-03, RNF-05
+- [x] `falhaviva/paginas/gerador.py`: o encadeamento, os idiomas completos, a pasta marcada e a troca. — RF-01, RF-15, ADR-4, ADR-5
+- [x] `falhaviva/__main__.py`: o comando `gerar`, a variável da medição e o relatório; `.gitignore`: `site/`. — RF-01, RF-15, RF-17
+- [x] `tests/test_gerador.py` e `tests/test_comando.py`: o site de teste nos dois idiomas e o sem inglês, o escape de ponta a ponta, o determinismo com outro `PYTHONHASHSEED`, a pasta alheia intacta, a falha em cada passo da troca, e o identificador ausente, inválido e válido. — RF-01, RF-02, RF-15, RF-17, RF-21
+- [x] Conferência fora da suíte: o site do modelo de 30/11/2026, com o número de páginas, o tempo e o peso anotados. 104 páginas, 1 segundo e 93.993 bytes na mais pesada. — RF-01, RNF-05
+- [x] Portão de qualidade. Verde: 2674 testes, com 100% de linhas e ramos do pacote.
 
 ## Etapa 8 — Escolha
 
 - [ ] `falhaviva/paginas/estaticos/preparo.js` e `escolha.js`: leitura, limpeza e gravação da escolha, com o armazenamento injetado. — RF-04, RF-05, ADR-2, ADR-3
 - [ ] `falhaviva/paginas/estaticos/painel.js`: botões, contagens, estados vazios, "Limpar", a faixa da lista e o verbete que abre pela âncora. — RF-04, RF-05, RF-10, RF-11
+- [ ] `falhaviva/paginas/conferencia.py`: o módulo que um script importa tem de existir e entra no peso. — RNF-05
 - [ ] `tests/js/escolha.test.js`: código desconhecido, valor adulterado, nenhum código válido, armazenamento ausente e que lança erro, e o controle de cada um; `preparo.js` e `escolha.js` com a mesma resposta para as mesmas entradas. — RF-05, RF-21
 - [ ] `.githooks/pre-commit` e `.github/workflows/ci.yml`: `node --test`, com o `setup-node` por SHA, sem mudar o nome do job; `.github/workflows/codeql.yml`: `javascript-typescript`; `tests/test_workflows.py` acompanha, e confere que há arquivo para o padrão do `node --test`, que termina com sucesso quando não acha nenhum. — RF-21, ADR-2
 - [ ] Seletor marcado, lista filtrada e estados vazios iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. — RF-04, RF-05, RF-11
