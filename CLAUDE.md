@@ -173,7 +173,7 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 - ⚠️ O `gerar` só substitui uma pasta vazia ou com `.falhaviva`: sem essa conferência, ele apagaria o que não é do projeto.
 - ⚠️ Os estáticos ficam em `/estaticos/<impressão>/`: com um endereço fixo, uma página nova usaria um script velho.
 - ⚠️ Mapa do site que não pôde ser lido, cortado ou sem nenhuma falha **para** a publicação: nunca é lido como um site vazio. Dele só sai o endereço conferido por inteiro.
-- ⚠️ A conferência do site no ar nunca repete um corpo nem um cabeçalho recebido, e só um corpo diferente ou uma visita que falha é pedido de novo: código errado reprova na hora.
+- ⚠️ A conferência do site no ar nunca repete um corpo nem um cabeçalho recebido, e só um corpo diferente, um erro do servidor (500 ou mais) ou uma visita que falha é pedido de novo: outro código errado reprova na hora.
 - ⚠️ A credencial da hospedagem só existe no passo que envia: nunca no `env:` de um job, nem num passo que instala.
 - ⚠️ Os caminhos do filtro de `push` do `publicar.yml` e os do passo da ponta são a mesma lista, e o portão dele é o do CI, passo a passo: um teste confere.
 - ⚠️ A linha `::warning` do `coletar --anotar` só leva textos fixos e contagens: é um comando do GitHub Actions, e um dado de fonte seria parte dele.

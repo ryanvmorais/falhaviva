@@ -675,7 +675,7 @@ def test_a_medicao_so_reprova_pelo_que_e_estavel() -> None:
         "errors-in-console": ["error", {"minScore": 1}],
         "cumulative-layout-shift": ["error", {"maxNumericValue": 0.1}],
         "categories:performance": ["warn", {"minScore": 0.9}],
-        "total-byte-weight": ["warn", {"maxNumericValue": 512000}],
+        "total-byte-weight": ["warn", {"maxNumericValue": 204800}],
     }
 
 

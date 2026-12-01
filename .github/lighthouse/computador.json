@@ -73,7 +73,7 @@
         "total-byte-weight": [
           "warn",
           {
-            "maxNumericValue": 512000
+            "maxNumericValue": 204800
           }
         ]
       }

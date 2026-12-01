@@ -328,7 +328,7 @@ def test_os_cabecalhos_sao_os_da_geracao_com_medicao(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("status", [204, 301, 307, 404, 500])
+@pytest.mark.parametrize("status", [204, 301, 307, 404, 499])
 @pytest.mark.parametrize("caminho", _COM_200)
 def test_o_codigo_errado_reprova_na_hora(
     caminho: str, status: int, site: Path, no_ar: _NoAr
@@ -342,7 +342,7 @@ def test_o_codigo_errado_reprova_na_hora(
     assert no_ar.relogio.esperas == []
 
 
-@pytest.mark.parametrize("status", [200, 301, 307, 410, 500])
+@pytest.mark.parametrize("status", [200, 301, 307, 410, 499])
 @pytest.mark.parametrize("caminho", _INEXISTENTES)
 def test_o_endereco_que_nao_existe_so_passa_com_404(
     caminho: str, status: int, site: Path, no_ar: _NoAr
@@ -352,7 +352,7 @@ def test_o_endereco_que_nao_existe_so_passa_com_404(
     assert no_ar.relogio.esperas == []
 
 
-@pytest.mark.parametrize("status", [200, 301, 307, 403, 500])
+@pytest.mark.parametrize("status", [200, 301, 307, 403, 499])
 @pytest.mark.parametrize("caminho", INTERNOS)
 def test_o_arquivo_interno_so_passa_com_404(
     caminho: str, status: int, site: Path, no_ar: _NoAr
@@ -360,6 +360,46 @@ def test_o_arquivo_interno_so_passa_com_404(
     no_ar.mudar(caminho, status=status)
     assert no_ar.conferir(site) == _so(caminho, f"a resposta foi {status}, e não 404")
     assert no_ar.relogio.esperas == []
+
+
+@pytest.mark.parametrize("status", [500, 503, 522])
+@pytest.mark.parametrize("caminho", _ORDEM)
+def test_o_erro_do_servidor_e_pedido_de_novo(
+    caminho: str, status: int, site: Path, no_ar: _NoAr
+) -> None:
+    """Num domínio novo, a borda acha o site num pedido e no seguinte não."""
+    falha = Visita(status, {}, b"")
+    # Na inicial, a primeira visita é a da espera pelo domínio, que já respondeu.
+    antes = [no_ar.certa(caminho)] if caminho == "/" else []
+    no_ar.trocar(caminho, *antes, falha, falha, e_depois=True)
+    assert no_ar.conferir(site) == _so(caminho, tentativas=3)
+    assert no_ar.relogio.esperas == [10.0, 10.0]
+
+
+@pytest.mark.parametrize(
+    ("caminho", "esperado"),
+    [
+        ("/falhas/", "200"),
+        (_INEXISTENTES[0], "404"),
+        ("/falhas", "307 ou 308"),
+        ("/_headers", "404"),
+    ],
+)
+def test_o_erro_do_servidor_que_nao_passa_reprova_no_fim_do_prazo(
+    caminho: str, esperado: str, site: Path, no_ar: _NoAr
+) -> None:
+    no_ar.trocar(caminho, Visita(500, {}, b""))
+    assert no_ar.conferir(site) == _so(
+        caminho, f"a resposta foi 500, e não {esperado}", tentativas=_TENTATIVAS
+    )
+    assert no_ar.relogio.esperas == [10.0] * (_TENTATIVAS - 1)
+
+
+def test_o_erro_do_servidor_com_o_corpo_certo_tambem_e_erro(site: Path, no_ar: _NoAr) -> None:
+    no_ar.mudar("/falhas/", status=500)
+    assert no_ar.conferir(site) == _so(
+        "/falhas/", "a resposta foi 500, e não 200", tentativas=_TENTATIVAS
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -625,7 +665,7 @@ def test_a_pagina_sem_a_barra_leva_a_canonica(
     assert caminho in no_ar.pedidos
 
 
-@pytest.mark.parametrize("status", [200, 301, 302, 303, 404])
+@pytest.mark.parametrize("status", [200, 301, 302, 303, 404, 499])
 @pytest.mark.parametrize(("caminho", "canonico"), _LISTAS)
 def test_a_pagina_sem_a_barra_com_outro_codigo_reprova(
     caminho: str, canonico: str, status: int, site: Path, no_ar: _NoAr
@@ -668,7 +708,15 @@ def test_o_http_leva_ao_mesmo_endereco_em_https(status: int, site: Path, no_ar: 
     assert no_ar.sem_tls == ["/falhas/"]
 
 
-@pytest.mark.parametrize("status", [200, 302, 307, 404])
+def test_o_erro_do_servidor_por_http_reprova_no_fim_do_prazo(site: Path, no_ar: _NoAr) -> None:
+    no_ar.redirecionamento = VisitaSemTLS(522, None)
+    assert no_ar.conferir(site) == _so(
+        _SEM_TLS, "a resposta foi 522, e não 301 ou 308", tentativas=_TENTATIVAS
+    )
+    assert no_ar.sem_tls == ["/falhas/"] * _TENTATIVAS
+
+
+@pytest.mark.parametrize("status", [200, 302, 307, 404, 499])
 def test_o_http_com_outro_codigo_reprova(status: int, site: Path, no_ar: _NoAr) -> None:
     no_ar.redirecionamento = VisitaSemTLS(status, _DESTINO_SEM_TLS)
     assert no_ar.conferir(site) == _so(_SEM_TLS, f"a resposta foi {status}, e não 301 ou 308")
