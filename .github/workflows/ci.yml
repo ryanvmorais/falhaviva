@@ -1,6 +1,6 @@
 # Pipeline de CI (GitHub Actions). Três jobs independentes, cada um espelhando uma parte do portão
 # local (.githooks/pre-commit), para que verde no CI signifique o mesmo que verde na máquina:
-#   qualidade   ruff, black, mypy e pytest no Python do .python-version
+#   qualidade   ruff, black, mypy e pytest no Python do .python-version, e os testes dos scripts
 #   seguranca   pip-audit sobre o uv.lock (CVEs conhecidas no grafo travado)
 #   workflows   zizmor sobre .github/workflows/ (pins, permissões, injeção de expressão)
 #
@@ -63,6 +63,19 @@ jobs:
 
       - name: Pytest
         run: uv run pytest --cov
+
+      - name: Instala o Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Só a versão principal, que o Dependabot não vê: subir à mão quando sair a LTS seguinte.
+          node-version: 26
+          # Não há pacote a guardar: os scripts não têm dependência.
+          package-manager-cache: false
+
+      # Entre aspas: quem expande o padrão é o Node. Sem nenhum arquivo, ele termina com sucesso;
+      # tests/test_workflows.py confere que há.
+      - name: Testes dos scripts (node --test)
+        run: node --test "tests/js/*.test.js"
 
   seguranca:
     name: Segurança (pip-audit)

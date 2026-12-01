@@ -220,4 +220,5 @@ def montar_glossario(modelo: Modelo, site: Site, idioma: Idioma) -> Folha:
             t"<p>{abertura}</p></div></div>{lista}</main>"
         ),
         item_do_menu=Pagina.GLOSSARIO,
+        com_painel=True,
     )

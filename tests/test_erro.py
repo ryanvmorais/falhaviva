@@ -61,6 +61,7 @@ def test_a_folha(idioma: Idioma, titulo: str, descricao: str) -> None:
     assert dict(folha.caminhos) == {Idioma.PT: "/404.html", Idioma.EN: "/en/404.html"}
     # Nenhum item do menu é ela.
     assert folha.item_do_menu is None
+    assert not folha.com_painel
 
 
 def test_com_um_idioma_so_a_folha_nao_cita_o_outro() -> None:

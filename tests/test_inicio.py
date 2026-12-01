@@ -144,6 +144,7 @@ def test_a_folha_em_portugues() -> None:
     )
     assert folha.caminhos == {Idioma.PT: "/", Idioma.EN: "/en/"}
     assert folha.item_do_menu is None
+    assert folha.com_painel
     assert folha.indexar
 
 
@@ -274,7 +275,8 @@ def test_uma_linha_do_registro() -> None:
     frase = "JavaScript: 1 falha na semana de 23 a 29 de novembro, 2 em 26 semanas"
     assert (
         '<div class="linha"><span class="nome" aria-hidden="true">'
-        '<span class="caixa so-com-script"></span>JavaScript</span>'
+        '<span class="caixa so-com-script"><svg aria-hidden="true" width="14" height="14" '
+        'viewBox="0 0 14 14"><path d="M2 7.5L5.5 11L12 3"/></svg></span>JavaScript</span>'
         '<svg class="registro" aria-hidden="true" width="100%" height="44" '
         'viewBox="0 0 520 44" preserveAspectRatio="none">'
         '<rect class="semana" x="500" y="0" width="20" height="44"/>'
@@ -283,7 +285,7 @@ def test_uma_linha_do_registro() -> None:
         '<span class="contagem" aria-hidden="true">1</span>'
         f'<p class="so-para-leitor so-sem-script">{frase}</p>'
         '<button class="so-com-script" type="button" aria-pressed="false" '
-        f'aria-label="{frase}" data-tecnologia="js" data-nome="JavaScript"></button></div>'
+        f'aria-label="{frase}" data-tecnologia="js"></button></div>'
     ) in pagina
 
 

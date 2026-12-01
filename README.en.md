@@ -69,7 +69,7 @@ The summaries and the glossary entries are written in Portuguese for the project
 
 ## Development
 
-The project uses Python 3.15 and [uv](https://docs.astral.sh/uv/). The quality gate runs before every commit through a versioned hook:
+The project uses Python 3.15, [uv](https://docs.astral.sh/uv/) and, for the page script tests, [Node](https://nodejs.org/) 26, with no package to install. The quality gate runs before every commit through a versioned hook:
 
 ```bash
 # Create the environment from uv.lock
@@ -78,7 +78,7 @@ uv sync
 # Enable the pre-commit hook once per clone
 git config core.hooksPath .githooks
 
-# Lint (the hook and the CI run the same four steps, in this order)
+# Lint (the hook and the CI run the same five steps, in this order)
 uv run ruff check .
 
 # Check the formatting
@@ -89,6 +89,9 @@ uv run mypy
 
 # Run the tests with coverage
 uv run pytest --cov
+
+# Run the script tests
+node --test "tests/js/*.test.js"
 ```
 
 Each technology in the stack, and why it was chosen, is in [docs/stack.md](docs/stack.md). Anything non-trivial is specified in [specs/](specs/) before it is built. The code and the documentation are in Portuguese.

@@ -128,13 +128,13 @@ def _linha(linha: Linha, escala: int, interface: Interface) -> Marcado:
     contagens = texto_da_linha(linha, interface)
     return html(
         t'<div class="linha"><span class="nome" aria-hidden="true">'
-        t'<span class="caixa so-com-script"></span>{nome}</span>'
+        t'<span class="caixa so-com-script"><svg aria-hidden="true" width="14" height="14" '
+        t'viewBox="0 0 14 14"><path d="M2 7.5L5.5 11L12 3"/></svg></span>{nome}</span>'
         t"{desenho_da_linha(linha, QUADRO_DA_INICIAL, escala)}"
         t'<span class="contagem" aria-hidden="true">{linha.na_ultima}</span>'
         t'<p class="so-para-leitor so-sem-script">{contagens}</p>'
         t'<button class="so-com-script" type="button" aria-pressed="false" '
-        t'aria-label="{contagens}" data-tecnologia="{linha.tecnologia}" data-nome="{nome}">'
-        t"</button></div>"
+        t'aria-label="{contagens}" data-tecnologia="{linha.tecnologia}"></button></div>'
     )
 
 
@@ -391,4 +391,5 @@ def montar_inicial(modelo: Modelo, site: Site, idioma: Idioma) -> Folha:
             t"{_registro(modelo, site, semanas[0], interface)}"
             t"{_lista(modelo, semanas, interface)}</main>"
         ),
+        com_painel=True,
     )

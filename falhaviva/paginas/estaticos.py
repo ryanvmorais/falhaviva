@@ -1,5 +1,5 @@
 """
-Os arquivos que as páginas carregam: estilo, ícone e fontes, com a licença delas.
+Os arquivos que as páginas carregam: estilo, scripts, ícone e fontes, com a licença delas.
 
 Todos ficam numa pasta cujo nome muda quando o conteúdo de qualquer um muda. Um endereço nunca passa
 a servir outra coisa, e o navegador pode guardá-lo por muito tempo.
@@ -21,6 +21,8 @@ from falhaviva.erros import ErroDeColeta, Etapa
 PASTA = Path(__file__).with_name("estaticos")
 
 ESTILO = "estilo.css"
+PREPARO = "preparo.js"
+PAINEL = "painel.js"
 ICONE = "icone.svg"
 FONTE_DO_TEXTO = "fontes/archivo.woff2"
 FONTE_DO_CODIGO = "fontes/spline-sans-mono.woff2"
@@ -28,6 +30,9 @@ FONTE_DO_CODIGO = "fontes/spline-sans-mono.woff2"
 # Só o que vai ao ar, escrito um a um: um arquivo esquecido na pasta não é publicado.
 ARQUIVOS = (
     ESTILO,
+    PREPARO,
+    "escolha.js",
+    PAINEL,
     ICONE,
     FONTE_DO_TEXTO,
     FONTE_DO_CODIGO,

@@ -136,6 +136,7 @@ def test_a_folha_em_portugues() -> None:
     assert '<h1 class="titulo">Glossário dos tipos de falha explorados</h1>' in str(folha.conteudo)
     assert dict(folha.caminhos) == {Idioma.PT: "/glossario/", Idioma.EN: "/en/glossary/"}
     assert folha.item_do_menu is Pagina.GLOSSARIO
+    assert folha.com_painel
     assert folha.indexar
 
 

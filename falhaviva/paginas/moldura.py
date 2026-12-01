@@ -1,10 +1,11 @@
 """
 O que envolve o conteúdo de toda página: cabeça, cabeçalho, rodapé e banner.
 
-As páginas não têm script nem estilo próprios. Com um idioma só, nenhuma delas cita o outro; sem
-medição, nenhuma tem banner nem "Gerenciar Cookies".
+As páginas não têm script nem estilo escritos nelas. Com um idioma só, nenhuma delas cita o outro;
+sem medição, nenhuma tem banner nem "Gerenciar Cookies".
 """
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
@@ -22,10 +23,20 @@ from falhaviva.paginas.enderecos import (
     caminho,
     endereco,
 )
-from falhaviva.paginas.estaticos import ESTILO, FONTE_DO_CODIGO, FONTE_DO_TEXTO, ICONE, Estaticos
+from falhaviva.paginas.estaticos import (
+    ESTILO,
+    FONTE_DO_CODIGO,
+    FONTE_DO_TEXTO,
+    ICONE,
+    PAINEL,
+    PREPARO,
+    Estaticos,
+)
+from falhaviva.paginas.frases import nome_da_tecnologia
 from falhaviva.paginas.idiomas import ETIQUETAS, NOMES, Idioma
 from falhaviva.paginas.interface import Interface
 from falhaviva.paginas.marcacao import Marcado, html
+from falhaviva.paginas.registro import ORDEM
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -86,6 +97,7 @@ class Folha:
         conteudo (Marcado): O que fica entre o cabeçalho e o rodapé, com o ``<main>``.
         item_do_menu (Pagina | None): O item do menu que é a própria página; ``None`` se nenhum é.
         indexar (bool): Se os buscadores podem guardá-la; só a de erro diz que não.
+        com_painel (bool): Se ela muda com a escolha ou tem um bloco que abre pela âncora.
     """
 
     idioma: Idioma
@@ -95,6 +107,7 @@ class Folha:
     conteudo: Marcado
     item_do_menu: Pagina | None = None
     indexar: bool = True
+    com_painel: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -130,6 +143,32 @@ def _marcas_de_busca(site: Site, folha: Folha) -> list[Marcado]:
     return marcas
 
 
+def _scripts(site: Site, folha: Folha) -> tuple[Marcado, list[Marcado]]:
+    """
+    Monta as marcas dos scripts.
+
+    O preparo é síncrono e vem antes da folha de estilo, que o faria esperar. O painel, um módulo,
+    segura a primeira pintura nos navegadores que o permitem: as contagens já aparecem certas.
+
+    Args:
+        site (Site): O que é igual em todas as páginas.
+        folha (Folha): A página.
+
+    Returns:
+        tuple[Marcado, list[Marcado]]: O preparo, e o painel das páginas que o usam.
+    """
+    interface = site.interfaces[folha.idioma]
+    nomes = {codigo: nome_da_tecnologia(codigo, interface) for codigo in ORDEM}
+    preparo = html(
+        t'<script src="{site.estaticos.caminho(PREPARO)}" '
+        t'data-nomes="{json.dumps(nomes, ensure_ascii=False)}"></script>'
+    )
+    painel = html(
+        t'<script type="module" src="{site.estaticos.caminho(PAINEL)}" blocking="render"></script>'
+    )
+    return preparo, [painel] if folha.com_painel else []
+
+
 def _cabeca(site: Site, folha: Folha) -> Marcado:
     """
     Monta o ``<head>``.
@@ -149,6 +188,7 @@ def _cabeca(site: Site, folha: Folha) -> Marcado:
         )
         for fonte in (FONTE_DO_TEXTO, FONTE_DO_CODIGO)
     ]
+    preparo, painel = _scripts(site, folha)
     return html(
         t'<head><meta charset="utf-8">'
         t'<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -159,8 +199,8 @@ def _cabeca(site: Site, folha: Folha) -> Marcado:
         t'<link rel="icon" type="image/svg+xml" href="{site.estaticos.caminho(ICONE)}">'
         t'<link rel="alternate" type="application/rss+xml" title="FalhaViva" '
         t'href="{caminho(Pagina.RSS, folha.idioma)}">'
-        t"{fontes}"
-        t'<link rel="stylesheet" href="{site.estaticos.caminho(ESTILO)}"></head>'
+        t"{fontes}{preparo}"
+        t'<link rel="stylesheet" href="{site.estaticos.caminho(ESTILO)}">{painel}</head>'
     )
 
 

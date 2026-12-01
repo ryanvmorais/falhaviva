@@ -99,13 +99,13 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 8 — Escolha
 
-- [ ] `falhaviva/paginas/estaticos/preparo.js` e `escolha.js`: leitura, limpeza e gravação da escolha, com o armazenamento injetado. — RF-04, RF-05, ADR-2, ADR-3
-- [ ] `falhaviva/paginas/estaticos/painel.js`: botões, contagens, estados vazios, "Limpar", a faixa da lista e o verbete que abre pela âncora. — RF-04, RF-05, RF-10, RF-11
-- [ ] `falhaviva/paginas/conferencia.py`: o módulo que um script importa tem de existir e entra no peso. — RNF-05
-- [ ] `tests/js/escolha.test.js`: código desconhecido, valor adulterado, nenhum código válido, armazenamento ausente e que lança erro, e o controle de cada um; `preparo.js` e `escolha.js` com a mesma resposta para as mesmas entradas. — RF-05, RF-21
-- [ ] `.githooks/pre-commit` e `.github/workflows/ci.yml`: `node --test`, com o `setup-node` por SHA, sem mudar o nome do job; `.github/workflows/codeql.yml`: `javascript-typescript`; `tests/test_workflows.py` acompanha, e confere que há arquivo para o padrão do `node --test`, que termina com sucesso quando não acha nenhum. — RF-21, ADR-2
-- [ ] Seletor marcado, lista filtrada e estados vazios iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. — RF-04, RF-05, RF-11
-- [ ] Portão de qualidade.
+- [x] `falhaviva/paginas/estaticos/preparo.js` e `escolha.js`: leitura, limpeza e gravação da escolha, com o armazenamento injetado. — RF-04, RF-05, ADR-2, ADR-3
+- [x] `falhaviva/paginas/estaticos/painel.js`: botões, contagens, estados vazios, "Limpar", a faixa da lista e o verbete que abre pela âncora. — RF-04, RF-05, RF-10, RF-11
+- [x] `falhaviva/paginas/conferencia.py`: o módulo que um script importa tem de existir e entra no peso. — RNF-05
+- [x] `tests/js/escolha.test.js`: código desconhecido, valor adulterado, nenhum código válido, armazenamento ausente e que lança erro, e o controle de cada um; `preparo.js` e `escolha.js` com a mesma resposta para as mesmas entradas. — RF-05, RF-21
+- [x] `.githooks/pre-commit` e `.github/workflows/ci.yml`: `node --test`, com o `setup-node` por SHA, sem mudar o nome do job; `.github/workflows/codeql.yml`: `javascript-typescript`; `tests/test_workflows.py` acompanha, e confere que há arquivo para o padrão do `node --test`, que termina com sucesso quando não acha nenhum. — RF-21, ADR-2
+- [x] Seletor marcado, lista filtrada e estados vazios iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. Sem diferença nos 46 pares da etapa. — RF-04, RF-05, RF-11
+- [x] Portão de qualidade. Verde: 2720 testes, com 100% de linhas e ramos do pacote, e 76 no `node --test`.
 
 ## Etapa 9 — Consentimento
 

@@ -5,6 +5,7 @@ Cada ausência ("sem medição não há banner") tem ao lado a página em que a 
 Isolamento: os textos e os arquivos versionados; nada é gravado nem usa a rede.
 """
 
+import json
 from dataclasses import replace
 
 import pytest
@@ -41,6 +42,20 @@ _COMECO = (
     '<meta name="description" content="Todas as falhas.">'
     '<meta name="referrer" content="no-referrer">'
 )
+# O nome de cada tecnologia, na ordem do registro.
+_NOMES = [
+    ("php", "PHP e CMS"),
+    ("python", "Python e IA"),
+    ("js", "JavaScript"),
+    ("java", "Java"),
+    ("dotnet", ".NET"),
+    ("ci", "Repositórios e CI"),
+    ("linux", "Linux"),
+    ("dados", "Bancos de dados"),
+    ("outras", "Outras linguagens"),
+]
+_NA_MARCA = ", ".join(f"&quot;{codigo}&quot;: &quot;{nome}&quot;" for codigo, nome in _NOMES)
+
 _FIM = (
     '<link rel="icon" type="image/svg+xml" href="/estaticos/abc/icone.svg">'
     '<link rel="alternate" type="application/rss+xml" title="FalhaViva" href="/rss.xml">'
@@ -48,8 +63,10 @@ _FIM = (
     'type="font/woff2" crossorigin>'
     '<link rel="preload" href="/estaticos/abc/fontes/spline-sans-mono.woff2" as="font" '
     'type="font/woff2" crossorigin>'
+    f'<script src="/estaticos/abc/preparo.js" data-nomes="{{{_NA_MARCA}}}"></script>'
     '<link rel="stylesheet" href="/estaticos/abc/estilo.css"></head>'
 )
+_PAINEL = '<script type="module" src="/estaticos/abc/painel.js" blocking="render"></script>'
 _CANONICO = '<link rel="canonical" href="https://falhaviva.ryanmorais.com.br/falhas/">'
 _ALTERNATIVAS = (
     '<link rel="alternate" hreflang="pt-BR" '
@@ -158,12 +175,14 @@ def test_recusa_a_pagina_sem_o_caminho_de_um_idioma_gerado() -> None:
 @pytest.mark.parametrize("site", [SITE, _COM_MEDICAO], ids=["sem-medicao", "com-medicao"])
 @pytest.mark.parametrize("folha", [_FOLHA, _EM_INGLES], ids=["pt", "en"])
 def test_nada_inline_e_nada_de_fora(site: Site, folha: Folha) -> None:
-    elementos = _ler(site, folha)
+    elementos = _ler(site, replace(folha, com_painel=True))
     # Controle: a varredura passou pela página inteira.
     assert len(elementos) > 50
     atributos = {nome for e in elementos for nome in e.atributos}
     assert [nome for nome in atributos if nome == "style" or nome.startswith("on")] == []
-    assert [e for e in elementos if e.marca in {"script", "style"}] == []
+    assert [e for e in elementos if e.marca == "style"] == []
+    scripts = [(e.atributos.get("src"), e.texto) for e in elementos if e.marca == "script"]
+    assert scripts == [("/estaticos/abc/preparo.js", ""), ("/estaticos/abc/painel.js", "")]
     carregados = [
         e.atributos["href"]
         for e in elementos
@@ -203,6 +222,20 @@ def test_a_cabeca_em_ingles() -> None:
     # As alternativas são as mesmas nas duas páginas: é o que as faz voltar uma à outra.
     assert _ALTERNATIVAS in cabeca
     assert 'title="FalhaViva" href="/en/rss.xml">' in cabeca
+
+
+def test_o_painel_vem_depois_da_folha_de_estilo_e_so_nas_paginas_que_o_usam() -> None:
+    sem, com = _cabeca(SITE), _cabeca(SITE, replace(_FOLHA, com_painel=True))
+    assert com == sem.replace("</head>", f"{_PAINEL}</head>")
+    assert _PAINEL not in sem
+
+
+def test_o_nome_de_cada_tecnologia_esta_no_idioma_da_pagina() -> None:
+    em_ingles = replace(_EM_INGLES, com_painel=True)
+    [preparo, _] = [e for e in _ler(SITE, em_ingles) if e.marca == "script"]
+    nomes = json.loads(preparo.atributos["data-nomes"] or "")
+    assert list(nomes) == [codigo for codigo, _ in _NOMES]
+    assert (nomes["php"], nomes["outras"]) == ("PHP and CMS", "Other languages")
 
 
 # ---------------------------------------------------------------------------

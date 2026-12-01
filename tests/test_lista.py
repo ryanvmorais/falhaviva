@@ -5,7 +5,6 @@ Cada ausência tem ao lado a página em que a mesma coisa existe. Isolamento: mo
 e os textos versionados da interface; nada lê o relógio.
 """
 
-import json
 from typing import Any
 
 import pytest
@@ -152,6 +151,7 @@ def test_a_folha_em_portugues() -> None:
     )
     assert dict(folha.caminhos) == {Idioma.PT: "/falhas/", Idioma.EN: "/en/flaws/"}
     assert folha.item_do_menu is Pagina.LISTA
+    assert folha.com_painel
     assert folha.indexar
 
 
@@ -649,22 +649,6 @@ def test_a_faixa_traz_os_textos_que_o_script_poe(
     assert [e.atributos.get("aria-live") for e in de_dentro if e.marca == "p"] == ["polite"]
     [ligacao] = [e for e in de_dentro if e.marca == "a"]
     assert (ligacao.texto, ligacao.atributos["href"]) == (mudar, inicial)
-
-
-def test_a_faixa_da_o_nome_de_cada_tecnologia_na_ordem_do_registro() -> None:
-    [faixa] = com_classe(_ler(_item(1)), "faixa")
-    nomes = json.loads(faixa.atributos["data-nomes"] or "")
-    assert list(nomes.items()) == [
-        ("php", "PHP e CMS"),
-        ("python", "Python e IA"),
-        ("js", "JavaScript"),
-        ("java", "Java"),
-        ("dotnet", ".NET"),
-        ("ci", "Repositórios e CI"),
-        ("linux", "Linux"),
-        ("dados", "Bancos de dados"),
-        ("outras", "Outras linguagens"),
-    ]
 
 
 def test_o_unico_botao_esta_na_faixa() -> None:
