@@ -1,5 +1,5 @@
 """
-Erros da coleta e da geração das páginas.
+Erros da coleta, da geração das páginas e da publicação.
 
 Uma falha em qualquer etapa derruba o comando inteiro. A mensagem diz a etapa e o que não passou, e
 nunca repete um valor que a conferência recusou: ele poderia levar caracteres de controle ao
@@ -15,7 +15,7 @@ from enum import StrEnum
 
 class Etapa(StrEnum):
     """
-    Etapa da coleta ou da geração em que a falha aconteceu.
+    Etapa da coleta, da geração ou da publicação em que a falha aconteceu.
 
     Attributes:
         PREPARO (str): Conferência do ambiente e do caminho de saída, antes de qualquer consulta.
@@ -29,6 +29,7 @@ class Etapa(StrEnum):
         MONTAGEM (str): Montagem das páginas, na memória.
         CONFERENCIA (str): Conferência do site montado.
         SITE (str): Gravação do site.
+        COMPARACAO (str): Comparação do site gerado com o que está no ar.
     """
 
     PREPARO = "preparo"
@@ -42,6 +43,7 @@ class Etapa(StrEnum):
     MONTAGEM = "montagem do site"
     CONFERENCIA = "conferência do site"
     SITE = "gravação do site"
+    COMPARACAO = "comparação com o que está no ar"
 
 
 # ---------------------------------------------------------------------------
@@ -51,7 +53,7 @@ class Etapa(StrEnum):
 
 class ErroDeColeta(Exception):
     """
-    Falha que impede a coleta de produzir um modelo, ou a geração de produzir o site.
+    Falha que impede a coleta, a geração ou a publicação de terminar.
 
     Attributes:
         etapa (Etapa): Onde a falha aconteceu.

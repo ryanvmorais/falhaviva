@@ -20,7 +20,12 @@ from pathlib import Path
 import pytest
 
 from falhaviva import __main__ as modulo
-from falhaviva.__main__ import main, montar_relatorio, montar_relatorio_da_geracao
+from falhaviva.__main__ import (
+    main,
+    montar_relatorio,
+    montar_relatorio_da_comparacao,
+    montar_relatorio_da_geracao,
+)
 from falhaviva.classificacao import Motivo, Pendencias
 from falhaviva.coleta import Coleta
 from falhaviva.explicacao import PendenciasDeTexto
@@ -30,6 +35,7 @@ from falhaviva.modelo import Catalogo, Item, Modelo
 from falhaviva.paginas.conferencia import Conferencia
 from falhaviva.paginas.gerador import MARCA, Geracao
 from falhaviva.paginas.idiomas import Idioma
+from falhaviva.publicacao.comparacao import Comparacao
 from falhaviva.tecnologias import Tecnologia
 from falhaviva.textos import carregar_textos
 from tests.construtores import (
@@ -520,6 +526,9 @@ def test_o_token_nao_aparece_na_saida_da_falha(
         pytest.param(["gerar", "--modelo", "modelo.json"], id="gerar-sem-saida"),
         pytest.param(["gerar", "--mod", "m.json", "--saida", "site"], id="gerar-abreviado"),
         pytest.param(["coletar", "--modelo", "m.json", "--saida", "site"], id="modelo-em-coletar"),
+        pytest.param(["comparar"], id="comparar-sem-site"),
+        pytest.param(["comparar", "--sit", "site"], id="comparar-abreviado"),
+        pytest.param(["comparar", "--saida", "site"], id="saida-em-comparar"),
     ],
 )
 def test_o_argumento_errado_encerra_com_2(
@@ -878,4 +887,169 @@ def test_o_relatorio_da_geracao_inteiro() -> None:
         "",
         "Pasta anterior que não pôde ser apagada: 1",
         "- .site.0a.anterior",
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Comparação
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def site(modelo: Path, capsys: pytest.CaptureFixture[str]) -> Path:
+    """
+    Gera o site do modelo mínimo, com uma página de falha, em português.
+
+    Args:
+        modelo (Path): O arquivo do modelo.
+        capsys (pytest.CaptureFixture[str]): Descarta o relatório da geração.
+
+    Returns:
+        Path: A pasta do site.
+    """
+    assert _gerar(modelo) == 0
+    capsys.readouterr()
+    return modelo.with_name("site")
+
+
+def _mapa_no_ar(site: Path, quantas: int) -> bytes:
+    """
+    Monta um mapa no ar, a partir do gerado, com falhas que o gerado não tem.
+
+    Args:
+        site (Path): A pasta do site gerado.
+        quantas (int): Quantas falhas a mais.
+
+    Returns:
+        bytes: O mapa.
+    """
+    endereco = "https://falhaviva.ryanmorais.com.br/falhas/CVE-2026-2000"
+    a_mais = "".join(f"<url><loc>{endereco}{n}/</loc></url>" for n in range(quantas))
+    gerado = (site / "sitemap.xml").read_bytes()
+    return gerado.replace(b"</urlset>", f"{a_mais}</urlset>".encode())
+
+
+def _comparar(site: Path) -> int:
+    """
+    Roda o comando de comparação.
+
+    Args:
+        site (Path): A pasta do site gerado.
+
+    Returns:
+        int: O código de saída.
+    """
+    return main(["comparar", "--site", str(site)])
+
+
+def test_compara_e_mostra_o_relatorio(
+    site: Path,
+    servidor: Servidor,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """O token do ambiente não vai ao site, e a comparação não precisa dele."""
+    servidor.roteirizar(*[resposta(_mapa_no_ar(site, 0))] * 2)
+    assert _comparar(site) == 0
+    monkeypatch.delenv("GITHUB_TOKEN")
+    assert _comparar(site) == 0
+    impresso = capsys.readouterr()
+    assert impresso.out == "Páginas de falha no ar: 1\n\nDeixam de existir: 0\n" * 2
+    assert impresso.err == ""
+    assert [(pedido.host, pedido.linha) for pedido in servidor.pedidos] == [
+        ("falhaviva.ryanmorais.com.br", "GET /sitemap.xml HTTP/1.1")
+    ] * 2
+    assert "authorization" not in servidor.pedidos[0].cabecalhos
+
+
+def test_a_comparacao_no_limite_diz_o_que_some(
+    site: Path, servidor: Servidor, capsys: pytest.CaptureFixture[str]
+) -> None:
+    servidor.roteirizar(resposta(_mapa_no_ar(site, 5)))
+    assert _comparar(site) == 0
+    impresso = capsys.readouterr()
+    assert impresso.out.splitlines() == [
+        "Páginas de falha no ar: 6",
+        "",
+        "Deixam de existir: 5",
+        *(f"- /falhas/CVE-2026-2000{n}/" for n in range(5)),
+    ]
+    assert impresso.err == ""
+
+
+def test_a_comparacao_acima_do_limite_e_falha(
+    site: Path, servidor: Servidor, capsys: pytest.CaptureFixture[str]
+) -> None:
+    servidor.roteirizar(resposta(_mapa_no_ar(site, 6)))
+    assert _comparar(site) == 1
+    impresso = capsys.readouterr()
+    assert impresso.out == ""
+    assert impresso.err.splitlines() == [
+        "Falha na comparação: comparação com o que está no ar: "
+        "6 páginas de falha deixariam de existir, e o limite é 5:",
+        *(f"- /falhas/CVE-2026-2000{n}/" for n in range(6)),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("conexao", "motivo"),
+    [
+        pytest.param(resposta(status=404), "a resposta foi 404", id="ausente"),
+        pytest.param(resposta(status=500), "a resposta foi 500", id="erro"),
+        pytest.param(
+            resposta(status=307, Location="https://exemplo.com/"),
+            "a resposta foi 307",
+            id="redirecionamento",
+        ),
+        pytest.param(resposta(declarado=2_000_001), "a resposta passa de 2000000 bytes", id="teto"),
+        pytest.param(ConnectionResetError(), "a conexão foi interrompida", id="conexao"),
+        pytest.param(TimeoutError(), "o tempo esgotou", id="tempo"),
+    ],
+)
+def test_o_mapa_que_nao_vem_e_falha(
+    conexao: Conexao | bytes,
+    motivo: str,
+    site: Path,
+    servidor: Servidor,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Na primeira vez: o roteiro só tem uma conexão."""
+    servidor.roteirizar(conexao)
+    assert _comparar(site) == 1
+    impresso = capsys.readouterr()
+    assert impresso.out == ""
+    assert impresso.err == (
+        "Falha na comparação: comparação com o que está no ar: "
+        f"o mapa no ar não pode ser lido: {motivo}\n"
+    )
+    assert len(servidor.pedidos) == 1
+
+
+def test_o_prazo_da_comparacao_usa_o_relogio_que_nao_volta(
+    site: Path,
+    servidor: Servidor,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    instantes = [0.0]
+    monkeypatch.setattr(time, "monotonic", lambda: instantes[0])
+
+    def passar() -> None:
+        instantes[0] += 30.5
+
+    no_ar = resposta(_mapa_no_ar(site, 0))
+    servidor.roteirizar([passar, no_ar], no_ar)
+    assert _comparar(site) == 1
+    assert capsys.readouterr().err.endswith(": o tempo esgotou\n")
+    assert _comparar(site) == 0
+
+
+def test_o_relatorio_da_comparacao_inteiro() -> None:
+    comparacao = Comparacao(214, ("/falhas/CVE-2026-20002/", "/en/flaws/CVE-2026-20002/"))
+    assert montar_relatorio_da_comparacao(comparacao).splitlines() == [
+        "Páginas de falha no ar: 214",
+        "",
+        "Deixam de existir: 2",
+        "- /falhas/CVE-2026-20002/",
+        "- /en/flaws/CVE-2026-20002/",
     ]
