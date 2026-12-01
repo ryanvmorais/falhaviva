@@ -160,6 +160,7 @@ def montar_site(
     site = Site(
         {idioma: interfaces[idioma] for idioma in idiomas_completos(modelo)},
         data_em_utc(modelo.catalogo.publicado_em),
+        modelo.coletado_em,
         estaticos,
         medicao,
     )

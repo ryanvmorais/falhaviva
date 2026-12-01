@@ -2,8 +2,8 @@
  * @file Testes do núcleo da escolha e do preparo da página.
  *
  * O armazenamento é um dublê que guarda, que não existe ou que lança erro num dos passos. O
- * preparo, que não é um módulo, roda numa máquina virtual com o documento falso, e responde igual
- * ao núcleo.
+ * preparo, que não é um módulo, roda numa máquina virtual com o documento e o relógio falsos, e
+ * responde igual ao núcleo.
  * Nada usa navegador nem rede.
  */
 
@@ -28,6 +28,12 @@ import {
 const CODIGOS = ["php", "js", "ci"];
 
 const CHAVE = "falhaviva-escolha";
+
+// O momento da coleta, na forma que a página traz, e o mesmo em milissegundos.
+const COLETADO_EM = "2026-11-30T19:44:22.411Z";
+const COLETA = Date.UTC(2026, 10, 30, 19, 44, 22, 411);
+
+const HORA = 60 * 60 * 1000;
 
 const PREPARO = readFileSync(
   new URL("../../falhaviva/paginas/estaticos/preparo.js", import.meta.url),
@@ -102,12 +108,15 @@ const QUEBRADOS = [
 ];
 
 /**
- * Roda o preparo da página com um documento falso.
+ * Roda o preparo da página com um documento e um relógio falsos.
  *
  * @param {() => unknown} obter - Dá o armazenamento.
+ * @param {number} [agora=COLETA] - O que o relógio diz, em milissegundos.
+ * @param {string | null} [coleta=COLETADO_EM] - O momento da coleta, como a página o traz; ``null``
+ *   numa página sem ele.
  * @returns {{ classes: string[], dataset: Record<string, string> }} O que ele pôs no ``<html>``.
  */
-const preparar = (obter) => {
+const preparar = (obter, agora = COLETA, coleta = COLETADO_EM) => {
   /** @type {string[]} */
   const classes = [];
   /** @type {Record<string, string>} */
@@ -119,8 +128,11 @@ const preparar = (obter) => {
         classList: { add: (/** @type {string} */ classe) => classes.push(classe) },
         dataset,
       },
-      currentScript: { dataset: { nomes: JSON.stringify(nomes) } },
+      currentScript: {
+        dataset: { nomes: JSON.stringify(nomes), ...(coleta === null ? {} : { coleta }) },
+      },
     },
+    Date: { now: () => agora, parse: Date.parse },
   };
   // Como no navegador: é só de o citar que o erro pode vir.
   Object.defineProperty(contexto, "localStorage", { get: obter });
@@ -171,6 +183,55 @@ describe("preparo: a mesma resposta do núcleo", () => {
       assert.deepEqual(preparar(obter), { classes: ["com-script"], dataset: {} });
     });
   }
+});
+
+// ---------------------------------------------------------------------------
+// AVISO DE DADO PARADO
+// ---------------------------------------------------------------------------
+
+describe("preparo: o aviso de dado parado", () => {
+  /** @type {[string, number, boolean][]} */
+  const relogios = [
+    ["no momento da coleta", COLETA, false],
+    ["com 48 horas exatas", COLETA + 48 * HORA, false],
+    ["com 48 horas e um milissegundo", COLETA + 48 * HORA + 1, true],
+    ["com o relógio um ano adiantado", COLETA + 365 * 24 * HORA, true],
+    ["com o relógio um ano atrasado", COLETA - 365 * 24 * HORA, false],
+  ];
+  for (const [caso, agora, parado] of relogios) {
+    it(caso, () => {
+      const { classes } = preparar(emMemoria().obter, agora);
+      assert.deepEqual(classes, parado ? ["com-script", "parado"] : ["com-script"]);
+    });
+  }
+
+  /** @type {[string, string | null][]} */
+  const datas = [
+    ["ausente", null],
+    ["vazia", ""],
+    ["ilegível", "ontem"],
+    ["com um mês que não existe", "2026-13-30T19:44:22.411Z"],
+    ["futura", "2126-11-30T19:44:22.411Z"],
+  ];
+  for (const [caso, coleta] of datas) {
+    it(`data ${caso}: sem aviso, e a escolha vale`, () => {
+      const adiantado = COLETA + 365 * 24 * HORA;
+      const { obter } = emMemoria("js");
+      assert.deepEqual(preparar(obter, adiantado, coleta), {
+        classes: ["com-script"],
+        dataset: { escolha: "js" },
+      });
+      // Controle: no mesmo relógio, a data legível dá o aviso.
+      assert.deepEqual(preparar(obter, adiantado), {
+        classes: ["com-script", "parado"],
+        dataset: { escolha: "js" },
+      });
+    });
+  }
+
+  it("sem armazenamento, o aviso aparece igual", () => {
+    assert.deepEqual(preparar(lancar, COLETA + 49 * HORA).classes, ["com-script", "parado"]);
+  });
 });
 
 // ---------------------------------------------------------------------------

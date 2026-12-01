@@ -1,5 +1,5 @@
 """
-Testes da moldura: cabeça, cabeçalho, rodapé e banner.
+Testes da moldura: cabeça, cabeçalho, aviso, rodapé e banner.
 
 Cada ausência ("sem medição não há banner") tem ao lado a página em que a mesma coisa existe.
 Isolamento: os textos e os arquivos versionados; nada é gravado nem usa a rede.
@@ -7,6 +7,7 @@ Isolamento: os textos e os arquivos versionados; nada é gravado nem usa a rede.
 
 import json
 from dataclasses import replace
+from datetime import UTC, datetime
 
 import pytest
 
@@ -63,7 +64,8 @@ _FIM = (
     'type="font/woff2" crossorigin>'
     '<link rel="preload" href="/estaticos/abc/fontes/spline-sans-mono.woff2" as="font" '
     'type="font/woff2" crossorigin>'
-    f'<script src="/estaticos/abc/preparo.js" data-nomes="{{{_NA_MARCA}}}"></script>'
+    f'<script src="/estaticos/abc/preparo.js" data-nomes="{{{_NA_MARCA}}}" '
+    'data-coleta="2026-11-30T09:08:07.654Z"></script>'
     '<link rel="stylesheet" href="/estaticos/abc/estilo.css"></head>'
 )
 _PAINEL = '<script type="module" src="/estaticos/abc/painel.js" blocking="render"></script>'
@@ -138,7 +140,7 @@ def _cabeca(site: Site, folha: Folha = _FOLHA) -> str:
 
 def test_a_ordem_da_pagina() -> None:
     no_corpo = [e.marca for e in _ler(_COM_MEDICAO) if e.dentro_de == ("html", "body")]
-    assert no_corpo == ["section", "header", "main", "footer"]
+    assert no_corpo == ["section", "header", "div", "main", "footer"]
     assert str(emoldurar(SITE, _FOLHA)).startswith("<!doctype html><html lang=")
 
 
@@ -148,7 +150,7 @@ def test_o_idioma_da_pagina() -> None:
 
 
 def test_o_conteudo_entra_como_esta() -> None:
-    assert "</header><main><h1>Conteúdo</h1></main><footer" in str(emoldurar(SITE, _FOLHA))
+    assert "</p></div><main><h1>Conteúdo</h1></main><footer" in str(emoldurar(SITE, _FOLHA))
 
 
 def test_o_titulo_e_a_descricao_sao_escapados() -> None:
@@ -199,7 +201,7 @@ def test_nada_inline_e_nada_de_fora(site: Site, modulos: list[str], folha: Folha
 
 def test_nenhuma_ligacao_abre_outra_janela() -> None:
     ligacoes = [e for e in _ler(_COM_MEDICAO) if e.marca == "a"]
-    assert len(ligacoes) == 16
+    assert len(ligacoes) == 17
     assert [e for e in ligacoes if "target" in e.atributos] == []
 
 
@@ -310,6 +312,57 @@ def test_o_item_do_menu_da_propria_pagina(item: Pagina | None, atuais: list[str]
     assert marcados == atuais
     nao = [e.texto for e in elementos if e.atributos.get("aria-current") == "false"]
     assert sorted([*marcados, *nao]) == ["Glossário", "Todas"]
+
+
+# ---------------------------------------------------------------------------
+# Aviso de dado parado
+# ---------------------------------------------------------------------------
+
+
+def test_a_faixa_do_aviso() -> None:
+    """O papel diz que é um aviso, e o ``data-nosnippet`` o tira do resumo dos buscadores."""
+    [faixa] = [e for e in _ler(SITE) if e.dentro_de == ("html", "body") and e.marca == "div"]
+    assert faixa.atributos == {"class": "dado-parado", "role": "status", "data-nosnippet": None}
+
+
+@pytest.mark.parametrize(
+    ("folha", "negrito", "resto", "ligacao"),
+    [
+        (
+            _FOLHA,
+            "Sem atualização desde 30 de novembro de 2026.",
+            "A coleta automática não está funcionando, e falhas mais novas podem não aparecer "
+            "aqui. Consulte também o catálogo KEV, da CISA.",
+            "catálogo KEV",
+        ),
+        (
+            _EM_INGLES,
+            "Not updated since November 30, 2026.",
+            "The automatic collection is not running, and newer flaws may be missing here. Check "
+            "the CISA KEV catalog as well.",
+            "CISA KEV catalog",
+        ),
+    ],
+    ids=["pt", "en"],
+)
+def test_o_texto_do_aviso(folha: Folha, negrito: str, resto: str, ligacao: str) -> None:
+    no_aviso = [e for e in _ler(SITE, folha) if e.dentro_de[:3] == ("html", "body", "div")]
+    assert [(e.marca, e.texto) for e in no_aviso] == [
+        ("p", f"{negrito} {resto}"),
+        ("strong", negrito),
+        ("a", ligacao),
+    ]
+    kev = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    assert no_aviso[-1].atributos == {"href": kev}
+
+
+def test_a_data_do_aviso_e_a_da_coleta_em_utc() -> None:
+    """A do rodapé é outra: a da publicação do catálogo."""
+    site = replace(SITE, coletado_em=datetime(2026, 12, 1, 0, 30, tzinfo=UTC))
+    pagina = str(emoldurar(site, _FOLHA))
+    assert 'data-coleta="2026-12-01T00:30:00.000Z"' in pagina
+    assert "<strong>Sem atualização desde 1º de dezembro de 2026.</strong>" in pagina
+    assert "<dd>27 de novembro de 2026</dd>" in pagina
 
 
 # ---------------------------------------------------------------------------

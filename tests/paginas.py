@@ -6,7 +6,7 @@ A leitura falha com marca que não fecha, e por isso todo teste que a usa també
 
 from collections.abc import Mapping
 from dataclasses import replace
-from datetime import date
+from datetime import UTC, date, datetime
 from html.parser import HTMLParser
 from types import MappingProxyType
 from typing import Final, override
@@ -40,7 +40,12 @@ _ARQUIVOS: Mapping[str, bytes] = MappingProxyType(
 )
 
 # Os dois idiomas, sem medição; e o mesmo site com um idioma só.
-SITE = Site(INTERFACES, date(2026, 11, 27), Estaticos(_ARQUIVOS, "abc"))
+SITE = Site(
+    INTERFACES,
+    date(2026, 11, 27),
+    datetime(2026, 11, 30, 9, 8, 7, 654_000, tzinfo=UTC),
+    Estaticos(_ARQUIVOS, "abc"),
+)
 SO_PORTUGUES = replace(SITE, interfaces={Idioma.PT: INTERFACES[Idioma.PT]})
 
 # Os elementos sem marca de fechamento que as páginas usam.

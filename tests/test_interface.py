@@ -519,6 +519,30 @@ def test_recusa_os_textos_de_um_idioma_a_que_falta_verbete() -> None:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    ("idioma", "partes"),
+    [
+        (Idioma.PT, ("Consulte também o ", ", da CISA.")),
+        (Idioma.EN, ("Check the ", " as well.")),
+    ],
+)
+def test_o_que_um_texto_tem_em_volta_do_campo(idioma: Idioma, partes: tuple[str, str]) -> None:
+    assert carregar_interface()[idioma].em_volta("parado.consulte", "kev") == partes
+
+
+@pytest.mark.parametrize(
+    "texto", ["sem campo", "{outro}", "{kev} e {outro}", "{outro} e {kev}", "{kev} e {kev}"]
+)
+def test_recusa_o_texto_em_que_o_campo_nao_e_o_unico(texto: str) -> None:
+    def em_volta(texto: str) -> tuple[str, str]:
+        return Interface(Idioma.PT, {"parado.consulte": texto}).em_volta("parado.consulte", "kev")
+
+    with pytest.raises(ValueError, match=r"^parado\.consulte: o campo não é o único do texto$"):
+        em_volta(texto)
+    # Controle: com o campo uma vez só, dá o que há em volta.
+    assert em_volta("antes {kev} depois") == ("antes ", " depois")
+
+
 def test_as_formas_de_um_plural_deixam_a_quantidade_por_preencher() -> None:
     portugues = carregar_interface()[Idioma.PT]
     assert portugues.formas("resposta.total", tecnologias="PHP", semanas=26) == (

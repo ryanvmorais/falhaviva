@@ -1,6 +1,6 @@
 ---
 feature: Publicação agendada, com cabeçalhos, conferência no ar e aviso de dado velho
-status: aprovado
+status: em andamento
 date: 2026-12-01
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -273,3 +273,16 @@ Segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`, variável `GA_MEASURE
 - **No ar:** o site, num navegador real, pelo último critério do RF-17.
 
 Cada guarda é vista falhando: quebra-se a linha, roda-se o teste, desfaz-se.
+
+## Desvios
+
+1. **Altura da faixa (Desenho):** os 73 px a 1280 px são os do português. Em inglês, o texto cabe em uma linha, e a faixa tem 49 px, como no desenho. A 390 px, são 121 px nos dois idiomas.
+2. **Ligação no meio do texto (RF-11):** `Interface` ganha `em_volta`, que dá o que um texto tem antes e depois do único campo dele. Um pedaço de texto não pode começar por espaço no arquivo, e o inglês tem palavras depois da ligação.
+3. **Testes (RF-17):** a regra da folha é conferida em `test_estaticos.py`, e o que o preparo lê da marca dele, em `test_scripts.py`. O `data-nosnippet` é o único atributo de dados que nenhum script lê.
+
+## Notas de implementação
+
+- **Etapa 1:** 38 sabotagens no Python, nos textos e na folha e 12 em `preparo.js`, todas vistas falhando. Os testes novos foram vistos falhando, por caso.
+- **Desenho:** a faixa em 40 pares (as cinco páginas em português e quatro em inglês, 390 e 1280 px, dois temas, e o foco na ligação), sem diferença nela. Nos pares do glossário em português a 390 px, a única é a quebra de "Script injetado na página (XSS)", já registrada e aceita na spec 003. Um controle com três valores trocados na folha foi acusado. Sem o aviso, os pares da spec 003 continuam como estavam: 142 com o banner fechado e 16 com ele aberto.
+- **Navegador:** 467 conferências sem erro, com o preparo de verdade e o momento da coleta trocado na resposta. Em dez páginas, de 320 a 1280 px e nos dois temas, a faixa aparece, o axe não acha nada, nada rola para o lado e o deslocamento fica abaixo de 0,1. Com 47 horas, data futura, ilegível ou ausente e sem script, ela não aparece nem na árvore de acessibilidade, e o rodapé continua com a data. Com o banner aberto em cinco telas, de 320 × 256 a 1280 × 900, a ligação da faixa e o fim da página não ficam cobertos. No alto contraste, texto, borda e sublinhado usam as cores do sistema.
+- **Peso (RNF-05 da spec 003):** com medição e só em português, a página mais pesada continua a lista, com 105.517 bytes.
