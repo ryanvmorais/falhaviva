@@ -284,6 +284,9 @@ Cada guarda é vista falhando: quebra-se a linha, roda-se o teste, desfaz-se.
 6. **Visita por HTTP (RF-07):** `visitar_sem_tls` devolve um tipo próprio, `VisitaSemTLS` (`status` e `destino`), e não uma `Visita` com o corpo vazio: quem a lê não confunde "não li" com "veio vazio".
 7. **Visita que falha (RF-08):** conexão cortada, prazo, teto e certificado levantam `ErroDeVisita`, sem etapa e sem nova tentativa. A etapa e a insistência são da comparação e da conferência, que sabem se adianta repetir.
 8. **Caminho (RF-08):** além da barra única no começo, o caminho tem forma fechada (letras, números, `.`, `_` e `-` entre barras simples). Consulta, âncora, barra dupla e qualquer outro caractere são recusados antes do pedido.
+9. **Mapa que não serve (RF-05):** as recusas valem para os dois mapas, o do ar e o gerado, e há mais uma: o mapa que não termina em `</urlset>`. Uma conexão sem tamanho declarado pode acabar no meio, e um mapa cortado pareceria um site menor. O gerado é lido antes da rede.
+10. **Insistência (RF-05):** a comparação pede o mapa uma vez só. Uma falha passageira para a publicação sem mudar nada no ar, e a coleta seguinte é no mesmo dia.
+11. **Etapa (RF-05):** `erros.py` ganha só `COMPARACAO` nesta etapa; `NO_AR` chega com quem a usa, na etapa 5.
 
 ## Notas de implementação
 
@@ -293,3 +296,4 @@ Cada guarda é vista falhando: quebra-se a linha, roda-se o teste, desfaz-se.
 - **Peso (RNF-05 da spec 003):** com medição e só em português, a página mais pesada continua a lista, com 105.517 bytes.
 - **Etapa 2:** 44 sabotagens, todas vistas falhando; todo teste novo falhou em pelo menos uma. O `.assetsignore` só precisa da marca: no código do wrangler, o `_headers` e o próprio `.assetsignore` já ficam de fora, e a pasta `.well-known` não. Com medição, a maior linha do `_headers` tem 377 caracteres.
 - **Etapa 3:** 78 sabotagens, todas vistas falhando; todo teste novo falhou em pelo menos uma. Uma passou na primeira rodada, a da ordem dos valores de um cabeçalho repetido, e o teste foi corrigido. O corpo de um 404 chega dentro de um `HTTPError`, que fecha a resposta ao ser descartado: ele é lido antes, na função que as três saídas usam. Um cabeçalho repetido vale por todos os valores dele, para uma segunda política não passar despercebida.
+- **Etapa 4:** 66 sabotagens; 63 vistas falhando e 3 equivalentes, em que outra conferência já recusa o mesmo endereço (a barra a mais no fim, o espaço dentro do `<loc>` e a volta do endereço só pelo final). Todo teste novo falhou em pelo menos uma. O mapa é lido por expressão regular, sobre os bytes, e não por um leitor de XML: só interessa o `<loc>` em ASCII visível, e cada endereço é conferido pela volta, da CVE ao endereço inteiro.

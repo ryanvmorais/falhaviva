@@ -52,10 +52,10 @@ Cada etapa é um pull request. Até a etapa 5 nada é publicado: são funções 
 
 ## Etapa 4 — Comparação com o que está no ar
 
-- [ ] `falhaviva/erros.py` e `falhaviva/publicacao/comparacao.py`: os caminhos de falha dos dois mapas, com a forma fechada, e o limite de 5. — RF-05, ADR-5
-- [ ] `falhaviva/__main__.py`: o comando `comparar`, com o relatório. — RF-05
-- [ ] `tests/test_comparacao.py` e `tests/test_comando.py`: 5 e 6 páginas, um idioma que some, mapa vazio, ausente, com outro status e acima do teto, e um endereço hostil que não aparece na saída. — RF-05, RF-17
-- [ ] Portão de qualidade.
+- [x] `falhaviva/erros.py` e `falhaviva/publicacao/comparacao.py`: os caminhos de falha dos dois mapas, com a forma fechada, e o limite de 5. — RF-05, ADR-5
+- [x] `falhaviva/__main__.py`: o comando `comparar`, com o relatório. — RF-05
+- [x] `tests/test_comparacao.py` e `tests/test_comando.py`: 5 e 6 páginas, um idioma que some, mapa vazio, ausente, com outro status e acima do teto, e um endereço hostil que não aparece na saída. — RF-05, RF-17
+- [x] Portão de qualidade: 2.972 testes do pytest e 151 do `node --test`, todos passando.
 
 ## Etapa 5 — Conferência no ar e anotação
 
