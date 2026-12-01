@@ -9,13 +9,14 @@
  *   2. Cores e tamanhos
  *   3. Base
  *   4. Moldura: cabeçalho, rodapé e banner
- *   5. Escolha de tecnologias
- *   6. Alto contraste e movimento reduzido
+ *   5. Páginas: o que é de cada uma
+ *   6. Escolha de tecnologias
+ *   7. Alto contraste e movimento reduzido
  */
 
 /* A ordem das camadas é a das seções. A escolha vem depois do que ela esconde: é isso que o
    revert-layer dela precisa. */
-@layer base, moldura, escolha, ajustes;
+@layer base, moldura, paginas, escolha, ajustes;
 
 
 /* 1. Fontes
@@ -50,6 +51,7 @@
   --linha: #B7C4B8;
   --sinal: #A80F45;
   --texto-do-sinal: #FFFFFF;
+  --realce: #D6DFD2;
   --tambor: #171C19;
   --texto-do-tambor: #EDF2EA;
   --apoio-do-tambor: #AAB8AD;
@@ -60,6 +62,7 @@
   --letra-titulo: 46px;
   --letra-destaque: 30px;
   --letra-bloco: 22px;
+  --letra-cve: 22px;
   --letra-abertura: 18px;
   --letra-nome: 18px;
   --letra-corpo: 16px;
@@ -68,6 +71,7 @@
 
   --margem: 40px;
   --coluna: 1160px;
+  --coluna-do-nome: 184px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -78,6 +82,7 @@
     --linha: #37453D;
     --sinal: #FF7A9F;
     --texto-do-sinal: #111815;
+    --realce: #1E2924;
     --tambor: #060907;
     --texto-do-tambor: #EDF2EA;
     --apoio-do-tambor: #A7B5AA;
@@ -92,9 +97,16 @@
     --letra-titulo: 30px;
     --letra-destaque: 24px;
     --letra-bloco: 20px;
+    --letra-cve: 18px;
     --letra-abertura: 16px;
 
     --margem: 16px;
+    --coluna-do-nome: 132px;
+  }
+
+  /* Os nomes em inglês são mais compridos. */
+  :root:lang(en) {
+    --coluna-do-nome: 144px;
   }
 }
 
@@ -132,8 +144,9 @@
   }
 
   /* `.com-script` é posta no <html> por preparo.js: sem script, o que depende dele não aparece
-     (RF-06). */
-  html:not(.com-script) .so-com-script {
+     (RF-06), e o que ele substitui só aparece na falta dele. */
+  html:not(.com-script) .so-com-script,
+  html.com-script .so-sem-script {
     display: none !important;
   }
 }
@@ -428,7 +441,626 @@
 }
 
 
-/* 5. Escolha de tecnologias (RF-04, ADR-3)
+/* 5. Páginas: o que é de cada uma (RF-03, RF-04, RF-07) */
+@layer paginas {
+  /* 1. Partes comuns */
+  main h1,
+  main h2,
+  main h3,
+  main h4,
+  main p,
+  main ul,
+  main ol,
+  main dl,
+  main dd {
+    margin: 0;
+  }
+
+  .titulo {
+    font-size: var(--letra-titulo);
+    font-weight: 750;
+    font-stretch: 112%;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+
+  .destaque {
+    font-size: var(--letra-destaque);
+    font-weight: 750;
+    font-stretch: 112%;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+
+  .bloco {
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--tinta);
+    font-size: var(--letra-bloco);
+    font-weight: 700;
+  }
+
+  .apoio {
+    color: var(--apoio);
+  }
+
+  .sinal {
+    color: var(--sinal);
+  }
+
+  .codigo {
+    font-family: "Spline Sans Mono", Consolas, monospace;
+  }
+
+  .resumo {
+    text-wrap: pretty;
+  }
+
+  main summary {
+    padding: 10px 0;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Lido em voz alta, e fora do desenho. */
+  .so-para-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 2. Registro: o único bloco escuro, nos dois temas */
+  .tambor {
+    padding: 28px var(--margem);
+    border-block: 1px solid var(--linha-do-tambor);
+    background: var(--tambor);
+    color: var(--texto-do-tambor);
+  }
+
+  .tambor > .coluna {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .registro {
+    display: block;
+    min-width: 0;
+  }
+
+  .registro .semana {
+    fill: var(--linha-do-tambor);
+  }
+
+  .registro path {
+    fill: none;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .registro .traco {
+    stroke: var(--traco);
+    stroke-width: 1.25px;
+  }
+
+  .registro .tremor {
+    stroke: var(--tremor);
+    stroke-width: 2.5px;
+  }
+
+  /* 3. Inicial: abertura e registro, que é o seletor */
+  .inicial .abertura {
+    padding: 48px var(--margem) 32px;
+  }
+
+  .inicial .abertura > .coluna {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .inicial .abertura p {
+    color: var(--apoio);
+    font-size: var(--letra-abertura);
+    text-wrap: pretty;
+  }
+
+  .topo-do-tambor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 20px;
+  }
+
+  .topo-do-tambor h2 {
+    font-size: var(--letra-bloco);
+    font-weight: 700;
+  }
+
+  .inicial .tambor p {
+    color: var(--apoio-do-tambor);
+    font-size: var(--letra-apoio);
+  }
+
+  .limpar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--apoio-do-tambor);
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .eixo,
+  .linha {
+    display: grid;
+    grid-template-columns: var(--coluna-do-nome) minmax(0, 1fr) 40px;
+    gap: 16px;
+    color: var(--apoio-do-tambor);
+  }
+
+  .eixo {
+    font-size: var(--letra-apoio);
+  }
+
+  .eixo svg {
+    display: block;
+    overflow: visible;
+    fill: currentColor;
+  }
+
+  .eixo span:last-child {
+    text-align: right;
+  }
+
+  .linha {
+    position: relative;
+    align-items: center;
+    min-height: 48px;
+    border-top: 1px solid var(--linha-do-tambor);
+  }
+
+  .linha .nome {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .linha .caixa {
+    display: inline-flex;
+    flex: none;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--apoio-do-tambor);
+    border-radius: 3px;
+  }
+
+  .linha .contagem {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  /* O controle cobre a linha inteira, que por baixo é só texto e desenho (RF-06). */
+  .linha button {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* 4. Inicial: lista */
+  .lista {
+    padding: 40px var(--margem);
+  }
+
+  .lista > .coluna {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lista .confira {
+    max-width: 92ch;
+    text-wrap: pretty;
+  }
+
+  .da-semana {
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+  }
+
+  .vazia {
+    padding: 16px 0;
+    color: var(--apoio);
+  }
+
+  .da-semana article {
+    display: grid;
+    grid-template-columns: minmax(0, 250px) minmax(0, 1fr) minmax(0, 220px);
+    gap: 6px 28px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .da-semana h4 {
+    font-size: var(--letra-nome);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  /* 44 px de área de toque, sem mudar a altura da linha. */
+  .da-semana h4 a {
+    display: inline-block;
+    margin: -11px 0;
+    padding: 11px 0;
+  }
+
+  .da-semana .dados,
+  .da-semana .do-tipo {
+    color: var(--apoio);
+    font-size: var(--letra-apoio);
+  }
+
+  .da-semana .dados {
+    margin-top: 2px;
+  }
+
+  .da-semana .do-tipo {
+    margin-top: 4px;
+  }
+
+  .da-semana .resumo {
+    max-width: 62ch;
+  }
+
+  .da-semana .acao {
+    color: var(--apoio);
+    font-weight: 600;
+  }
+
+  .da-semana .acao.sinal {
+    color: var(--sinal);
+  }
+
+  .anteriores {
+    padding-top: 12px;
+  }
+
+  .anteriores a {
+    font-weight: 600;
+  }
+
+  /* 5. Falha: abertura e registro */
+  .falha .abertura {
+    padding: 36px var(--margem) 32px;
+  }
+
+  .falha .abertura > .coluna {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .falha .titulo .codigo {
+    display: block;
+    margin-top: 8px;
+    font-size: var(--letra-cve);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+
+  .falha .resumo {
+    font-size: var(--letra-nome);
+    line-height: 1.45;
+  }
+
+  .alerta {
+    font-weight: 700;
+  }
+
+  .falha .tambor {
+    padding-block: 20px;
+  }
+
+  .falha .tambor > .coluna {
+    gap: 6px;
+  }
+
+  .falha .contagens {
+    font-size: var(--letra-apoio);
+    font-weight: 600;
+  }
+
+  .pontas {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--apoio-do-tambor);
+    font-size: var(--letra-apoio);
+  }
+
+  .pontas span:last-child {
+    text-align: right;
+  }
+
+  /* 6. Falha: ação e pacotes */
+  .corpo {
+    padding: 40px var(--margem) 48px;
+  }
+
+  .corpo > .coluna {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .resposta {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+
+  .falha .acao {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .falha .acao p {
+    text-wrap: pretty;
+  }
+
+  .passos {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-left: 24px;
+  }
+
+  .falha .acao .do-aviso {
+    margin: 4px 0;
+  }
+
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 4px;
+    background: var(--sinal);
+    color: var(--texto-do-sinal);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .falha .confira {
+    color: var(--apoio);
+    font-size: var(--letra-apoio);
+  }
+
+  .pacote {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 4px 24px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .pacote dt {
+    color: var(--apoio);
+    font-size: var(--letra-apoio);
+  }
+
+  .pacote .nome {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .pacote .corrigida {
+    font-weight: 600;
+  }
+
+  .pacote .comando {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+
+  .comando dd {
+    margin-top: 2px;
+  }
+
+  .comando code {
+    display: inline-block;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 6px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 4px;
+    background: var(--realce);
+    font-family: "Spline Sans Mono", Consolas, monospace;
+    font-size: var(--letra-apoio);
+    overflow-wrap: anywhere;
+  }
+
+  /* Um bloco por argumento: a quebra só acontece entre eles, e nunca depois de um hífen. */
+  .comando code span {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  /* 7. Falha: tipo, fontes e outras falhas */
+  .tipos {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .verbete {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 36px;
+  }
+
+  .verbete h3 {
+    margin-bottom: 4px;
+    font-size: var(--letra-corpo);
+    font-weight: 700;
+  }
+
+  .verbete p {
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+
+  .tipos details {
+    border-top: 1px solid var(--linha);
+  }
+
+  .tipos details .verbete {
+    padding: 6px 0 12px;
+  }
+
+  .tipos .alvo {
+    font-weight: 600;
+  }
+
+  .fim {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px 48px;
+    align-items: start;
+    min-width: 0;
+  }
+
+  .fim.duas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fim > section {
+    min-width: 0;
+  }
+
+  .ligacoes {
+    padding: 0;
+    list-style: none;
+  }
+
+  .ligacoes li {
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .ligacoes a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 8px 0;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .ligacoes .nome {
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .ligacoes .codigo.nome {
+    font-weight: 500;
+  }
+
+  .ligacoes .apoio {
+    font-size: var(--letra-apoio);
+  }
+
+  .fim details p {
+    max-width: 72ch;
+    margin-bottom: 12px;
+    text-wrap: pretty;
+  }
+
+  /* 8. Celular */
+  @media (width < 760px) {
+    .titulo,
+    .destaque {
+      text-wrap: balance;
+    }
+
+    .tambor {
+      padding-block: 20px;
+    }
+
+    .inicial .abertura {
+      padding-block: 28px 24px;
+    }
+
+    .eixo,
+    .linha {
+      grid-template-columns: var(--coluna-do-nome) minmax(0, 1fr) 32px;
+      gap: 8px;
+    }
+
+    .eixo text:nth-child(even) {
+      display: none;
+    }
+
+    .lista {
+      padding-block: 28px 32px;
+    }
+
+    .da-semana article,
+    .pacote,
+    .verbete,
+    .fim.duas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .falha .abertura {
+      padding-block: 20px 24px;
+    }
+
+    .falha .tambor {
+      padding-block: 16px;
+    }
+
+    .corpo {
+      padding-block: 28px 36px;
+    }
+
+    .botao {
+      width: 100%;
+    }
+  }
+}
+
+
+/* 6. Escolha de tecnologias (RF-04, ADR-3)
    `data-escolha` é posta no <html> por preparo.js. Uma regra por código de tecnologias.py, na
    mesma ordem, conferidas por tests/test_estaticos.py. */
 @layer escolha {
@@ -450,7 +1082,7 @@
 }
 
 
-/* 6. Alto contraste e movimento reduzido (RNF-04)
+/* 7. Alto contraste e movimento reduzido (RNF-04)
    No alto contraste, o navegador troca as cores de texto, fundo e borda, mas não as de um SVG. */
 @layer ajustes {
   @media (forced-colors: active) {
@@ -464,6 +1096,21 @@
 
     .fechar svg {
       stroke: ButtonText;
+    }
+
+    .registro .traco,
+    .registro .tremor {
+      stroke: CanvasText;
+    }
+
+    .registro .semana {
+      fill: none;
+      stroke: CanvasText;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .botao {
+      border: 2px solid LinkText;
     }
   }
 

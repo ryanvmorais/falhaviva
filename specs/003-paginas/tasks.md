@@ -67,12 +67,14 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 5 — Inicial e falha
 
-- [ ] `falhaviva/paginas/inicio.py`: contagem da semana, registro, três semanas e ligação para as anteriores, com os atributos que o script usa. — RF-03, RF-04, RF-06
-- [ ] `tests/test_inicio.py`: semana vazia, item sem resumo, `outras` com e sem item, nenhuma falha anterior, e nenhum controle visível sem script. — RF-03, RF-04, RF-06, RF-21
-- [ ] `falhaviva/paginas/falha.py`: as seções na ordem do RF-07, com os pacotes que abrem, os tipos, as fontes e as outras falhas do produto. — RF-07, RF-08, RF-09
-- [ ] `tests/test_falha.py`: cada ação, sem tipo e com vários, quatro e cinco pacotes, ransomware, sem suporte, sem resumo, primeira semana da cobertura, e cada um com o vizinho sem a marca. — RF-07, RF-08, RF-09, RF-21
-- [ ] Inicial e falha, em cada ação, iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. — RF-03, RF-04, RF-07, RF-08
-- [ ] Portão de qualidade.
+- [x] `falhaviva/textos/interface.toml` e `falhaviva/paginas/estaticos/estilo.css`: os textos, as cores e o leiaute das duas páginas. — RF-03, RF-07, RNF-04
+- [x] `falhaviva/paginas/inicio.py`: contagem da semana, registro, três semanas e ligação para as anteriores, com os atributos que o script usa. — RF-03, RF-04, RF-06
+- [x] `tests/test_inicio.py`: semana vazia, item sem resumo, `outras` com e sem item, nenhuma falha anterior, e nenhum controle visível sem script. — RF-03, RF-04, RF-06, RF-21
+- [x] `falhaviva/paginas/falha.py`: as seções na ordem do RF-07, com os pacotes que abrem, os tipos, as fontes e as outras falhas do produto. — RF-07, RF-08, RF-09
+- [x] `tests/paginas.py`: o site de exemplo e a leitura do HTML, compartilhados com os testes da moldura. — RF-21
+- [x] `tests/test_falha.py`: cada ação, sem tipo e com vários, quatro e cinco pacotes, ransomware, sem suporte, sem resumo, primeira semana da cobertura, e cada um com o vizinho sem a marca. — RF-07, RF-08, RF-09, RF-21
+- [x] Inicial e falha, em cada ação, iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. Sem diferença em 57 pares. — RF-03, RF-04, RF-07, RF-08
+- [x] Portão de qualidade. Verde: 2287 testes, com 100% de linhas e ramos do pacote.
 
 ## Etapa 6 — Demais páginas
 

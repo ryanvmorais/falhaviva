@@ -4,6 +4,7 @@ Testes do registro: as contagens, a escala, o trecho sem dados, os textos e o de
 Isolamento: itens e semanas montados à mão e os textos versionados da interface; nada lê o relógio.
 """
 
+import re
 from dataclasses import replace
 from datetime import date
 
@@ -22,6 +23,7 @@ from falhaviva.paginas.registro import (
     Linha,
     Quadro,
     desenho_da_linha,
+    eixo_dos_meses,
     escala_das_linhas,
     legenda_da_cobertura,
     linha_da_tecnologia,
@@ -358,3 +360,62 @@ def test_o_desenho_da_falha_destaca_so_o_tremor_da_ultima_semana() -> None:
         'L503 36L507 20L513 52L517 36L520 36"/>'
         '<path class="tremor" d="M500 36L503 36L507 20L513 52L517 36L520 36"/></svg>'
     )
+
+
+# ---------------------------------------------------------------------------
+# Eixo
+# ---------------------------------------------------------------------------
+
+
+def _meses(ate: date) -> list[tuple[str, str]]:
+    """
+    Lê os meses do eixo.
+
+    Args:
+        ate (date): A segunda-feira da última semana.
+
+    Returns:
+        list[tuple[str, str]]: A posição e o nome de cada um.
+    """
+    return re.findall(
+        r'<text x="([0-9.]+)%" y="14">([a-z]+)</text>', str(eixo_dos_meses(Semana(ate), Idioma.PT))
+    )
+
+
+def test_o_eixo_por_inteiro() -> None:
+    """Cada mês no dia em que começa; o primeiro da janela, que começa no dia 1º, na ponta."""
+    assert str(eixo_dos_meses(_ATE, Idioma.EN)) == (
+        '<svg aria-hidden="true" width="100%" height="20"><text x="0%" y="14">Jun</text>'
+        '<text x="16.48%" y="14">Jul</text><text x="33.52%" y="14">Aug</text>'
+        '<text x="50.55%" y="14">Sep</text><text x="67.03%" y="14">Oct</text>'
+        '<text x="84.07%" y="14">Nov</text></svg>'
+    )
+
+
+def test_o_mes_que_comeca_antes_da_janela_nao_aparece() -> None:
+    assert _meses(date(2026, 11, 16)) == [
+        ("3.85", "jun"),
+        ("20.33", "jul"),
+        ("37.36", "ago"),
+        ("54.4", "set"),
+        ("70.88", "out"),
+        ("87.91", "nov"),
+    ]
+
+
+def test_o_mes_que_comeca_perto_do_fim_nao_aparece() -> None:
+    """O nome não caberia: com 21 dias pela frente aparece, com 20 não."""
+    # 1º de março cai na segunda-feira, e 1º de dezembro, na terça.
+    assert _meses(date(2027, 3, 15))[-1] == ("88.46", "mar")
+    assert _meses(date(2026, 12, 14))[-1] == ("72.53", "nov")
+
+
+def test_o_eixo_diz_os_meses_em_portugues() -> None:
+    assert [nome for _, nome in _meses(date(2026, 11, 23))] == [
+        "jun",
+        "jul",
+        "ago",
+        "set",
+        "out",
+        "nov",
+    ]

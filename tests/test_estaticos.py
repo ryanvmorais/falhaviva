@@ -35,6 +35,7 @@ _CORES = [
     ("linha", "#B7C4B8", "#37453D"),
     ("sinal", "#A80F45", "#FF7A9F"),
     ("texto-do-sinal", "#FFFFFF", "#111815"),
+    ("realce", "#D6DFD2", "#1E2924"),
     ("tambor", "#171C19", "#060907"),
     ("texto-do-tambor", "#EDF2EA", "#EDF2EA"),
     ("apoio-do-tambor", "#AAB8AD", "#A7B5AA"),
@@ -231,6 +232,7 @@ def test_as_cores_de_cada_tema_sao_as_do_desenho() -> None:
         ("apoio", "papel", 4.5),
         ("sinal", "papel", 4.5),
         ("texto-do-sinal", "sinal", 4.5),
+        ("tinta", "realce", 4.5),
         ("texto-do-tambor", "tambor", 4.5),
         ("apoio-do-tambor", "tambor", 4.5),
         # Desenho que diz algo: o traço do registro e o tremor, também sobre a faixa da semana.
@@ -294,6 +296,7 @@ def test_a_escala_dos_tamanhos() -> None:
             ("titulo", "46"),
             ("destaque", "30"),
             ("bloco", "22"),
+            ("cve", "22"),
             ("abertura", "18"),
             ("nome", "18"),
             ("corpo", "16"),
@@ -301,7 +304,7 @@ def test_a_escala_dos_tamanhos() -> None:
             ("marca", "20"),
         ],
         [],
-        [("titulo", "30"), ("destaque", "24"), ("bloco", "20"), ("abertura", "16")],
+        [("titulo", "30"), ("destaque", "24"), ("bloco", "20"), ("cve", "18"), ("abertura", "16")],
     ]
 
 
@@ -338,7 +341,7 @@ def test_a_folha_atende_cada_preferencia(consulta: str) -> None:
 
 
 def test_o_leiaute_de_celular_tem_uma_largura_so() -> None:
-    assert re.findall(r"\(width < (\d+)px\)", _FOLHA) == ["760", "760"]
+    assert re.findall(r"\(width < (\d+)px\)", _FOLHA) == ["760", "760", "760"]
 
 
 def test_o_foco_e_visivel() -> None:
@@ -346,10 +349,31 @@ def test_o_foco_e_visivel() -> None:
     assert not re.search(r"outline: (?:none|0)", _FOLHA)
 
 
-def test_sem_script_o_que_depende_dele_some() -> None:
+def test_sem_script_o_que_depende_dele_some_e_com_ele_o_que_o_substitui() -> None:
     assert re.search(
-        r"html:not\(\.com-script\) \.so-com-script \{\s*display: none !important;", _FOLHA
+        r"html:not\(\.com-script\) \.so-com-script,\s*"
+        r"html\.com-script \.so-sem-script \{\s*display: none !important;",
+        _FOLHA,
     )
+
+
+def test_o_texto_so_para_leitor_de_tela_nao_e_tirado_dele() -> None:
+    regra = re.search(r"\.so-para-leitor \{(.*?)\}", _FOLHA, re.DOTALL)
+    assert regra
+    assert "clip-path: inset(50%);" in regra[1]
+    assert "display" not in regra[1]
+    assert "visibility" not in regra[1]
+
+
+def test_o_controle_de_uma_linha_cobre_a_linha_inteira() -> None:
+    assert re.search(r"\.linha \{[^}]*position: relative;", _FOLHA)
+    assert re.search(r"\.linha button \{\s*position: absolute;\s*inset: 0;", _FOLHA)
+
+
+def test_a_coluna_do_nome_em_cada_largura_e_idioma() -> None:
+    """O inglês só muda no celular, depois da medida que ele troca."""
+    assert re.findall(r"--coluna-do-nome: (\d+)px;", _FOLHA) == ["184", "132", "144"]
+    assert re.search(r"@media \(width < 760px\) \{\s*:root \{[^}]*\}\s*:root:lang\(en\) \{", _FOLHA)
 
 
 # ---------------------------------------------------------------------------
@@ -373,5 +397,6 @@ def test_a_camada_da_escolha_vem_depois_das_que_ela_esconde() -> None:
     """Numa camada anterior, o ``revert-layer`` não devolveria o ``display`` do que foi marcado."""
     camadas = re.search(r"@layer ([a-z, ]+);", _FOLHA)
     assert camadas
-    assert camadas[1].split(", ") == ["base", "moldura", "escolha", "ajustes"]
-    assert re.findall(r"@layer ([a-z]+) \{", _FOLHA) == ["base", "moldura", "escolha", "ajustes"]
+    ordem = ["base", "moldura", "paginas", "escolha", "ajustes"]
+    assert camadas[1].split(", ") == ordem
+    assert re.findall(r"@layer ([a-z]+) \{", _FOLHA) == ordem

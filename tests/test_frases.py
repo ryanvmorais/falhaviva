@@ -18,12 +18,16 @@ from falhaviva.modelo import Item
 from falhaviva.paginas.frases import (
     Versoes,
     acao_curta,
+    acao_em_destaque,
     apoio_da_acao,
     comando_de_versao,
     endereco_do_aviso,
     frase_da_acao,
+    nome_do_ecossistema,
     nome_do_item,
+    nomes_das_tecnologias,
     passos_da_acao,
+    resumo_do_item,
     texto_do_aviso,
     versoes_do_pacote,
 )
@@ -492,3 +496,71 @@ def test_recusa_o_nome_fora_da_forma(ecossistema: str, nome: str) -> None:
 @pytest.mark.parametrize("ecossistema", ["actions", "nuget", "rubygems", "", "PIP"])
 def test_o_ecossistema_sem_comando(ecossistema: str) -> None:
     assert comando_de_versao(_pacote("exemplo", _CORRIGIDA, ecossistema=ecossistema)) is None
+
+
+# ---------------------------------------------------------------------------
+# Tecnologias, resumo, destaque e ecossistema
+# ---------------------------------------------------------------------------
+
+
+def test_os_nomes_das_tecnologias_na_ordem_do_modelo() -> None:
+    uma = replace(_ITEM, tecnologias=(Tecnologia.PYTHON,))
+    duas = replace(_ITEM, tecnologias=(Tecnologia.PYTHON, Tecnologia.JAVA))
+    assert nomes_das_tecnologias(uma, _PT) == "Python e IA"
+    assert nomes_das_tecnologias(duas, _PT) == "Python e IA, Java"
+    assert nomes_das_tecnologias(duas, _EN) == "Python and AI, Java"
+
+
+def test_o_resumo_so_vale_em_portugues() -> None:
+    com = replace(_ITEM, resumo="Um resumo.", descricao="A description.")
+    assert resumo_do_item(com, Idioma.PT) == ("Um resumo.", Idioma.PT)
+    assert resumo_do_item(com, Idioma.EN) == ("A description.", Idioma.EN)
+    sem = replace(com, resumo=None)
+    assert resumo_do_item(sem, Idioma.PT) == ("A description.", Idioma.EN)
+    assert resumo_do_item(sem, Idioma.EN) == ("A description.", Idioma.EN)
+
+
+@pytest.mark.parametrize(
+    ("acao", "destaque"),
+    [
+        (Acao.CONTER, True),
+        (Acao.ATUALIZAR, True),
+        (Acao.SEM_CORRECAO, False),
+        (Acao.AVISO, False),
+    ],
+)
+def test_so_a_acao_que_a_fonte_sustenta_tem_destaque(acao: Acao, destaque: bool) -> None:
+    assert acao_em_destaque(_item(acao)) is destaque
+
+
+def test_recusa_o_destaque_do_item_sem_acao() -> None:
+    with pytest.raises(ValueError, match=r"^CVE-2026-10001: não tem ação$"):
+        acao_em_destaque(_item(None))
+
+
+@pytest.mark.parametrize(
+    ("ecossistema", "nome"),
+    [
+        ("actions", "GitHub Actions"),
+        ("composer", "Packagist"),
+        ("erlang", "Hex"),
+        ("go", "Go"),
+        ("maven", "Maven"),
+        ("npm", "npm"),
+        ("nuget", "NuGet"),
+        ("other", "Outro ecossistema"),
+        ("pip", "PyPI"),
+        ("pub", "pub.dev"),
+        ("rubygems", "RubyGems"),
+        ("rust", "crates.io"),
+        ("swift", "Swift"),
+        ("inventado", "Outro ecossistema"),
+    ],
+)
+def test_o_nome_do_ecossistema(ecossistema: str, nome: str) -> None:
+    pacote = _pacote("exemplo", _CORRIGIDA, ecossistema=ecossistema)
+    assert nome_do_ecossistema(pacote, _PT) == nome
+
+
+def test_o_ecossistema_desconhecido_em_ingles() -> None:
+    assert nome_do_ecossistema(_pacote("a", ecossistema="other"), _EN) == "Other ecosystem"

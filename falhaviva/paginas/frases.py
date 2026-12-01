@@ -1,5 +1,5 @@
 """
-O que se diz de uma falha: o nome, a ação, o aviso, as versões e o comando que mostra a instalada.
+O que se diz de uma falha: nome, resumo, ação, aviso, versões e o comando que mostra a instalada.
 
 A ação nunca passa do que as fontes dizem: sem versão corrigida registrada, a frase manda conferir
 o aviso, e não afirma que existe nem que não existe correção.
@@ -14,6 +14,7 @@ from falhaviva.explicacao import Acao, tem_correcao
 from falhaviva.ghsa import Pacote
 from falhaviva.modelo import Item
 from falhaviva.paginas.enderecos import DOMINIO_DO_NVD, dominio, registro_no_nvd
+from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.interface import Chave, Interface
 from falhaviva.tecnologias import Tecnologia
 
@@ -41,6 +42,27 @@ _ACOES_CURTAS: Mapping[Acao, Chave] = MappingProxyType(
         Acao.ATUALIZAR: "acao-curta.atualizar",
         Acao.SEM_CORRECAO: "acao-curta.sem-correcao",
         Acao.AVISO: "acao-curta.aviso",
+    }
+)
+
+# As ações que a fonte sustenta por inteiro; as outras mandam conferir o aviso.
+_ACOES_EM_DESTAQUE = frozenset({Acao.CONTER, Acao.ATUALIZAR})
+
+# O nome de cada ecossistema, que é próprio e não se traduz.
+_ECOSSISTEMAS: Mapping[str, str] = MappingProxyType(
+    {
+        "actions": "GitHub Actions",
+        "composer": "Packagist",
+        "erlang": "Hex",
+        "go": "Go",
+        "maven": "Maven",
+        "npm": "npm",
+        "nuget": "NuGet",
+        "pip": "PyPI",
+        "pub": "pub.dev",
+        "rubygems": "RubyGems",
+        "rust": "crates.io",
+        "swift": "Swift",
     }
 )
 
@@ -79,7 +101,7 @@ _COMANDOS: Mapping[str, tuple[str, re.Pattern[str]]] = MappingProxyType(
 _ENTRE_FAIXAS = " | "
 
 # ---------------------------------------------------------------------------
-# Nome e tecnologia
+# Nome, tecnologia e resumo
 # ---------------------------------------------------------------------------
 
 
@@ -112,6 +134,37 @@ def nome_da_tecnologia(tecnologia: Tecnologia, interface: Interface) -> str:
         str: O nome.
     """
     return interface.texto(_TECNOLOGIAS[tecnologia])
+
+
+def nomes_das_tecnologias(item: Item, interface: Interface) -> str:
+    """
+    Dá os nomes das tecnologias de um item.
+
+    Args:
+        item (Item): O item.
+        interface (Interface): Os textos do idioma.
+
+    Returns:
+        str: Os nomes, na ordem do modelo, separados por vírgula.
+    """
+    return ", ".join(nome_da_tecnologia(tecnologia, interface) for tecnologia in item.tecnologias)
+
+
+def resumo_do_item(item: Item, idioma: Idioma) -> tuple[str, Idioma]:
+    """
+    Dá o resumo de um item.
+
+    Args:
+        item (Item): O item.
+        idioma (Idioma): O idioma da página.
+
+    Returns:
+        tuple[str, Idioma]: O texto e o idioma em que ele está: sem resumo em português, e sempre
+        em inglês, é a descrição original da fonte.
+    """
+    if idioma is Idioma.PT and item.resumo is not None:
+        return item.resumo, Idioma.PT
+    return item.descricao, Idioma.EN
 
 
 # ---------------------------------------------------------------------------
@@ -187,6 +240,22 @@ def acao_curta(item: Item, interface: Interface) -> str:
         ValueError: Se o item não tiver ação.
     """
     return interface.texto(_ACOES_CURTAS[_acao(item)])
+
+
+def acao_em_destaque(item: Item) -> bool:
+    """
+    Diz se a ação aparece na cor de sinal.
+
+    Args:
+        item (Item): O item.
+
+    Returns:
+        bool: Se a fonte diz o que fazer, e não só onde conferir.
+
+    Raises:
+        ValueError: Se o item não tiver ação.
+    """
+    return _acao(item) in _ACOES_EM_DESTAQUE
 
 
 def apoio_da_acao(item: Item, interface: Interface) -> str | None:
@@ -324,6 +393,21 @@ def versoes_do_pacote(pacote: Pacote, interface: Interface) -> tuple[Versoes, ..
         )
         for corrigida, versoes in por_correcao.items()
     )
+
+
+def nome_do_ecossistema(pacote: Pacote, interface: Interface) -> str:
+    """
+    Dá o nome do ecossistema de um pacote.
+
+    Args:
+        pacote (Pacote): O pacote.
+        interface (Interface): Os textos do idioma.
+
+    Returns:
+        str: O nome; para um que o projeto não conhece, um texto que não o nomeia.
+    """
+    nome = _ECOSSISTEMAS.get(pacote.ecossistema)
+    return interface.texto("ecossistema.outro") if nome is None else nome
 
 
 def comando_de_versao(pacote: Pacote) -> str | None:

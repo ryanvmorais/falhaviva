@@ -47,6 +47,13 @@ en = "Databases"
 pt = "Outras linguagens"
 en = "Other languages"
 
+# --- Ecossistema -------------------------------------------------------------
+
+# O nome dos outros é próprio e não se traduz.
+[ecossistema.outro]
+pt = "Outro ecossistema"
+en = "Other ecosystem"
+
 # --- Ação: a frase -----------------------------------------------------------
 
 [acao.atualizar.versao]
@@ -135,6 +142,10 @@ en = "no recorded fix"
 
 # --- Registro ----------------------------------------------------------------
 
+[registro.nome]
+pt = "Registro de {semanas} semanas"
+en = "{semanas}-week record"
+
 [registro.linha.um]
 pt = "{tecnologia}: {n} falha na semana de {semana}, {total} em {semanas} semanas"
 en = "{tecnologia}: {n} flaw in the week of {semana}, {total} in {semanas} weeks"
@@ -146,6 +157,268 @@ en = "{tecnologia}: {n} flaws in the week of {semana}, {total} in {semanas} week
 [registro.sem-dados]
 pt = "sem dados antes de {data}"
 en = "no data before {data}"
+
+# --- Semana ------------------------------------------------------------------
+
+[semana.titulo]
+pt = "Semana de {semana}"
+en = "Week of {semana}"
+
+[semana.vazia]
+pt = "Nenhuma falha nova de tecnologias de quem programa."
+en = "No new flaws in technologies developers use."
+
+[semana.vazia-nas-marcadas]
+pt = "Nenhuma falha nova no que você marcou."
+en = "No new flaws in what you picked."
+
+# --- Inicial -----------------------------------------------------------------
+
+[inicio.titulo]
+pt = "FalhaViva: painel de vulnerabilidades (CVEs) exploradas"
+en = "FalhaViva: exploited vulnerabilities (CVEs) dashboard"
+
+[inicio.descricao]
+pt = "Painel das vulnerabilidades (CVEs) que já estão sendo exploradas e atingem quem programa: o que entrou na semana e o que fazer em cada uma."
+en = "Dashboard of the vulnerabilities (CVEs) already being exploited that affect developers: what came in this week and what to do about each one."
+
+[inicio.chamada]
+pt = "As vulnerabilidades que já estão sendo exploradas e atingem quem programa"
+en = "The vulnerabilities already being exploited that affect developers"
+
+[inicio.entraram.um]
+pt = "Na semana de {semana}, {n} falha entrou no catálogo de exploradas."
+en = "In the week of {semana}, {n} flaw joined the exploited list."
+
+[inicio.entraram.varios]
+pt = "Na semana de {semana}, {n} falhas entraram no catálogo de exploradas."
+en = "In the week of {semana}, {n} flaws joined the exploited list."
+
+[inicio.entraram.nenhuma]
+pt = "Na semana de {semana}, nenhuma falha entrou no catálogo de exploradas."
+en = "In the week of {semana}, no flaws joined the exploited list."
+
+[inicio.atingem.um]
+pt = "Destas, {n} é de tecnologia de quem programa."
+en = "Of these, {n} is in a technology developers use."
+
+[inicio.atingem.varios]
+pt = "Destas, {n} são de tecnologias de quem programa."
+en = "Of these, {n} are in technologies developers use."
+
+[inicio.atingem.nenhuma]
+pt = "Destas, nenhuma é de tecnologia de quem programa."
+en = "Of these, none are in technologies developers use."
+
+# Quando só uma entrou, não há um grupo de que falar.
+[inicio.unica.atinge]
+pt = "Ela é de tecnologia de quem programa."
+en = "It is in a technology developers use."
+
+[inicio.unica.nao-atinge]
+pt = "Ela não é de tecnologia de quem programa."
+en = "It is not in a technology developers use."
+
+[inicio.marque]
+pt = "Marque o que você usa"
+en = "Pick what you use"
+
+[inicio.limpar]
+pt = "Limpar"
+en = "Clear"
+
+[inicio.dados]
+pt = "Dados de {data}"
+en = "Data from {data}"
+
+# Abreviação de semana, no alto da coluna com a contagem dela.
+[inicio.coluna]
+pt = "sem."
+en = "wk"
+
+[inicio.nota]
+pt = "Cada tremor é uma semana com falha explorada; a altura é a quantidade. A faixa clara é a semana de {semana}."
+en = "Each tremor is a week with an exploited flaw; its height is how many. The lighter band is the week of {semana}."
+
+[inicio.guardada]
+pt = "A sua escolha fica só neste navegador."
+en = "Your choice stays in this browser only."
+
+[inicio.lista]
+pt = "Falhas no que você usa"
+en = "Flaws in what you use"
+
+# --- Inicial: a contagem da semana -------------------------------------------
+
+[resposta.todas.um]
+pt = "{n} falha nova na semana de {semana} em todas as tecnologias"
+en = "{n} new flaw in the week of {semana} in all technologies"
+
+[resposta.todas.varios]
+pt = "{n} falhas novas na semana de {semana} em todas as tecnologias"
+en = "{n} new flaws in the week of {semana} in all technologies"
+
+[resposta.todas.nenhuma]
+pt = "Nenhuma falha nova na semana de {semana} em todas as tecnologias"
+en = "No new flaws in the week of {semana} in all technologies"
+
+[resposta.marcadas.um]
+pt = "{n} falha nova na semana de {semana} no que você usa"
+en = "{n} new flaw in the week of {semana} in what you use"
+
+[resposta.marcadas.varios]
+pt = "{n} falhas novas na semana de {semana} no que você usa"
+en = "{n} new flaws in the week of {semana} in what you use"
+
+[resposta.marcadas.nenhuma]
+pt = "Nenhuma falha nova na semana de {semana} no que você usa"
+en = "No new flaws in the week of {semana} in what you use"
+
+[resposta.marque]
+pt = "Marque o que você usa para ver só o que interessa."
+en = "Pick what you use to see only what matters to you."
+
+[resposta.total.um]
+pt = "{tecnologias}: {n} falha nas últimas {semanas} semanas."
+en = "{tecnologias}: {n} flaw in the last {semanas} weeks."
+
+[resposta.total.varios]
+pt = "{tecnologias}: {n} falhas nas últimas {semanas} semanas."
+en = "{tecnologias}: {n} flaws in the last {semanas} weeks."
+
+# --- Inicial: cada falha -----------------------------------------------------
+
+[item.entrou]
+pt = "{tecnologia}, entrou em {data}"
+en = "{tecnologia}, added on {data}"
+
+[item.tipo]
+pt = "Tipo:"
+en = "Type:"
+
+[anteriores.uma]
+pt = "Ver a anterior"
+en = "See the earlier one"
+
+[anteriores.varias]
+pt = "Ver as {n} anteriores"
+en = "See the {n} earlier ones"
+
+# --- Falha -------------------------------------------------------------------
+
+[falha.titulo]
+pt = "{cve}: {nome} | FalhaViva"
+en = "{cve}: {nome} | FalhaViva"
+
+[falha.descricao]
+pt = "{nome} ({cve}): falha que já está sendo explorada. {acao}."
+en = "{nome} ({cve}): a flaw already being exploited. {acao}."
+
+[falha.entrada]
+pt = "{tecnologia}. Entrou no catálogo de exploradas em {data}."
+en = "{tecnologia}. Added to the exploited list on {data}."
+
+[falha.ransomware]
+pt = "Usada em campanhas de ransomware, segundo a CISA."
+en = "Used in ransomware campaigns, according to CISA."
+
+[falha.sem-suporte]
+pt = "Pode estar sem suporte: planeje a troca."
+en = "May be out of support: plan a replacement."
+
+[falha.confira]
+pt = "O FalhaViva não verifica a versão que você instalou: confira sempre o aviso do fabricante."
+en = "FalhaViva does not check the version you have installed: always confirm with the vendor’s advisory."
+
+# --- Falha: pacotes ----------------------------------------------------------
+
+[pacotes.atingidas]
+pt = "Versões atingidas"
+en = "Affected versions"
+
+[pacotes.maliciosas]
+pt = "Versões maliciosas"
+en = "Malicious versions"
+
+[pacotes.versoes]
+pt = "Versões"
+en = "Versions"
+
+[pacotes.corrigida]
+pt = "Corrigida em"
+en = "Fixed in"
+
+[pacotes.conferir]
+pt = "Conferir a sua versão (na pasta do projeto)"
+en = "Check your version (in the project folder)"
+
+[pacotes.outro]
+pt = "Ver o outro pacote"
+en = "Show the other package"
+
+[pacotes.outros]
+pt = "Ver os outros {n} pacotes"
+en = "Show the other {n} packages"
+
+# --- Falha: tipo -------------------------------------------------------------
+
+[tipo.principal]
+pt = "Tipo de falha: {nome}"
+en = "Type of flaw: {nome}"
+
+[tipo.tambem]
+pt = "Também: {nome}"
+en = "Also: {nome}"
+
+[tipo.o-que-e]
+pt = "O que é"
+en = "What it is"
+
+[tipo.o-que-permite]
+pt = "O que permite a quem ataca"
+en = "What it allows"
+
+[tipo.como-evitar]
+pt = "Como evitar no código"
+en = "How to avoid it in code"
+
+[tipo.glossario]
+pt = "Ver todos os tipos no glossário"
+en = "See every type in the glossary"
+
+# --- Falha: fontes e outras falhas -------------------------------------------
+
+[fontes.titulo]
+pt = "Fontes"
+en = "Sources"
+
+[fontes.aviso]
+pt = "Aviso"
+en = "Advisory"
+
+[fontes.nvd]
+pt = "Registro no NVD"
+en = "NVD record"
+
+[fontes.ghsa]
+pt = "Aviso no GitHub Advisory Database"
+en = "GitHub Advisory Database entry"
+
+[fontes.original]
+pt = "Descrição original da fonte, em inglês"
+en = "Original description from the source"
+
+[outras.titulo]
+pt = "Outras falhas deste produto"
+en = "Other flaws in this product"
+
+[outras.com-tipo]
+pt = "{tipo}, entrou em {data}"
+en = "{tipo}, added on {data}"
+
+[outras.sem-tipo]
+pt = "Entrou em {data}"
+en = "Added on {data}"
 
 # --- Menus -------------------------------------------------------------------
 
