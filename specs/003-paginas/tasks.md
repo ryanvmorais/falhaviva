@@ -1,6 +1,6 @@
 ---
 feature: Páginas do painel, com escolha de tecnologias, dois idiomas e medição só com consentimento
-status: aprovado
+status: em andamento
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -26,11 +26,11 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 1 — Marcação e datas
 
-- [ ] `falhaviva/paginas/__init__.py` e `falhaviva/paginas/marcacao.py`: `Marcado`, `html` e `xml`, com o escape de todo valor, as listas de `Marcado` e a recusa de tipo e de posição. — RF-02, RNF-01, ADR-1
-- [ ] `tests/test_marcacao.py`: um valor hostil por contexto (texto, atributo, lista, XML) com o inofensivo como controle; valor sem aspas, em nome de marca e em nome de atributo recusados; `Marcado` que não escapa duas vezes. — RF-02, RF-21
-- [ ] `falhaviva/paginas/calendario.py`: semana, semana de referência, meses e os textos por extenso nos dois idiomas, sem `locale`. — RF-03, RF-07, RF-11
-- [ ] `tests/test_calendario.py`: virada de mês e de ano, o dia 1º, domingo e segunda-feira, e a mais tardia das duas datas de referência, cada uma com a vizinha que dá outro resultado. — RF-03, RF-21
-- [ ] Portão de qualidade.
+- [x] `falhaviva/paginas/__init__.py` e `falhaviva/paginas/marcacao.py`: `Marcado`, `html` e `xml`, com o escape de todo valor, as listas de `Marcado` e a recusa de tipo e de posição. — RF-02, RNF-01, ADR-1
+- [x] `tests/test_marcacao.py`: um valor hostil por contexto (texto, atributo, lista, XML) com o inofensivo como controle; valor sem aspas, em nome de marca e em nome de atributo recusados; `Marcado` que não escapa duas vezes. — RF-02, RF-21
+- [x] `falhaviva/paginas/idiomas.py` e `falhaviva/paginas/calendario.py`: semana, semana de referência, meses e os textos por extenso nos dois idiomas, sem `locale`. — RF-03, RF-07, RF-11
+- [x] `tests/test_calendario.py`: virada de mês e de ano, o dia 1º, domingo e segunda-feira, e a mais tardia das duas datas de referência, cada uma com a vizinha que dá outro resultado. — RF-03, RF-21
+- [x] Portão de qualidade. Verde: 1156 testes, com 100% de linhas e ramos do pacote.
 
 ## Etapa 2 — Leitura do modelo
 
@@ -112,6 +112,7 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 - [ ] `CLAUDE.md`: comando, arquitetura, mapa de leitura e armadilhas. — RF-20, ADR-1, ADR-3, ADR-5
 - [ ] `docs/stack.md`: t-strings, `node --test`, as fontes e a medição. — RF-20, ADR-1, ADR-2
 - [ ] Conferência em navegador real, anotada nas notas de implementação: axe de 320 a 1280 px nos dois temas, sem script, teclado, leitor de tela, alto contraste, deslocamento de leiaute com a escolha guardada e com o banner, comparação com as imagens dos mockups, e nenhum pedido para fora antes do aceite, com o aceite como controle. — RF-06, RF-18, RF-19, RF-21, RNF-02, RNF-04, RNF-05
+- [ ] `mockups/` removida, depois da comparação, e o `design.md` sem as ligações para ela. — RF-20
 - [ ] Nenhuma dependência em `[project]`. — RNF-01
 - [ ] Rastreabilidade: todo RF, RNF e ADR citado existe, e o `status` é o mesmo nos três arquivos e no índice. — RF-20
 - [ ] Portão de qualidade.

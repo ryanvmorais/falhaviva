@@ -1,6 +1,6 @@
 ---
 feature: Páginas do painel, com escolha de tecnologias, dois idiomas e medição só com consentimento
-status: aprovado
+status: em andamento
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -24,7 +24,7 @@ Nenhuma etapa usa a rede ou o relógio. O que muda com a escolha de quem lê aco
 
 ## Mockups
 
-Escolhidos em 2026-11-30, a 390 e a 1280 px, nos dois temas. As imagens são da parte de cima de cada tela; os textos delas são exemplos, e valem os textos desta spec.
+Escolhidos em 2026-11-30, a 390 e a 1280 px, nos dois temas. As imagens são da parte de cima de cada tela; os textos delas são exemplos, e valem os textos desta spec. Elas servem à construção e saem do repositório na etapa 10, depois da comparação com o site pronto.
 
 | Tela           | Imagem                                                                   | Decisão                                                         |
 | -------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------- |
@@ -63,6 +63,7 @@ falhaviva/
     leitura.py           lê e confere o modelo
     marcacao.py          t-string para HTML ou XML, com escape
     interface.py         lê os textos da interface; paridade e idiomas completos
+    idiomas.py           os códigos dos idiomas
     calendario.py        semanas, meses e datas por extenso
     enderecos.py         o endereço do site, o de cada página e os de fora
     frases.py            nome, ação, aviso e comando de versão
@@ -335,3 +336,16 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 - **Fontes:** o hash de cada arquivo e a presença da licença.
 - **Navegador, à mão e registrado:** axe, de 320 a 1280 px, nos dois temas, com e sem script, por teclado, com leitor de tela e em alto contraste; nenhum pedido para fora antes do aceite; CLS com escolha guardada e banner.
 - **Sabotagem:** cada guarda é quebrada uma vez antes do commit, e o teste é visto falhando, com o cruzamento dos que nenhuma sabotagem derrubou.
+
+## Desvios
+
+1. **Layout (RF-15):** `idiomas.py` guarda os códigos dos idiomas, que o calendário já usa e que a interface e os endereços também vão usar.
+2. **Gramática fechada (ADR-1):** em vez de olhar só as aspas em volta do valor, `marcacao.py` confere todo o texto fixo contra uma gramática pequena. Com isso também são recusados o atributo entre aspas simples, o comentário, o `<style>`, o `<script>` com conteúdo e a marca que começa numa t-string e termina em outra.
+3. **Marcação montada (RF-02):** um `Marcado` não entra em atributo, porque as aspas dele o fechariam, e o de HTML não entra em XML, nem o contrário. Conversão e formato (`{x!r}`, `{x:03}`) são recusados.
+4. **Caracteres (RF-02):** um valor com caractere que a XML 1.0 não aceita é recusado nas duas linguagens. A conferência de campo da coleta deixa passar alguns, como o U+FFFE.
+5. **Mockups:** as imagens deixam o repositório na etapa 10, com as ligações para elas.
+
+## Notas de implementação
+
+- **Etapa 1:** 225 sabotagens (gramática, caracteres, posições, tipos, escape, marcação montada, códigos dos idiomas, semanas, meses, fuso e cada texto por extenso), todas vistas falhando. O cruzamento por caso mostrou um que elas não derrubavam na primeira rodada, o da t-string vazia, que ganhou a sua. Os 247 testes novos foram vistos falhando.
+- **Datas em inglês:** o design só trazia os textos em português. Ficaram "November 23 to 29", "November 30 to December 6" e "December 29, 2025, to January 4, 2026".
