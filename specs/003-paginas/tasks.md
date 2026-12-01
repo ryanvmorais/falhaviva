@@ -56,11 +56,13 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 4 — Estáticos e moldura
 
+- [ ] O desenho mostra o que a spec fixou depois dele: o menu, a frase da semana, o nome, os alvos, o verbete e os textos. — RF-03, RF-07, RF-10, RF-14
 - [ ] `falhaviva/paginas/estaticos/fontes/`: Archivo e Spline Sans Mono reduzidas, `OFL.txt` e `LEIAME.md` com a origem, o hash e o comando da redução; `.gitattributes`: `*.woff2` como binário. — RNF-02, RNF-06
 - [ ] `falhaviva/paginas/estaticos/estilo.css` e `icone.svg`: cores nos dois temas, leiaute, foco, alto contraste, movimento reduzido e uma regra por tecnologia. — RF-04, RNF-04, ADR-3
 - [ ] `falhaviva/paginas/politica.py`: a política, com e sem medição. — RNF-03
 - [ ] `falhaviva/paginas/moldura.py`: cabeça com as marcas de busca e de idioma, cabeçalho, rodapé e banner, e a impressão dos estáticos. — RF-14, RF-16, RF-17, RF-18, RNF-02, ADR-6
 - [ ] `tests/test_moldura.py`, `tests/test_politica.py` e `tests/test_estaticos.py`: com e sem medição, com e sem o outro idioma, página de erro sem indexação, hash e licença das fontes, contraste das cores calculado, e as tecnologias do CSS iguais às de `tecnologias.py`. — RF-14, RF-16, RF-17, RF-21, RNF-04, RNF-06
+- [ ] Cabeçalho, rodapé e banner iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. — RF-14, RF-18, RNF-04
 - [ ] Portão de qualidade.
 
 ## Etapa 5 — Inicial e falha
@@ -69,6 +71,7 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 - [ ] `tests/test_inicio.py`: semana vazia, item sem resumo, `outras` com e sem item, nenhuma falha anterior, e nenhum controle visível sem script. — RF-03, RF-04, RF-06, RF-21
 - [ ] `falhaviva/paginas/falha.py`: as seções na ordem do RF-07, com os pacotes que abrem, os tipos, as fontes e as outras falhas do produto. — RF-07, RF-08, RF-09
 - [ ] `tests/test_falha.py`: cada ação, sem tipo e com vários, quatro e cinco pacotes, ransomware, sem suporte, sem resumo, primeira semana da cobertura, e cada um com o vizinho sem a marca. — RF-07, RF-08, RF-09, RF-21
+- [ ] Inicial e falha, em cada ação, iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. — RF-03, RF-04, RF-07, RF-08
 - [ ] Portão de qualidade.
 
 ## Etapa 6 — Demais páginas
@@ -78,6 +81,7 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 - [ ] `falhaviva/paginas/erro.py`: uma por idioma. — RF-12
 - [ ] `falhaviva/paginas/feed.py`: RSS, mapa do site e `robots.txt`. — RF-13, RF-16
 - [ ] `tests/test_lista.py`, `tests/test_glossario.py`, `tests/test_erro.py` e `tests/test_feed.py`: ordens, empates, mês só com itens que não atingem, o limite de 50 do RSS, XML lido por um leitor, e o mapa sem a página de erro. — RF-10, RF-11, RF-12, RF-13, RF-16, RF-21
+- [ ] Lista, glossário e erro iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. — RF-10, RF-11, RF-12
 - [ ] Portão de qualidade.
 
 ## Etapa 7 — Conferência e comando
@@ -96,6 +100,7 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 - [ ] `falhaviva/paginas/estaticos/painel.js`: botões, contagens, estados vazios, "Limpar", a faixa da lista e o verbete que abre pela âncora. — RF-04, RF-05, RF-10, RF-11
 - [ ] `tests/js/escolha.test.js`: código desconhecido, valor adulterado, nenhum código válido, armazenamento ausente e que lança erro, e o controle de cada um; `preparo.js` e `escolha.js` com a mesma resposta para as mesmas entradas. — RF-05, RF-21
 - [ ] `.githooks/pre-commit` e `.github/workflows/ci.yml`: `node --test`, com o `setup-node` por SHA, sem mudar o nome do job; `.github/workflows/codeql.yml`: `javascript-typescript`; `tests/test_workflows.py` acompanha, e confere que há arquivo para o padrão do `node --test`, que termina com sucesso quando não acha nenhum. — RF-21, ADR-2
+- [ ] Seletor marcado, lista filtrada e estados vazios iguais ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. — RF-04, RF-05, RF-11
 - [ ] Portão de qualidade.
 
 ## Etapa 9 — Consentimento
@@ -111,8 +116,7 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 - [ ] `CONTRIBUTING.md`: os textos da interface e a paridade. — RF-15, RF-20
 - [ ] `CLAUDE.md`: comando, arquitetura, mapa de leitura e armadilhas. — RF-20, ADR-1, ADR-3, ADR-5
 - [ ] `docs/stack.md`: t-strings, `node --test`, as fontes e a medição. — RF-20, ADR-1, ADR-2
-- [ ] Conferência em navegador real, anotada nas notas de implementação: axe de 320 a 1280 px nos dois temas, sem script, teclado, leitor de tela, alto contraste, deslocamento de leiaute com a escolha guardada e com o banner, comparação com as imagens dos mockups, e nenhum pedido para fora antes do aceite, com o aceite como controle. — RF-06, RF-18, RF-19, RF-21, RNF-02, RNF-04, RNF-05
-- [ ] `mockups/` removida, depois da comparação, e o `design.md` sem as ligações para ela. — RF-20
+- [ ] Conferência em navegador real, anotada nas notas de implementação: axe de 320 a 1280 px nos dois temas, sem script, teclado, leitor de tela, alto contraste, deslocamento de leiaute com a escolha guardada e com o banner, e nenhum pedido para fora antes do aceite, com o aceite como controle. — RF-06, RF-18, RF-19, RF-21, RNF-02, RNF-04, RNF-05
 - [ ] Nenhuma dependência em `[project]`. — RNF-01
 - [ ] Rastreabilidade: todo RF, RNF e ADR citado existe, e o `status` é o mesmo nos três arquivos e no índice. — RF-20
 - [ ] Portão de qualidade.

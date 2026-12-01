@@ -22,20 +22,20 @@ modelo.json ──► leitura.py ──► páginas (t-strings) ──► confer
 
 Nenhuma etapa usa a rede ou o relógio. O que muda com a escolha de quem lê acontece no navegador, sobre HTML que já traz tudo: o CSS esconde o que não foi marcado, e um script atualiza contagens e rótulos.
 
-## Mockups
+## Desenho
 
-Escolhidos em 2026-11-30, a 390 e a 1280 px, nos dois temas. As imagens são da parte de cima de cada tela; os textos delas são exemplos, e valem os textos desta spec. Elas servem à construção e saem do repositório na etapa 10, depois da comparação com o site pronto.
+Escolhido em 2026-11-30, a 390 e a 1280 px, nos dois temas. Cada página é igual ao desenho, elemento por elemento, e é comparada com ele na etapa em que é escrita. Uma mudança de aparência entra primeiro no desenho.
 
-| Tela           | Imagem                                                                   | Decisão                                                         |
-| -------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| Inicial        | [1280](mockups/inicio-1280.webp), [390](mockups/inicio-390.webp)         | O registro é o seletor, e o único bloco escuro                  |
-| Falha          | [1280](mockups/falha-1280.webp)                                          | A resposta vem antes da explicação                              |
-| Lista completa | [1280](mockups/lista-1280.webp), [390, filtrada](mockups/lista-390.webp) | Meses que abrem; dentro, as falhas e depois a tabela dos demais |
-| Glossário      | [1280](mockups/glossario-1280.webp)                                      | Verbetes que abrem                                              |
-| Erro           | [1280](mockups/erro-1280.webp)                                           | Conteúdo ao centro                                              |
-| Banner         | [390](mockups/banner-390.webp)                                           | Cartão no canto; "Recusar" e "Aceitar" iguais                   |
+| Tela           | Decisão                                                         |
+| -------------- | --------------------------------------------------------------- |
+| Inicial        | O registro é o seletor, e o único bloco escuro                  |
+| Falha          | A resposta vem antes da explicação                              |
+| Lista completa | Meses que abrem; dentro, as falhas e depois a tabela dos demais |
+| Glossário      | Verbetes que abrem                                              |
+| Erro           | Conteúdo ao centro                                              |
+| Banner         | Cartão no canto; "Recusar" e "Aceitar" iguais                   |
 
-Em relação às imagens, mudam: o menu ganha "Todas" em todas as páginas; a frase da semana diz as datas; o nome segue o RF-07; a inicial ganha o `main` e alvos de 44 px nos títulos da lista; o verbete lista todas as falhas, sem "Ver as 8".
+O menu traz "Todas" em todas as páginas; a frase da semana diz as datas; o nome segue o RF-07; a inicial tem o `main` e alvos de 44 px nos títulos da lista; o verbete lista todas as falhas.
 
 Cores, em claro e em escuro:
 
@@ -343,7 +343,7 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 2. **Gramática fechada (ADR-1):** em vez de olhar só as aspas em volta do valor, `marcacao.py` confere todo o texto fixo contra uma gramática pequena. Com isso também são recusados o atributo entre aspas simples, o comentário, o `<style>`, o `<script>` com conteúdo e a marca que começa numa t-string e termina em outra.
 3. **Marcação montada (RF-02):** um `Marcado` não entra em atributo, porque as aspas dele o fechariam, e o de HTML não entra em XML, nem o contrário. Conversão e formato (`{x!r}`, `{x:03}`) são recusados.
 4. **Caracteres (RF-02):** um valor com caractere que a XML 1.0 não aceita é recusado nas duas linguagens. A conferência de campo da coleta deixa passar alguns, como o U+FFFE.
-5. **Mockups:** as imagens deixam o repositório na etapa 10, com as ligações para elas.
+5. **Desenho:** as imagens saíram do repositório, e a seção passou a guardar só as decisões e os valores. A comparação com o desenho é feita elemento por elemento, na etapa de cada tela, e não por imagem no fim.
 6. **Modelo lido (RF-02):** `ler_modelo` devolve o `Modelo` das specs anteriores, sem um `ModeloLido` à parte. `Verbete` passa a guardar os textos em `pt` e em `en`, e com isso o que `serializar` grava é, por igualdade, o que `ler_modelo` devolve.
 7. **Recusas a mais (RF-02):** `atinge`, `tecnologias` e `acao` precisam concordar com `motivos`; motivo, tecnologia e tipo repetidos num item e pacote sem faixa são recusados. Um campo desconhecido é ignorado, porque o formato só cresce.
 8. **Conferências compartilhadas (RF-02):** `eh_link`, em `kev.py`, e `eh_codigo_de_verbete`, em `textos.py`, valem na coleta e na leitura. `Leitor` ganha `booleano`, e `ler_json`, o nome do que está lendo.
