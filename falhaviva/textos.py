@@ -27,7 +27,7 @@ from falhaviva.identificador import (
 # ---------------------------------------------------------------------------
 
 # A pasta tem o nome deste módulo e não tem __init__.py: o import acha o módulo primeiro.
-_PASTA = Path(__file__).with_name("textos")
+PASTA = Path(__file__).with_name("textos")
 _GLOSSARIO = "glossario.toml"
 _RESUMOS = "resumos.toml"
 
@@ -163,13 +163,14 @@ def tirar_impressao(descricao: str) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _ler_toml(corpo: bytes, arquivo: str) -> Leitor:
+def ler_toml(corpo: bytes, arquivo: str, etapa: Etapa = Etapa.TEXTOS) -> Leitor:
     """
     Lê um arquivo TOML em UTF-8.
 
     Args:
         corpo (bytes): O conteúdo do arquivo.
         arquivo (str): O nome do arquivo, citado na falha.
+        etapa (Etapa, optional): A etapa citada na falha. Padrão: ``Etapa.TEXTOS``.
 
     Returns:
         Leitor: O leitor da raiz.
@@ -183,15 +184,15 @@ def _ler_toml(corpo: bytes, arquivo: str) -> Leitor:
     except tomllib.TOMLDecodeError as erro:
         # Só a linha: a mensagem original pode repetir uma chave do arquivo.
         mensagem = f"{arquivo}: linha {erro.lineno}: não é um TOML válido"
-        raise ErroDeColeta(Etapa.TEXTOS, mensagem) from None
+        raise ErroDeColeta(etapa, mensagem) from None
     except ValueError, RecursionError:
         # ValueError cobre o UnicodeDecodeError e o inteiro com dígitos demais.
         mensagem = f"{arquivo}: não é um TOML válido em UTF-8"
-        raise ErroDeColeta(Etapa.TEXTOS, mensagem) from None
-    return Leitor(raiz, Etapa.TEXTOS, arquivo)
+        raise ErroDeColeta(etapa, mensagem) from None
+    return Leitor(raiz, etapa, arquivo)
 
 
-def _conferir_chaves(leitor: Leitor, conhecidas: frozenset[str]) -> None:
+def conferir_chaves(leitor: Leitor, conhecidas: frozenset[str]) -> None:
     """
     Recusa chave que o projeto não conhece.
 
@@ -208,9 +209,9 @@ def _conferir_chaves(leitor: Leitor, conhecidas: frozenset[str]) -> None:
         raise ErroDeColeta(leitor.etapa, f"{leitor.onde}: tem chave desconhecida")
 
 
-def _ler_texto(leitor: Leitor, campo: str, maximo: int) -> str:
+def ler_texto(leitor: Leitor, campo: str, maximo: int) -> str:
     """
-    Lê um texto que vai ao modelo.
+    Lê um texto do projeto, que vai ao modelo ou a uma página.
 
     Args:
         leitor (Leitor): O leitor da tabela.
@@ -291,12 +292,12 @@ def _ler_textos_do_verbete(leitor: Leitor) -> TextosDoVerbete:
     Raises:
         ErroDeColeta: Se um texto não passar na conferência.
     """
-    _conferir_chaves(leitor, frozenset({"nome", "o_que_e", "o_que_permite", "como_evitar"}))
+    conferir_chaves(leitor, frozenset({"nome", "o_que_e", "o_que_permite", "como_evitar"}))
     return TextosDoVerbete(
-        nome=_ler_texto(leitor, "nome", _MAXIMO_NOME),
-        o_que_e=_ler_texto(leitor, "o_que_e", _MAXIMO_EXPLICACAO),
-        o_que_permite=_ler_texto(leitor, "o_que_permite", _MAXIMO_EXPLICACAO),
-        como_evitar=_ler_texto(leitor, "como_evitar", _MAXIMO_EXPLICACAO),
+        nome=ler_texto(leitor, "nome", _MAXIMO_NOME),
+        o_que_e=ler_texto(leitor, "o_que_e", _MAXIMO_EXPLICACAO),
+        o_que_permite=ler_texto(leitor, "o_que_permite", _MAXIMO_EXPLICACAO),
+        como_evitar=ler_texto(leitor, "como_evitar", _MAXIMO_EXPLICACAO),
     )
 
 
@@ -314,7 +315,7 @@ def _ler_verbete(leitor: Leitor, codigo: str) -> Verbete:
     Raises:
         ErroDeColeta: Se um campo não passar na conferência.
     """
-    _conferir_chaves(leitor, frozenset({"codigo", "cwes", "pt", "en"}))
+    conferir_chaves(leitor, frozenset({"codigo", "cwes", "pt", "en"}))
     cwes = _ler_cwes(leitor, "cwes")
     if not cwes:
         leitor.falhar("cwes", "está vazio")
@@ -340,8 +341,8 @@ def ler_glossario(corpo: bytes) -> tuple[tuple[Verbete, ...], frozenset[str]]:
     Raises:
         ErroDeColeta: Se o arquivo ou um verbete não passar na conferência.
     """
-    raiz = _ler_toml(corpo, _GLOSSARIO)
-    _conferir_chaves(raiz, frozenset({"sem_verbete", "verbete"}))
+    raiz = ler_toml(corpo, _GLOSSARIO)
+    conferir_chaves(raiz, frozenset({"sem_verbete", "verbete"}))
 
     # 1. Os verbetes, e de quem é cada CWE
     verbetes: list[Verbete] = []
@@ -394,14 +395,14 @@ def _ler_resumo(leitor: Leitor) -> Resumo:
     Raises:
         ErroDeColeta: Se um campo não passar na conferência.
     """
-    _conferir_chaves(leitor, frozenset({"descricao", "maliciosa", "pt"}))
+    conferir_chaves(leitor, frozenset({"descricao", "maliciosa", "pt"}))
     descricao = leitor.texto("descricao", _MAXIMO_IMPRESSAO)
     if not _FORMA_IMPRESSAO.fullmatch(descricao):
         leitor.falhar("descricao", "não tem 16 dígitos hexadecimais minúsculos")
     maliciosa = "maliciosa" in leitor.valores
     if maliciosa and leitor.valores["maliciosa"] is not True:
         leitor.falhar("maliciosa", "só pode ser true")
-    return Resumo(descricao, maliciosa, _ler_texto(leitor, "pt", _MAXIMO_RESUMO))
+    return Resumo(descricao, maliciosa, ler_texto(leitor, "pt", _MAXIMO_RESUMO))
 
 
 def ler_resumos(corpo: bytes) -> Mapping[str, Resumo]:
@@ -417,7 +418,7 @@ def ler_resumos(corpo: bytes) -> Mapping[str, Resumo]:
     Raises:
         ErroDeColeta: Se o arquivo ou um resumo não passar na conferência.
     """
-    raiz = _ler_toml(corpo, _RESUMOS)
+    raiz = ler_toml(corpo, _RESUMOS)
     resumos: dict[str, Resumo] = {}
     anterior = ""
     for posicao, (cve, valor) in enumerate(raiz.valores.items(), start=1):
@@ -437,13 +438,14 @@ def ler_resumos(corpo: bytes) -> Mapping[str, Resumo]:
 # ---------------------------------------------------------------------------
 
 
-def _abrir(pasta: Path, arquivo: str) -> bytes:
+def abrir(pasta: Path, arquivo: str, etapa: Etapa = Etapa.TEXTOS) -> bytes:
     """
     Lê os bytes de um arquivo de textos.
 
     Args:
         pasta (Path): A pasta dos textos.
         arquivo (str): O nome do arquivo.
+        etapa (Etapa, optional): A etapa citada na falha. Padrão: ``Etapa.TEXTOS``.
 
     Returns:
         bytes: O conteúdo.
@@ -455,10 +457,10 @@ def _abrir(pasta: Path, arquivo: str) -> bytes:
         return (pasta / arquivo).read_bytes()
     except OSError:
         # Sem encadear: a exceção original traz o caminho da máquina.
-        raise ErroDeColeta(Etapa.TEXTOS, f"{arquivo}: não pode ser lido") from None
+        raise ErroDeColeta(etapa, f"{arquivo}: não pode ser lido") from None
 
 
-def carregar_textos(pasta: Path = _PASTA) -> Textos:
+def carregar_textos(pasta: Path = PASTA) -> Textos:
     """
     Lê e confere os dois arquivos de textos.
 
@@ -471,5 +473,5 @@ def carregar_textos(pasta: Path = _PASTA) -> Textos:
     Raises:
         ErroDeColeta: Se um arquivo não puder ser lido ou não passar na conferência.
     """
-    verbetes, sem_verbete = ler_glossario(_abrir(pasta, _GLOSSARIO))
-    return Textos(verbetes, sem_verbete, ler_resumos(_abrir(pasta, _RESUMOS)))
+    verbetes, sem_verbete = ler_glossario(abrir(pasta, _GLOSSARIO))
+    return Textos(verbetes, sem_verbete, ler_resumos(abrir(pasta, _RESUMOS)))

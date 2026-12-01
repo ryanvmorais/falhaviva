@@ -148,15 +148,15 @@ Os passos de `conter` são três; o último é "Só então atualize para uma ver
 
 O aviso é o primeiro endereço das notas do KEV fora do `nvd.nist.gov`; sem ele, o aviso do GHSA; sem os dois, o registro no NVD. Os 100 itens têm o primeiro.
 
-| Ecossistema | Comando                                 | Nome aceito                                          |
-| ----------- | --------------------------------------- | ---------------------------------------------------- |
-| `pip`       | `pip show {nome}`                       | letras, números, `.`, `_` e `-`, sem começar por `-` |
-| `npm`       | `npm ls {nome}`                         | com ou sem escopo, minúsculas                        |
-| `composer`  | `composer show {nome}`                  | `fabricante/pacote`, minúsculas                      |
-| `maven`     | `mvn dependency:tree -Dincludes={nome}` | `grupo:artefato`                                     |
-| `go`        | `go list -m {nome}`                     | caminho que começa por um domínio                    |
+| Ecossistema | Comando                                   | Nome aceito                       |
+| ----------- | ----------------------------------------- | --------------------------------- |
+| `pip`       | `pip show {nome}`                         | letras, números, `.`, `_` e `-`   |
+| `npm`       | `npm ls {nome}`                           | com ou sem escopo, minúsculas     |
+| `composer`  | `composer show {nome}`                    | `fabricante/pacote`, minúsculas   |
+| `maven`     | `mvn dependency:tree "-Dincludes={nome}"` | `grupo:artefato`                  |
+| `go`        | `go list -m {nome}`                       | caminho que começa por um domínio |
 
-Os demais ficam sem comando. Nenhuma forma aceita espaço, aspas, sinal do terminal ou nome que comece por `-`, que o comando leria como opção. Os 86 pacotes desses ecossistemas, no modelo de 30/11/2026, têm nome aceito.
+Os demais ficam sem comando. Cada parte do nome começa por letra ou número, e o do `pip` também termina assim. Nenhuma forma aceita espaço, aspas, sinal do terminal ou nome que comece por `-`, que o comando leria como opção. O do Maven vai entre aspas porque o PowerShell parte a opção no primeiro ponto. Os 86 pacotes desses ecossistemas, no modelo de 30/11/2026, têm nome aceito.
 
 ### Registro
 
@@ -347,6 +347,12 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 6. **Modelo lido (RF-02):** `ler_modelo` devolve o `Modelo` das specs anteriores, sem um `ModeloLido` à parte. `Verbete` passa a guardar os textos em `pt` e em `en`, e com isso o que `serializar` grava é, por igualdade, o que `ler_modelo` devolve.
 7. **Recusas a mais (RF-02):** `atinge`, `tecnologias` e `acao` precisam concordar com `motivos`; motivo, tecnologia e tipo repetidos num item e pacote sem faixa são recusados. Um campo desconhecido é ignorado, porque o formato só cresce.
 8. **Conferências compartilhadas (RF-02):** `eh_link`, em `kev.py`, e `eh_codigo_de_verbete`, em `textos.py`, valem na coleta e na leitura. `Leitor` ganha `booleano`, e `ler_json`, o nome do que está lendo.
+9. **Chaves por etapa (RF-15):** as chaves da interface são declaradas em `interface.py`, e cada etapa acrescenta as dos textos que passa a usar. O mypy confere cada chamada, a leitura exige exatamente as chaves declaradas, e um teste confere que todas são usadas. Um plural tem sempre `{n}`, e as duas formas têm os mesmos campos.
+10. **Textos do desenho:** a etapa 3 também traz o parágrafo de apoio da ação, o texto da ligação para o aviso, o nome das tecnologias e o texto de cada linha do registro.
+11. **Faixas (RF-08):** as faixas de um pacote com a mesma versão corrigida ficam numa linha só, separadas por `|`, como no desenho.
+12. **Nome (RF-07):** "a primeira palavra dele já está no nome do fabricante" vale por palavra inteira: "Core", de "CoreOS", continua com o fabricante. Nos 100 itens, o resultado é o mesmo.
+13. **Recusas a mais na leitura (RF-02):** ação que não concorda com os pacotes e entrada de antes da cobertura. A primeira faria a frase prometer uma versão que não existe; a segunda sumiria do registro.
+14. **Ordem do registro (RF-04):** as linhas seguem a ordem do desenho, que não é a dos códigos no modelo.
 
 ## Notas de implementação
 
@@ -354,3 +360,5 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 - **Datas em inglês:** o design só trazia os textos em português. Ficaram "November 23 to 29", "November 30 to December 6" e "December 29, 2025, to January 4, 2026".
 - **Etapa 2:** 249 sabotagens (etapas, booleano, textos dos dois idiomas, serialização, tetos, datas, momentos, endereços, códigos, glossário, pacotes, tipos, ação, contradições e raiz), todas vistas falhando. O cruzamento por caso só deixou de fora casos que já existiam e não mudaram; os 463 testes novos foram vistos falhando.
 - **Modelo de 30/11/2026, fora da suíte:** lido inteiro, com 344 itens, 100 que atingem, 41 verbetes e 888 endereços, o mais longo com 184 caracteres. Regravado, dá os mesmos 417.359 bytes.
+- **Etapa 3:** 336 sabotagens (chaves, campos, plural, paridade, cada texto, endereços, nome, ação, passos, aviso, faixas, comandos, contagem, cobertura, escala, traço e as recusas novas da leitura), e 332 foram vistas falhando. As outras quatro não mudam o comportamento: a chave declarada duas vezes, que o `get_args` junta, e três formas equivalentes do mesmo código. O cruzamento por caso tirou um teste que não podia falhar e acrescentou o do número com zero depois do ponto. Os 407 testes novos foram vistos falhando.
+- **Modelo de 30/11/2026, fora da suíte:** os 100 nomes e frases foram lidos um a um; os 86 pacotes com comando têm nome aceito, 27 páginas têm trecho sem dados, e o inglês fica de fora, por faltarem os 41 verbetes.

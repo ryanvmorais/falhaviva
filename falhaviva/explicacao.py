@@ -122,6 +122,34 @@ def _vale(resumo: Resumo, item: ItemKev) -> bool:
     return resumo.descricao == tirar_impressao(item.descricao)
 
 
+def tem_correcao(pacotes: Iterable[Pacote]) -> bool:
+    """
+    Diz se há versão corrigida registrada.
+
+    Args:
+        pacotes (Iterable[Pacote]): Os pacotes de um item.
+
+    Returns:
+        bool: Se alguma faixa de algum pacote tem versão corrigida.
+    """
+    return any(faixa.corrigida is not None for pacote in pacotes for faixa in pacote.faixas)
+
+
+def acao_dos_pacotes(pacotes: tuple[Pacote, ...]) -> Acao:
+    """
+    Dá a ação que cabe quando nenhuma versão maliciosa foi publicada.
+
+    Args:
+        pacotes (tuple[Pacote, ...]): Os pacotes do item.
+
+    Returns:
+        Acao: A ação.
+    """
+    if not pacotes:
+        return Acao.AVISO
+    return Acao.ATUALIZAR if tem_correcao(pacotes) else Acao.SEM_CORRECAO
+
+
 def _escolher_acao(item: ItemKev, pacotes: tuple[Pacote, ...], resumo: Resumo | None) -> Acao:
     """
     Escolhe a ação: a primeira cuja condição vale.
@@ -137,11 +165,7 @@ def _escolher_acao(item: ItemKev, pacotes: tuple[Pacote, ...], resumo: Resumo | 
     """
     if _CWE_MALICIOSO in item.cwes or (resumo is not None and resumo.maliciosa):
         return Acao.CONTER
-    if not pacotes:
-        return Acao.AVISO
-    if any(faixa.corrigida is not None for pacote in pacotes for faixa in pacote.faixas):
-        return Acao.ATUALIZAR
-    return Acao.SEM_CORRECAO
+    return acao_dos_pacotes(pacotes)
 
 
 def explicar(
