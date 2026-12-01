@@ -45,7 +45,8 @@ _INTERVALO_DO_DOMINIO = 15.0
 _PRAZO_DA_PROPAGACAO = 180.0
 _INTERVALO_DA_PROPAGACAO = 10.0
 
-# A partir deste código, quem respondeu foi a borda, que ainda não achou o site.
+# A partir deste código, quem respondeu foi a borda, que ainda não achou o site. Num domínio novo,
+# ela o acha num pedido e no seguinte não, por cerca de um minuto.
 _PRIMEIRO_ERRO_DO_SERVIDOR = 500
 
 # As respostas que só mandam a outro endereço, sem trocar o método.
@@ -135,6 +136,26 @@ class _Esperado:
 # ---------------------------------------------------------------------------
 
 
+def _julgar_codigo(status: int, *aceitos: HTTPStatus) -> _Julgamento:
+    """
+    Julga o código de uma resposta.
+
+    Args:
+        status (int): O código.
+        *aceitos (HTTPStatus): Os códigos aceitos.
+
+    Returns:
+        _Julgamento: O que não passou.
+    """
+    if status in aceitos:
+        return _Julgamento(())
+    codigos = " ou ".join(str(int(aceito)) for aceito in aceitos)
+    return _Julgamento(
+        (f"a resposta foi {status}, e não {codigos}",),
+        repete=status >= _PRIMEIRO_ERRO_DO_SERVIDOR,
+    )
+
+
 def _julgar_cabecalhos(esperado: _Esperado, visita: Visita) -> Iterator[str]:
     """
     Confere os cabeçalhos de uma resposta.
@@ -169,8 +190,9 @@ def _julgar_arquivo(esperado: _Esperado, visita: Visita) -> _Julgamento:
     Returns:
         _Julgamento: O que não passou.
     """
-    if visita.status != esperado.status:
-        return _Julgamento((f"a resposta foi {visita.status}, e não {esperado.status}",))
+    codigo = _julgar_codigo(visita.status, esperado.status)
+    if codigo.problemas:
+        return codigo
     problemas = tuple(_julgar_cabecalhos(esperado, visita))
     if esperado.so_o_fim:
         confere = visita.corpo.endswith(esperado.corpo)
@@ -198,9 +220,9 @@ def _julgar_destino(
     Returns:
         _Julgamento: O que não passou.
     """
-    if status not in aceitos:
-        codigos = " ou ".join(str(int(aceito)) for aceito in aceitos)
-        return _Julgamento((f"a resposta foi {status}, e não {codigos}",))
+    codigo = _julgar_codigo(status, *aceitos)
+    if codigo.problemas:
+        return codigo
     if destino not in certos:
         return _Julgamento(("o redirecionamento leva a outro endereço",))
     return _Julgamento(())
@@ -385,10 +407,7 @@ def _listar_pedidos(
 
         def julgar_interno(interno: str = interno) -> _Julgamento:
             """Pede um arquivo que a hospedagem não deve servir."""
-            status = visitar(interno).status
-            if status == HTTPStatus.NOT_FOUND:
-                return _Julgamento(())
-            return _Julgamento((f"a resposta foi {status}, e não {HTTPStatus.NOT_FOUND}",))
+            return _julgar_codigo(visitar(interno).status, HTTPStatus.NOT_FOUND)
 
         yield _Pedido(interno, julgar_interno)
 

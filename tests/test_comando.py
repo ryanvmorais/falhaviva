@@ -1259,13 +1259,13 @@ def test_a_conferencia_com_problema_mostra_tudo_e_e_falha(
     site: Path, servidor: Servidor, capsys: pytest.CaptureFixture[str]
 ) -> None:
     nomes = _publicar(
-        site, servidor, falhas=[resposta(status=404)], glossario=[resposta(status=500)]
+        site, servidor, falhas=[resposta(status=404)], glossario=[resposta(status=410)]
     )
     assert _conferir(site) == 1
     impresso = capsys.readouterr()
     problemas = {
         "/falhas/": "a resposta foi 404, e não 200",
-        "/glossario/": "a resposta foi 500, e não 200",
+        "/glossario/": "a resposta foi 410, e não 200",
     }
     assert impresso.out.splitlines() == [
         "Com problema: 2",
