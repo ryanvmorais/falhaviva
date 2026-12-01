@@ -1,16 +1,31 @@
 """
 Testes do que os workflows prometem e que o zizmor não confere.
 
-Quatro promessas: o uv do CI é uma versão que a Action fixada por SHA já conhece, com checksum, e
-não a mais nova do dia; a revisão de dependências barra a vulnerabilidade em qualquer escopo do
-grafo; um run só é cancelado por outro do mesmo pull request, para nenhum commit da ``main`` ficar
-sem conferência; e os testes dos scripts rodam no CI e no hook, com algum arquivo a rodar.
-Isolamento: os workflows são lidos como texto (sem biblioteca de YAML); nada é executado nem fala
-com a rede.
+O uv do CI é uma versão que a Action fixada por SHA já conhece, com checksum, e não a mais nova do
+dia; a revisão de dependências barra a vulnerabilidade em qualquer escopo do grafo; um run só é
+cancelado por outro do mesmo pull request, para nenhum commit da ``main`` ficar sem conferência;
+e os testes dos scripts rodam no CI e no hook, com algum arquivo a rodar.
+
+Da publicação: só dispara pelos três gatilhos e só na ``main`` da origem, depois do mesmo portão do
+CI; a credencial só existe no passo que envia; nenhum valor é interpolado num comando; e o que envia
+e o que mede têm versão fixa, o mesmo domínio do site e os mesmos limites.
+Isolamento: os workflows e a configuração são lidos como texto (sem biblioteca de YAML); nada é
+executado nem fala com a rede.
 """
 
+import json
 import re
+import shlex
+import tomllib
 from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+import pytest
+
+from falhaviva.identificador import eh_identificador_de_medicao
+from falhaviva.paginas.enderecos import SITE, Pagina, caminho, caminho_da_falha
+from falhaviva.paginas.idiomas import Idioma
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -33,6 +48,40 @@ _CONCORRENCIA = [
     "${{ github.event_name == 'pull_request' && github.ref || github.run_id }}",
     "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
 ]
+
+# O workflow que publica, a pasta da ferramenta que envia e a das medições.
+_PUBLICAR = _WORKFLOWS / "publicar.yml"
+_HOSPEDAGEM = _RAIZ / "hospedagem"
+_MEDICOES = _RAIZ / ".github" / "lighthouse"
+_MODOS = ("celular", "computador")
+
+# O que vai ao ar: um push que muda algo daqui publica.
+_VAI_AO_AR = ["falhaviva/**", "hospedagem/**", ".python-version", ".github/workflows/publicar.yml"]
+
+# Só na `main` da origem, e só o que ainda é a ponta dela.
+_NA_ORIGEM = "github.repository == 'ryanvmorais/falhaviva' && github.ref == 'refs/heads/main'"
+_NA_PONTA = "if: steps.ponta.outputs.atual == 'true'"
+
+# Os passos da publicação, na ordem. Os de depois da ponta só rodam nela.
+_ATE_A_PONTA = [
+    "Confere o identificador da medição",
+    "Baixa o código",
+    "Instala o uv",
+    "Instala o Python",
+    "Coleta",
+    "Gera o site",
+    "Compara com o que está no ar",
+    "Confere a ponta da main",
+]
+_DEPOIS_DA_PONTA = [
+    "Instala o Node",
+    "Instala o wrangler",
+    "Envia o site",
+    "Confere o que está no ar",
+]
+
+# A espera por uma versão nova, em dias, a mesma em todo lugar.
+_ESPERA = "7"
 
 
 # ---------------------------------------------------------------------------
@@ -93,6 +142,122 @@ def _gatilhos(workflow: Path) -> set[str]:
         if achado:
             gatilhos.add(achado[1])
     return gatilhos
+
+
+def _jobs(workflow: Path) -> dict[str, list[str]]:
+    """
+    Separa os jobs de um workflow.
+
+    Args:
+        workflow (Path): O arquivo.
+
+    Returns:
+        dict[str, list[str]]: As linhas de cada job, com o recuo, pelo nome da chave.
+    """
+    linhas = _linhas(workflow)
+    jobs: dict[str, list[str]] = {}
+    nome = ""
+    for linha in linhas[linhas.index("jobs:") + 1 :]:
+        achado = re.fullmatch(r"  ([\w-]+):", linha)
+        if achado:
+            nome = achado[1]
+            jobs[nome] = []
+        else:
+            jobs[nome].append(linha)
+    return jobs
+
+
+def _passos(job: list[str]) -> list[list[str]]:
+    """
+    Separa os passos de um job.
+
+    Args:
+        job (list[str]): As linhas do job, com o recuo.
+
+    Returns:
+        list[list[str]]: As linhas de cada passo, sem o recuo e sem o traço que o abre.
+    """
+    passos: list[list[str]] = []
+    for linha in job[job.index("    steps:") + 1 :]:
+        if linha.startswith("      - "):
+            passos.append([])
+            linha = linha.replace("- ", "  ", 1)
+        passos[-1].append(linha.strip())
+    return passos
+
+
+def _passos_da_publicacao() -> dict[str, list[str]]:
+    """
+    Separa os passos do job que publica, pelo nome.
+
+    Returns:
+        dict[str, list[str]]: As linhas de cada passo, sem o recuo, na ordem do workflow.
+    """
+    passos = _passos(_jobs(_PUBLICAR)["publicar"])
+    nomeados = {passo[0].removeprefix("name: "): passo for passo in passos}
+    assert len(nomeados) == len(passos)
+    return nomeados
+
+
+def _comandos(workflow: Path) -> list[str]:
+    """
+    Lista os comandos de um workflow, o bloco inteiro de um ``run:`` de várias linhas num só.
+
+    Args:
+        workflow (Path): O arquivo.
+
+    Returns:
+        list[str]: O texto de cada ``run:``.
+    """
+    comandos: list[str] = []
+    recuo_do_bloco: int | None = None
+    for linha in _linhas(workflow):
+        recuo = len(linha) - len(linha.lstrip())
+        if recuo_do_bloco is not None and recuo > recuo_do_bloco:
+            comandos[-1] += f"{linha.strip()}\n"
+            continue
+        recuo_do_bloco = None
+        achado = re.match(r" +(?:- )?run: (.*)", linha)
+        if achado:
+            comandos.append("")
+            if achado[1][:1] in {"|", ">"}:
+                recuo_do_bloco = linha.index("run:")
+            else:
+                comandos[-1] = achado[1]
+    return comandos
+
+
+def _bloco(linhas: list[str], chave: str) -> list[str]:
+    """
+    Lê o que está dentro de uma chave.
+
+    Args:
+        linhas (list[str]): As linhas, com o recuo.
+        chave (str): A linha da chave, com o recuo.
+
+    Returns:
+        list[str]: As linhas de dentro, sem o recuo.
+    """
+    recuo = len(chave) - len(chave.lstrip())
+    dentro = []
+    for linha in linhas[linhas.index(chave) + 1 :]:
+        if len(linha) - len(linha.lstrip()) <= recuo:
+            break
+        dentro.append(linha.strip())
+    return dentro
+
+
+def _json(arquivo: Path) -> Any:
+    """
+    Lê um arquivo JSON.
+
+    Args:
+        arquivo (Path): O arquivo.
+
+    Returns:
+        Any: O valor.
+    """
+    return json.loads(arquivo.read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------------------
@@ -169,3 +334,393 @@ def test_os_testes_dos_scripts_rodam_no_ci_e_no_hook() -> None:
 def test_o_codeql_le_as_tres_linguagens() -> None:
     linhas = _linhas(_WORKFLOWS / "codeql.yml")
     assert "        language: [actions, python, javascript-typescript]" in linhas
+
+
+# ---------------------------------------------------------------------------
+# Publicação: quando e onde roda
+# ---------------------------------------------------------------------------
+
+
+def test_a_publicacao_so_tem_os_tres_gatilhos() -> None:
+    linhas = _linhas(_PUBLICAR)
+    assert _gatilhos(_PUBLICAR) == {"schedule", "push", "workflow_dispatch"}
+    assert _bloco(linhas, "  schedule:") == ['- cron: "17 8,20 * * *"']
+    assert "branches: [main]" in _bloco(linhas, "  push:")
+    entrada = _bloco(linhas, "  workflow_dispatch:")
+    assert entrada[:2] == ["inputs:", "sem-comparacao:"]
+    assert entrada[3:] == ["type: boolean", "default: false"]
+
+
+def test_um_push_publica_o_mesmo_que_a_ponta_confere() -> None:
+    caminhos = [x.removeprefix("- ") for x in _bloco(_linhas(_PUBLICAR), "    paths:")]
+    assert [shlex.split(x) for x in caminhos] == [[x] for x in _VAI_AO_AR]
+
+    # O comando é uma linha só para o shell: as barras do fim a continuam.
+    passo = "\n".join(_passos_da_publicacao()["Confere a ponta da main"]).replace("\\\n", "")
+    achado = re.search(r"^git --glob-pathspecs diff --quiet HEAD FETCH_HEAD -- (.+)$", passo, re.M)
+    assert achado
+    assert shlex.split(achado[1]) == [*_VAI_AO_AR, "||", "codigo=$?"]
+    assert "git fetch --no-tags --depth=1 origin refs/heads/main" in passo
+
+    # Um caminho com erro de digitação nunca publicaria nada.
+    assert [x for x in _VAI_AO_AR if not any(_RAIZ.glob(x))] == []
+
+
+def test_a_ponta_que_mudou_pula_o_envio_e_a_que_nao_foi_lida_reprova() -> None:
+    passo = _passos_da_publicacao()["Confere a ponta da main"]
+    assert "id: ponta" in passo
+    caso = passo[passo.index('case "$codigo" in') :]
+    assert caso[1:4] == ["0)", 'echo "atual=true" >> "$GITHUB_OUTPUT"', ";;"]
+    assert caso[4:6] == ["1)", 'echo "atual=false" >> "$GITHUB_OUTPUT"']
+    assert caso[6].startswith('echo "::notice title=Nada enviado::')
+    assert caso[7:] == [";;", "*)", 'exit "$codigo"', ";;", "esac"]
+
+
+def test_uma_publicacao_por_vez_e_nenhuma_cancelada() -> None:
+    assert _bloco(_linhas(_PUBLICAR), "concurrency:") == [
+        "group: publicar",
+        "cancel-in-progress: false",
+    ]
+
+
+def test_todo_job_da_publicacao_so_roda_na_main_da_origem() -> None:
+    jobs = _jobs(_PUBLICAR)
+    assert list(jobs) == ["portao", "publicar", "medir"]
+    assert f"    if: {_NA_ORIGEM}" in jobs["portao"]
+    assert f"    if: {_NA_ORIGEM}" in jobs["publicar"]
+    assert _bloco(jobs["medir"], "    if: >-") == [
+        f"{_NA_ORIGEM} &&",
+        "needs.publicar.outputs.atual == 'true'",
+    ]
+    # Um job que depende de outro não roda se ele falhar, desde que a condição não o dispense.
+    assert "    needs: portao" in jobs["publicar"]
+    assert "    needs: publicar" in jobs["medir"]
+    assert _bloco(jobs["publicar"], "    outputs:") == ["atual: ${{ steps.ponta.outputs.atual }}"]
+
+
+def test_nenhuma_falha_da_publicacao_e_ignorada() -> None:
+    texto = "\n".join(_linhas(_PUBLICAR))
+    # Controle positivo: a condição que o upload usa é achada, e é a única que dispensa o sucesso.
+    assert re.findall(r"always\(\)|failure\(\)|!?cancelled\(\)", texto) == ["!cancelled()"]
+    assert "continue-on-error" not in texto
+    assert re.findall(r"\|\| *(.+)", texto) == ["codigo=$?"]
+
+
+def test_o_portao_da_publicacao_e_o_do_ci() -> None:
+    portao = _passos(_jobs(_PUBLICAR)["portao"])
+    assert "run: uv run pytest --cov" in portao[-3]
+    assert len(portao) == 10
+    assert portao == _passos(_jobs(_WORKFLOWS / "ci.yml")["qualidade"])
+
+
+def test_os_passos_da_publicacao_seguem_a_ordem() -> None:
+    passos = _passos_da_publicacao()
+    assert list(passos) == [*_ATE_A_PONTA, *_DEPOIS_DA_PONTA]
+    assert [x for x in _DEPOIS_DA_PONTA if _NA_PONTA not in passos[x]] == []
+    # Antes do envio, o que falha para a execução: nenhum passo tem condição.
+    assert [x for x in _ATE_A_PONTA if any(y.startswith("if:") for y in passos[x])] == []
+
+    falhaviva = "uv run --no-sync python -m falhaviva"
+    assert passos["Coleta"][-1] == f"{falhaviva} coletar --saida dados/modelo.json --anotar"
+    assert (
+        passos["Gera o site"][-1]
+        == f"run: {falhaviva} gerar --modelo dados/modelo.json --saida site"
+    )
+    assert passos["Confere o que está no ar"][-1] == f"run: {falhaviva} conferir --site site"
+
+
+def test_a_comparacao_so_e_pulada_a_pedido() -> None:
+    passo = _passos_da_publicacao()["Compara com o que está no ar"]
+    assert passo[1:] == [
+        "env:",
+        "SEM_COMPARACAO: ${{ inputs.sem-comparacao }}",
+        "run: |",
+        'if [[ "$SEM_COMPARACAO" == "true" ]]; then',
+        'echo "::warning title=Sem comparação::'
+        'A comparação com o que está no ar foi pulada, a pedido."',
+        "exit 0",
+        "fi",
+        "uv run --no-sync python -m falhaviva comparar --site site",
+    ]
+
+
+@pytest.mark.parametrize(
+    "valor",
+    ["G-ABCDE12345", "", "G-", "G-abcde12345", "G-ABCDE1234", "G-ABCDE123456", "xG-ABCDE12345"],
+)
+def test_a_medicao_e_conferida_antes_de_tudo_com_a_forma_do_pacote(valor: str) -> None:
+    passo = _passos_da_publicacao()["Confere o identificador da medição"]
+    assert passo[1:4] == ["env:", "GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}", "run: |"]
+    achado = re.fullmatch(r'if \[\[ ! "\$GA_MEASUREMENT_ID" =~ (\S+) \]\]; then', passo[4])
+    assert achado
+    assert passo[5].startswith('echo "::error::')
+    # O valor não é repetido na mensagem.
+    assert "$" not in passo[5]
+    assert passo[6:] == ["exit 1", "fi"]
+    assert achado[1].startswith("^") and achado[1].endswith("$")
+    assert bool(re.search(achado[1], valor)) == eh_identificador_de_medicao(valor)
+
+
+# ---------------------------------------------------------------------------
+# Publicação: permissões, credencial e comandos
+# ---------------------------------------------------------------------------
+
+
+def test_a_publicacao_so_le_o_repositorio() -> None:
+    linhas = _linhas(_PUBLICAR)
+    assert _bloco(linhas, "permissions:") == ["contents: read"]
+    assert sum("permissions:" in x for x in linhas) == 1
+
+
+def test_a_credencial_so_existe_no_passo_que_envia() -> None:
+    envio = _passos_da_publicacao()["Envia o site"]
+    assert envio == [
+        "name: Envia o site",
+        _NA_PONTA,
+        "working-directory: hospedagem",
+        "env:",
+        "CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
+        "CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}",
+        'run: node_modules/.bin/wrangler deploy --config wrangler.json --message "$GITHUB_SHA"',
+    ]
+    # Em nenhum outro lugar, nem por herança, em nenhum workflow.
+    arquivos = sorted(_WORKFLOWS.glob("*.yml"))
+    citacoes = [(a.name, x.strip()) for a in arquivos for x in _linhas(a) if "secrets" in x]
+    assert citacoes == [("publicar.yml", x) for x in envio if "secrets" in x]
+
+    # Só o job que publica alcança o ambiente onde ela está.
+    ambientes = [
+        (arquivo.name, nome)
+        for arquivo in arquivos
+        for nome, job in _jobs(arquivo).items()
+        if any(x.startswith("    environment:") for x in job)
+    ]
+    assert ambientes == [("publicar.yml", "publicar")]
+    assert "    environment: producao" in _jobs(_PUBLICAR)["publicar"]
+
+
+def test_o_token_da_execucao_so_chega_a_coleta() -> None:
+    passos = _passos_da_publicacao()
+    assert "GITHUB_TOKEN: ${{ github.token }}" in passos["Coleta"]
+    citacoes = [x.strip() for x in _linhas(_PUBLICAR) if re.search(r"token", x, re.IGNORECASE)]
+    assert citacoes == [
+        "GITHUB_TOKEN: ${{ github.token }}",
+        "CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
+    ]
+    baixas = _passos_que_usam(_PUBLICAR, "actions/checkout")
+    assert len(baixas) == 3
+    assert [x for x in baixas if "persist-credentials: false" not in x] == []
+
+
+def test_o_ambiente_de_um_job_nao_leva_o_que_e_de_um_passo() -> None:
+    """Uma variável do job ou do workflow chegaria a todos os passos."""
+    assert "env:" not in _linhas(_PUBLICAR)
+    com_ambiente = [nome for nome, job in _jobs(_PUBLICAR).items() if "    env:" in job]
+    assert com_ambiente == ["medir"]
+    nomes = [x.partition(":")[0] for x in _bloco(_jobs(_PUBLICAR)["medir"], "    env:")]
+    assert nomes == ["LHCI_VERSION", "npm_config_min_release_age", "MODO"]
+
+
+def test_nenhum_valor_e_interpolado_num_comando() -> None:
+    comandos = {arquivo.name: _comandos(arquivo) for arquivo in _WORKFLOWS.glob("*.yml")}
+
+    # Controle positivo: os comandos de uma e de várias linhas foram lidos, e nenhum se perdeu.
+    for nome, lidos in comandos.items():
+        linhas = _linhas(_WORKFLOWS / nome)
+        assert len(lidos) == sum(bool(re.match(r" +(?:- )?run:", x)) for x in linhas)
+        assert all(lidos)
+    assert any("git fetch" in x and "esac" in x for x in comandos["publicar.yml"])
+    assert "uv run mypy" in comandos["ci.yml"]
+
+    assert [(n, x) for n, lidos in comandos.items() for x in lidos if "${{" in x] == []
+
+
+def test_nenhum_cache_entra_no_job_que_publica() -> None:
+    passos = _passos_da_publicacao()
+    assert "enable-cache: false" in passos["Instala o uv"]
+    assert "package-manager-cache: false" in passos["Instala o Node"]
+    assert "actions/cache" not in "\n".join(_linhas(_PUBLICAR))
+
+
+# ---------------------------------------------------------------------------
+# Publicação: versões e hospedagem
+# ---------------------------------------------------------------------------
+
+
+def test_o_wrangler_e_instalado_do_lock_sem_script_e_sem_a_credencial() -> None:
+    assert _passos_da_publicacao()["Instala o wrangler"] == [
+        "name: Instala o wrangler",
+        _NA_PONTA,
+        "working-directory: hospedagem",
+        "run: npm ci --ignore-scripts",
+    ]
+    pacote = _json(_HOSPEDAGEM / "package.json")
+    versao = pacote["devDependencies"]["wrangler"]
+    assert re.fullmatch(r"\d+\.\d+\.\d+", versao)
+    assert pacote["devDependencies"].keys() == {"wrangler"}
+    assert "dependencies" not in pacote
+    # Um pacote da raiz não tem script, que o `npm ci` rodaria sem a opção.
+    assert "scripts" not in pacote
+
+    lock = _json(_HOSPEDAGEM / "package-lock.json")["packages"]
+    assert lock["node_modules/wrangler"]["version"] == versao
+    arvore = {nome: dado for nome, dado in lock.items() if nome}
+    assert len(arvore) > 1
+    fora = [
+        nome
+        for nome, dado in arvore.items()
+        if not dado.get("resolved", "").startswith("https://registry.npmjs.org/")
+        or not dado.get("integrity", "").startswith("sha512-")
+    ]
+    assert fora == []
+
+
+def test_a_espera_por_uma_versao_nova_e_a_mesma_em_todo_lugar() -> None:
+    npmrc = (_HOSPEDAGEM / ".npmrc").read_text(encoding="utf-8").splitlines()
+    assert [x for x in npmrc if x and not x.startswith("#")] == [
+        f"min-release-age={_ESPERA}",
+        "ignore-scripts=true",
+        "save-exact=true",
+    ]
+    assert f'      npm_config_min_release_age: "{_ESPERA}"' in _jobs(_PUBLICAR)["medir"]
+    projeto = tomllib.loads((_RAIZ / "pyproject.toml").read_text(encoding="utf-8"))
+    assert projeto["tool"]["uv"]["exclude-newer"] == f"{_ESPERA} days"
+
+    dependabot = _linhas(_RAIZ / ".github" / "dependabot.yml")
+    esperas = [x.strip() for x in dependabot if "default-days:" in x]
+    assert esperas == [f"default-days: {_ESPERA}"] * 3
+
+
+def test_o_dependabot_sobe_o_wrangler_uma_vez_por_mes() -> None:
+    linhas = _linhas(_RAIZ / ".github" / "dependabot.yml")
+    npm = [x.strip() for x in linhas[linhas.index('  - package-ecosystem: "npm"') :]]
+    assert npm[1:4] == ['directory: "/hospedagem"', "schedule:", 'interval: "monthly"']
+
+
+def test_o_lighthouse_tem_versao_fixa() -> None:
+    medir = _jobs(_PUBLICAR)["medir"]
+    assert any(re.fullmatch(r' +LHCI_VERSION: "\d+\.\d+\.\d+"', x) for x in medir)
+    assert (
+        '        run: npx --yes "@lhci/cli@$LHCI_VERSION" autorun '
+        '--config=".github/lighthouse/$MODO.json"'
+    ) in medir
+
+
+def test_a_hospedagem_serve_o_dominio_do_site_e_so_ele() -> None:
+    config = _json(_HOSPEDAGEM / "wrangler.json")
+    data = config.pop("compatibility_date")
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", data)
+    assert config == {
+        "$schema": "node_modules/wrangler/config-schema.json",
+        "name": "falhaviva",
+        "workers_dev": False,
+        "preview_urls": False,
+        "routes": [{"pattern": urlsplit(SITE).hostname, "custom_domain": True}],
+        "assets": {
+            "directory": "../site",
+            "not_found_handling": "404-page",
+            "html_handling": "auto-trailing-slash",
+        },
+        "observability": {"enabled": False},
+        "send_metrics": False,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Publicação: medição
+# ---------------------------------------------------------------------------
+
+
+def test_as_duas_medicoes_olham_as_mesmas_paginas_com_os_mesmos_limites() -> None:
+    celular, computador = (_json(_MEDICOES / f"{modo}.json")["ci"] for modo in _MODOS)
+    assert celular["collect"]["url"] == computador["collect"]["url"]
+    assert celular["collect"]["numberOfRuns"] == computador["collect"]["numberOfRuns"] == 3
+    assert celular["assert"] == computador["assert"]
+    # O que muda entre elas é só o aparelho. A política impede o Lighthouse de pedir o robots.txt
+    # por script, e a nota cairia sem motivo.
+    assert celular["collect"]["settings"] == {"formFactor": "mobile", "skipAudits": ["robots-txt"]}
+    assert computador["collect"]["settings"] == {"preset": "desktop", "skipAudits": ["robots-txt"]}
+
+    assert sorted(x.name for x in _MEDICOES.iterdir()) == [f"{modo}.json" for modo in _MODOS]
+    medir = _jobs(_PUBLICAR)["medir"]
+    assert f"        modo: [{', '.join(_MODOS)}]" in medir
+    assert "      MODO: ${{ matrix.modo }}" in medir
+
+
+def test_as_paginas_medidas_existem_no_site() -> None:
+    textos = (_RAIZ / "falhaviva" / "textos" / "resumos.toml").read_text(encoding="utf-8")
+    cve = "CVE-2025-55182"
+    assert cve in tomllib.loads(textos)
+    assert _json(_MEDICOES / "celular.json")["ci"]["collect"]["url"] == [
+        f"{SITE}{endereco}"
+        for endereco in (
+            caminho(Pagina.INICIAL, Idioma.PT),
+            caminho(Pagina.LISTA, Idioma.PT),
+            caminho(Pagina.GLOSSARIO, Idioma.PT),
+            caminho_da_falha(cve, Idioma.PT),
+        )
+    ]
+
+
+def test_a_medicao_so_reprova_pelo_que_e_estavel() -> None:
+    limites = _json(_MEDICOES / "celular.json")["ci"]["assert"]
+    assert limites["aggregationMethod"] == "median-run"
+    assert limites["assertions"] == {
+        "categories:accessibility": ["error", {"minScore": 0.95}],
+        "categories:best-practices": ["error", {"minScore": 0.95}],
+        "categories:seo": ["error", {"minScore": 0.95}],
+        "color-contrast": ["error", {"minScore": 1}],
+        "unsized-images": ["error", {"minScore": 1}],
+        "target-size": ["error", {"minScore": 1}],
+        "errors-in-console": ["error", {"minScore": 1}],
+        "cumulative-layout-shift": ["error", {"maxNumericValue": 0.1}],
+        "categories:performance": ["warn", {"minScore": 0.9}],
+        "total-byte-weight": ["warn", {"maxNumericValue": 512000}],
+    }
+
+
+@pytest.mark.parametrize("modo", _MODOS)
+def test_o_relatorio_fica_na_execucao_e_nao_fora_dela(modo: str) -> None:
+    assert _json(_MEDICOES / f"{modo}.json")["ci"]["upload"] == {
+        "target": "filesystem",
+        "outputDir": f".lighthouseci/{modo}",
+    }
+    (passo,) = _passos_que_usam(_PUBLICAR, "actions/upload-artifact")
+    assert "if: ${{ !cancelled() }}" in passo
+    assert passo[passo.index("with:") + 1 :] == [
+        "name: lighthouse-${{ matrix.modo }}",
+        "path: .lighthouseci/${{ matrix.modo }}",
+        "include-hidden-files: true",
+        "if-no-files-found: error",
+        "retention-days: 14",
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Todos os workflows
+# ---------------------------------------------------------------------------
+
+
+def test_todo_job_tem_runner_fixo_e_prazo() -> None:
+    jobs = {
+        f"{arquivo.name}:{nome}": job
+        for arquivo in _WORKFLOWS.glob("*.yml")
+        for nome, job in _jobs(arquivo).items()
+    }
+    assert jobs.keys() >= {"ci.yml:qualidade", "publicar.yml:publicar", "publicar.yml:medir"}
+    assert [x for x, job in jobs.items() if "    runs-on: ubuntu-26.04" not in job] == []
+    prazo = re.compile(r"    timeout-minutes: \d+")
+    assert [x for x, job in jobs.items() if not any(map(prazo.fullmatch, job))] == []
+
+
+def test_o_node_e_o_mesmo_em_todo_workflow() -> None:
+    passos = [
+        passo
+        for arquivo in _WORKFLOWS.glob("*.yml")
+        for passo in _passos_que_usam(arquivo, "actions/setup-node")
+    ]
+    assert len(passos) == 4
+    assert {x for passo in passos for x in passo if x.startswith("node-version:")} == {
+        "node-version: 26"
+    }
+    assert [x for x in passos if "package-manager-cache: false" not in x] == []

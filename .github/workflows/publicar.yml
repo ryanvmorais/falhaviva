@@ -1,0 +1,269 @@
+# Publica o site: coleta, gera, compara com o que está no ar, envia e confere. Dispara duas vezes por
+# dia, a cada push na main que muda o que vai ao ar e à mão. docs/publicacao.md explica cada passo e
+# o que o ambiente `producao` precisa ter.
+#
+#   portao     os mesmos passos do job Qualidade do CI, neste commit
+#   publicar   coleta, gera e envia; uma falha em qualquer passo antes do envio não muda o site no ar
+#   medir      Lighthouse no endereço real; uma medida ruim reprova a execução e não desfaz o envio
+#
+# O portão roda aqui, e não por `workflow_run` depois do CI: aquele gatilho não filtra por caminho e
+# roda com privilégio sobre o que outro workflow produziu.
+#
+# Em repositório público, o GitHub desliga um workflow agendado depois de 60 dias sem atividade no
+# repositório; mergear os PRs do Dependabot conta como atividade.
+name: Publicar
+
+on:
+  schedule:
+    # 05:17 e 17:17 em São Paulo (08:17 e 20:17 UTC): fora do início da hora, quando a fila do
+    # agendador é maior. A segunda cai na tarde, quando o catálogo costuma mudar.
+    - cron: "17 8,20 * * *"
+  push:
+    branches: [main]
+    # O que vai ao ar. A mesma lista, na mesma ordem, do passo "Confere a ponta da main": um teste
+    # confere.
+    paths:
+      - "falhaviva/**"
+      - "hospedagem/**"
+      - ".python-version"
+      - ".github/workflows/publicar.yml"
+  workflow_dispatch:
+    inputs:
+      sem-comparacao:
+        description: "Publicar sem comparar com o que está no ar (primeira publicação ou remoção intencional)"
+        type: boolean
+        default: false
+
+# Só leitura, em todos os jobs: a credencial da hospedagem não é uma permissão do GitHub.
+permissions:
+  contents: read
+
+# Uma publicação por vez, e nenhuma cancelada no meio. Das que esperam, o GitHub guarda a mais nova.
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  portao:
+    name: Portão de qualidade
+    # Um fork ou outra branch não publica: a condição está em todos os jobs.
+    if: github.repository == 'ryanvmorais/falhaviva' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Baixa o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nenhum passo seguinte precisa do token do GitHub; ele não fica no disco.
+          persist-credentials: false
+
+      - name: Instala o uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          # O uv mais novo entre os que esta versão da Action traz com checksum: ele sobe junto
+          # com o SHA acima, depois da mesma espera de 7 dias do Dependabot.
+          version: latest-known
+          # Sem python-version: o uv lê o .python-version, o mesmo arquivo do ambiente local.
+          enable-cache: true
+
+      - name: Instala as dependências
+        run: uv sync --locked
+
+      - name: Mostra a versão do Python
+        run: uv run python -c "import sys; print(sys.version)"
+
+      - name: Ruff (lint)
+        run: uv run ruff check .
+
+      - name: Black (formatação)
+        run: uv run black --check .
+
+      - name: Mypy
+        run: uv run mypy
+
+      - name: Pytest
+        run: uv run pytest --cov
+
+      - name: Instala o Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Só a versão principal, que o Dependabot não vê: subir à mão quando sair a LTS seguinte.
+          node-version: 26
+          # Não há pacote a guardar: os scripts não têm dependência.
+          package-manager-cache: false
+
+      # Entre aspas: quem expande o padrão é o Node. Sem nenhum arquivo, ele termina com sucesso;
+      # tests/test_workflows.py confere que há.
+      - name: Testes dos scripts (node --test)
+        run: node --test "tests/js/*.test.js"
+
+  publicar:
+    name: Publicação
+    needs: portao
+    if: github.repository == 'ryanvmorais/falhaviva' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    # A coleta leva alguns minutos, e a conferência pode esperar até 8 pelo domínio e pela propagação.
+    timeout-minutes: 20
+    environment: producao
+    outputs:
+      atual: ${{ steps.ponta.outputs.atual }}
+    steps:
+      # Vazia, o site sairia sem medição e sem erro nenhum. A forma é a de
+      # `eh_identificador_de_medicao`, e o valor não é repetido.
+      - name: Confere o identificador da medição
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+        run: |
+          if [[ ! "$GA_MEASUREMENT_ID" =~ ^G-[A-Z0-9]{10}$ ]]; then
+            echo "::error::A variável GA_MEASUREMENT_ID do ambiente producao está vazia ou fora da forma G-XXXXXXXXXX."
+            exit 1
+          fi
+
+      - name: Baixa o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nenhum passo seguinte precisa do token do GitHub; ele não fica no disco.
+          persist-credentials: false
+
+      - name: Instala o uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          # O uv mais novo entre os que esta versão da Action traz com checksum: ele sobe junto
+          # com o SHA acima, depois da mesma espera de 7 dias do Dependabot.
+          version: latest-known
+          # Sem cache: nada que outra execução gravou entra na que publica.
+          enable-cache: false
+
+      # Sem o grupo de desenvolvimento, não há nenhum pacote a instalar: só o Python do projeto.
+      - name: Instala o Python
+        run: uv sync --locked --no-dev
+
+      # O token da execução, só de leitura e só neste passo, dá à coleta a cota que ela gasta.
+      - name: Coleta
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dados
+          uv run --no-sync python -m falhaviva coletar --saida dados/modelo.json --anotar
+
+      - name: Gera o site
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+        run: uv run --no-sync python -m falhaviva gerar --modelo dados/modelo.json --saida site
+
+      # Mais de 5 páginas de falha que sumiriam, ou um mapa que não pôde ser lido, param aqui.
+      - name: Compara com o que está no ar
+        env:
+          SEM_COMPARACAO: ${{ inputs.sem-comparacao }}
+        run: |
+          if [[ "$SEM_COMPARACAO" == "true" ]]; then
+            echo "::warning title=Sem comparação::A comparação com o que está no ar foi pulada, a pedido."
+            exit 0
+          fi
+          uv run --no-sync python -m falhaviva comparar --site site
+
+      # Se a main já tem outra versão do que vai ao ar, a execução do commit mais novo cuida do site,
+      # e esta não desfaz o que ela enviar. Compara o conteúdo, e não o SHA: um commit só de
+      # documentação não dispara outra publicação. O repositório é público, e o fetch não precisa de
+      # credencial. Um `git diff` que falha (2 ou mais) reprova o passo.
+      - name: Confere a ponta da main
+        id: ponta
+        run: |
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          codigo=0
+          git --glob-pathspecs diff --quiet HEAD FETCH_HEAD -- \
+            'falhaviva/**' \
+            'hospedagem/**' \
+            '.python-version' \
+            '.github/workflows/publicar.yml' \
+            || codigo=$?
+          case "$codigo" in
+            0)
+              echo "atual=true" >> "$GITHUB_OUTPUT"
+              ;;
+            1)
+              echo "atual=false" >> "$GITHUB_OUTPUT"
+              echo "::notice title=Nada enviado::A main já mudou o que vai ao ar: a execução do commit mais novo cuida do site."
+              ;;
+            *)
+              exit "$codigo"
+              ;;
+          esac
+
+      - name: Instala o Node
+        if: steps.ponta.outputs.atual == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Só a versão principal, que o Dependabot não vê: subir à mão quando sair a LTS seguinte.
+          node-version: 26
+          # Sem cache: nada que outra execução gravou entra na que publica.
+          package-manager-cache: false
+
+      # Num passo sem a credencial, do lock e sem rodar script de instalação.
+      - name: Instala o wrangler
+        if: steps.ponta.outputs.atual == 'true'
+        working-directory: hospedagem
+        run: npm ci --ignore-scripts
+
+      # A credencial só existe neste passo, e o executável é o que o passo anterior instalou.
+      - name: Envia o site
+        if: steps.ponta.outputs.atual == 'true'
+        working-directory: hospedagem
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node_modules/.bin/wrangler deploy --config wrangler.json --message "$GITHUB_SHA"
+
+      - name: Confere o que está no ar
+        if: steps.ponta.outputs.atual == 'true'
+        run: uv run --no-sync python -m falhaviva conferir --site site
+
+  medir:
+    name: Medição (${{ matrix.modo }})
+    needs: publicar
+    if: >-
+      github.repository == 'ryanvmorais/falhaviva' && github.ref == 'refs/heads/main' &&
+      needs.publicar.outputs.atual == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      # Uma medida ruim num modo não esconde a do outro.
+      fail-fast: false
+      matrix:
+        modo: [celular, computador]
+    env:
+      # Traz o Lighthouse 13.6.0. O Dependabot não vê `npx`: a revisão desta versão é manual, e os
+      # limites de .github/lighthouse/ são revistos junto.
+      LHCI_VERSION: "0.16.1"
+      # A espera de 7 dias, em dias, para a árvore dele, que o `npx` resolve na hora e sem lock. Este
+      # job não tem credencial nenhuma.
+      npm_config_min_release_age: "7"
+      MODO: ${{ matrix.modo }}
+    steps:
+      - name: Baixa o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Nenhum passo seguinte precisa do token do GitHub; ele não fica no disco.
+          persist-credentials: false
+
+      - name: Instala o Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Só a versão principal, que o Dependabot não vê: subir à mão quando sair a LTS seguinte.
+          node-version: 26
+          # Não há pacote a guardar: o projeto não tem dependência de Node.
+          package-manager-cache: false
+
+      - name: Mede o endereço real
+        run: npx --yes "@lhci/cli@$LHCI_VERSION" autorun --config=".github/lighthouse/$MODO.json"
+
+      # O nome da pasta começa por ponto, e a Action deixaria os arquivos de fora sem avisar.
+      - name: Guarda o relatório
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-${{ matrix.modo }}
+          path: .lighthouseci/${{ matrix.modo }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

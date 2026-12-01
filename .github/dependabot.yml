@@ -2,8 +2,8 @@
 # Abre PRs de rotina numa agenda. São separadas das atualizações de segurança do Dependabot (que
 # seguem os alertas, ligadas no repositório e sem arquivo de configuração); essas continuam rodando
 # de qualquer jeito.
-# Agenda: domingo, 09:00 (America/Sao_Paulo). Cada ecossistema abre um único PR com as subidas de
-# minor e patch; uma major fica no próprio PR.
+# Agenda: domingo, 09:00 (America/Sao_Paulo); o npm, uma vez por mês. Cada ecossistema abre um único
+# PR com as subidas de minor e patch; uma major fica no próprio PR.
 # Cooldown: uma versão nova espera 7 dias antes de o Dependabot propô-la, para que uma versão que
 # quebra o projeto no primeiro dia (ou que foi sequestrada) não vire pull request; as atualizações
 # de segurança ignoram o cooldown.
@@ -50,6 +50,28 @@ updates:
       default-days: 7
     groups:
       github-actions-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # A ferramenta que envia o site (o wrangler), com a árvore travada em hospedagem/. Uma vez por mês:
+  # sai uma versão quase todo dia, e ela só é usada na publicação.
+  - package-ecosystem: "npm"
+    directory: "/hospedagem"
+    schedule:
+      interval: "monthly"
+      time: "09:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+    labels:
+      - "dependencies"
+    cooldown:
+      default-days: 7
+    groups:
+      npm-minor-patch:
         update-types:
           - "minor"
           - "patch"
