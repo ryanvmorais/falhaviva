@@ -217,7 +217,7 @@ O identificador vem da variável `GA_MEASUREMENT_ID`, na forma `G-` mais dez let
 
 `consentimento.js` segue o contrato do site do domínio-pai: cookie `cookies-accepted` com `true` ou `false`, `Domain` do domínio-pai, `Path=/`, 400 dias, `SameSite=Lax` e `Secure` em HTTPS. A gravação é conferida lendo de volta; se não ficou, vai para o `localStorage` e, por fim, para a memória. O cookie vence o armazenamento.
 
-Os quatro campos do Consent Mode começam negados, e o `gtag.js` só é buscado depois do aceite. Recusar depois de aceitar nega `analytics_storage` e apaga os cookies `_ga*`, no domínio e no host.
+Os quatro campos do Consent Mode começam negados, e o `gtag.js` só é buscado depois do aceite. Recusar depois de aceitar nega `analytics_storage`, liga a chave `ga-disable-<identificador>`, que cala o script já carregado, e apaga os cookies `_ga*`, no domínio e no host.
 
 ### Conferência
 
@@ -413,6 +413,12 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 51. **Módulos (RNF-05):** um script só pode carregar um vizinho, e numa forma só; qualquer outra é recusada, como o endereço desconhecido na folha. O peso soma o que um módulo carrega, e o que esse carrega.
 52. **Documentação antecipada (RF-20):** o comando `node --test` e o Node entraram já nesta etapa nos dois READMEs e no `CLAUDE.md`, porque o hook passou a precisar dele.
 53. **"Gerenciar Cookies":** com medição, o botão do rodapé já aparece, mas só age a partir da etapa 9.
+54. **Script calado (RF-19):** com o consentimento só negado, o `gtag.js` já carregado ainda envia sinais sem cookie. A chave `ga-disable-<identificador>`, que ele confere antes de cada envio, entra em toda recusa e sai no aceite.
+55. **Resposta de outra página (RF-19):** quando a aba volta à frente, ou quando um "voltar" devolve a página como estava, a resposta é relida e aplicada. A que sumiu não muda a da página aberta.
+56. **Resposta que não pôde ser guardada (RF-19):** vale na página aberta mesmo contra uma antiga que não pôde ser apagada.
+57. **Foco (RF-18):** ao fechar, vai para o primeiro controle depois do banner ou, se ele foi reaberto, para o botão que o reabriu, sem rolar a página. Quem está com o foco fora do banner continua onde está.
+58. **Esc (RF-18):** fecha o banner reaberto, sem mudar a resposta. Na primeira visita não faz nada, porque não vale como resposta.
+59. **Onde entra o script da medição:** em toda página com medição, depois do painel e sem `blocking="render"`, que só atrasaria a primeira pintura: o banner não desloca nada.
 
 ## Notas de implementação
 
@@ -438,3 +444,8 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 - **Desenho:** seletor marcado, estados vazios, lista filtrada e "ver todas" iguais em 46 pares (390 e 1280 px, dois temas, e a inicial nos dois idiomas), com os scripts de verdade. Nos 142 pares de todas as etapas, só as cinco diferenças já registradas: a quebra de um título do glossário e a ordem do botão no foco de uma linha. Um controle com valores trocados foi acusado. Sem achado no axe e sem pedido para fora em 240 combinações de 320 a 1280 px, sem script e com a escolha guardada.
 - **Navegador:** 50 conferências sem erro: teclado, gravação, o outro idioma, "Limpar", a faixa, a volta, outra aba, valor adulterado, armazenamento bloqueado, âncoras e sem script. Com a rede lenta e a escolha guardada, o deslocamento foi 0 nas 18 combinações.
 - **Peso (RNF-05):** os três scripts têm 15 KB antes de comprimir. A página mais pesada continua a lista, com 99.502 bytes.
+- **Etapa 9:** 98 sabotagens no núcleo (cookies, guarda, recuos, comandos, chave e releitura), 40 no Python e no contrato entre os scripts e as páginas, e 29 em `medicao.js`, estas com o navegador. Na primeira rodada, três passaram, todas em `medicao.js`: o cookie no domínio do host, a página que rolaria ao fechar e a volta à aba sem resposta. As conferências foram completadas. Uma quarta era código sem efeito, que saiu. Os testes novos foram vistos falhando, por caso, e o que não podia falhar foi tirado.
+- **Script do Google, de verdade:** baixado uma vez, com todo envio respondido na própria máquina. Uma visualização por página, e nenhuma a mais com âncora, rolagem ou novo aceite; nada enviado depois da revogação, nem ao sair da página, nem quando o aceite é desfeito antes de o script chegar; e os cookies `_ga*` removidos. O controle, sem a chave `ga-disable`, enviou nos dois últimos casos.
+- **Navegador:** 67 conferências sem erro, com o domínio de verdade apontado para a máquina: cookie e atributos dele, teclado, foco, Esc, revogação, outra aba, a volta, armazenamento e cookies bloqueados e sem script. Antes do aceite, nenhum pedido para fora e nenhum cookie, e o deslocamento ficou abaixo de 0,1 nas sete páginas medidas.
+- **Desenho:** o banner aberto pelo script em 16 pares (inicial nos dois idiomas, falha e glossário, 390 e 1280 px, dois temas) e os 142 pares das outras etapas, com ele fechado: só as diferenças já registradas. Sem achado no axe e sem pedido para fora em 240 combinações de 320 a 1280 px, com o banner aberto e sem script.
+- **Peso (RNF-05):** os dois scripts novos têm 13 KB antes de comprimir. Com medição, a página mais pesada continua a lista, com 104.500 bytes.

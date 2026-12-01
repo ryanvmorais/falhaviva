@@ -67,6 +67,7 @@ _FIM = (
     '<link rel="stylesheet" href="/estaticos/abc/estilo.css"></head>'
 )
 _PAINEL = '<script type="module" src="/estaticos/abc/painel.js" blocking="render"></script>'
+_DA_MEDICAO = '<script type="module" src="/estaticos/abc/medicao.js"></script>'
 _CANONICO = '<link rel="canonical" href="https://falhaviva.ryanmorais.com.br/falhas/">'
 _ALTERNATIVAS = (
     '<link rel="alternate" hreflang="pt-BR" '
@@ -172,9 +173,13 @@ def test_recusa_a_pagina_sem_o_caminho_de_um_idioma_gerado() -> None:
     assert str(emoldurar(SO_PORTUGUES, folha)).endswith("</html>")
 
 
-@pytest.mark.parametrize("site", [SITE, _COM_MEDICAO], ids=["sem-medicao", "com-medicao"])
+@pytest.mark.parametrize(
+    ("site", "modulos"),
+    [(SITE, ["painel"]), (_COM_MEDICAO, ["painel", "medicao"])],
+    ids=["sem-medicao", "com-medicao"],
+)
 @pytest.mark.parametrize("folha", [_FOLHA, _EM_INGLES], ids=["pt", "en"])
-def test_nada_inline_e_nada_de_fora(site: Site, folha: Folha) -> None:
+def test_nada_inline_e_nada_de_fora(site: Site, modulos: list[str], folha: Folha) -> None:
     elementos = _ler(site, replace(folha, com_painel=True))
     # Controle: a varredura passou pela página inteira.
     assert len(elementos) > 50
@@ -182,7 +187,7 @@ def test_nada_inline_e_nada_de_fora(site: Site, folha: Folha) -> None:
     assert [nome for nome in atributos if nome == "style" or nome.startswith("on")] == []
     assert [e for e in elementos if e.marca == "style"] == []
     scripts = [(e.atributos.get("src"), e.texto) for e in elementos if e.marca == "script"]
-    assert scripts == [("/estaticos/abc/preparo.js", ""), ("/estaticos/abc/painel.js", "")]
+    assert scripts == [(f"/estaticos/abc/{nome}.js", "") for nome in ("preparo", *modulos)]
     carregados = [
         e.atributos["href"]
         for e in elementos
@@ -228,6 +233,15 @@ def test_o_painel_vem_depois_da_folha_de_estilo_e_so_nas_paginas_que_o_usam() ->
     sem, com = _cabeca(SITE), _cabeca(SITE, replace(_FOLHA, com_painel=True))
     assert com == sem.replace("</head>", f"{_PAINEL}</head>")
     assert _PAINEL not in sem
+
+
+@pytest.mark.parametrize("folha", [_FOLHA, _EM_INGLES], ids=["pt", "en"])
+def test_o_script_da_medicao_esta_em_toda_pagina_com_medicao(folha: Folha) -> None:
+    """Ele não segura a primeira pintura, e vem depois do painel, que a segura."""
+    for pagina in (folha, replace(folha, com_painel=True)):
+        sem, com = _cabeca(SITE, pagina), _cabeca(_COM_MEDICAO, pagina)
+        assert com == sem.replace("</head>", f"{_DA_MEDICAO}</head>")
+        assert "medicao" not in sem
 
 
 def test_o_nome_de_cada_tecnologia_esta_no_idioma_da_pagina() -> None:

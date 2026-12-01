@@ -109,10 +109,11 @@ Cada etapa é um pull request. Até a etapa 7 não há comando: as páginas são
 
 ## Etapa 9 — Consentimento
 
-- [ ] `falhaviva/paginas/estaticos/consentimento.js`: a escolha nos três lugares, o cookie, o Consent Mode e a remoção dos `_ga*`, com tudo injetado. — RF-18, RF-19, ADR-2
-- [ ] `falhaviva/paginas/estaticos/medicao.js`: banner, foco, "Gerenciar Cookies" e o `gtag.js` só depois do aceite. — RF-18, RF-19
-- [ ] `tests/js/consentimento.test.js`: negado por padrão, aceite que concede só um campo, recusa, revogação, cookie que não grava, armazenamento que lança erro, cookie que vence o armazenamento, e uma visualização por página. — RF-19, RF-21
-- [ ] Portão de qualidade.
+- [x] `falhaviva/paginas/estaticos/consentimento.js`: a escolha nos três lugares, o cookie, o Consent Mode e a remoção dos `_ga*`, com tudo injetado. — RF-18, RF-19, ADR-2
+- [x] `falhaviva/paginas/estaticos/medicao.js`: banner, foco, "Gerenciar Cookies" e o `gtag.js` só depois do aceite. — RF-18, RF-19
+- [x] `tests/js/consentimento.test.js`: negado por padrão, aceite que concede só um campo, recusa, revogação, cookie que não grava, armazenamento que lança erro, cookie que vence o armazenamento, e uma visualização por página. — RF-19, RF-21
+- [x] Banner aberto igual ao desenho, a 390 e a 1280 px, nos dois temas, elemento por elemento e com os mesmos dados. Nos 16 pares da etapa, só a diferença já aceita. — RF-18
+- [x] Portão de qualidade. Verde: 2736 testes, com 100% de linhas e ramos do pacote, e 140 no `node --test`.
 
 ## Etapa 10 — Documentação e navegador
 

@@ -6,15 +6,18 @@ calculam é testado pelo ``node --test``, em ``tests/js``. Isolamento: nada é g
 """
 
 import re
+from dataclasses import replace
 
 import pytest
 
+from falhaviva.paginas.enderecos import SITE as ENDERECO_DO_SITE
 from falhaviva.paginas.estaticos import PASTA
 from falhaviva.paginas.glossario import montar_glossario
 from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.inicio import montar_inicial
 from falhaviva.paginas.lista import montar_lista
-from falhaviva.paginas.moldura import emoldurar
+from falhaviva.paginas.moldura import Site, emoldurar
+from falhaviva.paginas.politica import diretivas
 from tests.construtores import item_do_modelo
 from tests.paginas import SITE, Elemento, ler, montar_modelo
 
@@ -22,9 +25,18 @@ from tests.paginas import SITE, Elemento, ler, montar_modelo
 # Constantes
 # ---------------------------------------------------------------------------
 
-_PREPARO, _ESCOLHA, _PAINEL = (
-    (PASTA / nome).read_text(encoding="utf-8") for nome in ("preparo.js", "escolha.js", "painel.js")
+_PREPARO, _ESCOLHA, _PAINEL, _CONSENTIMENTO, _MEDICAO = (
+    (PASTA / f"{nome}.js").read_text(encoding="utf-8")
+    for nome in ("preparo", "escolha", "painel", "consentimento", "medicao")
 )
+
+# O mesmo site, com medição.
+_COM_MEDICAO = replace(SITE, medicao="G-A1B2C3D4E5")
+
+# O que fala com a rede, navega, escreve HTML ou roda texto como código.
+_REDE = r"fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource"
+_NAVEGACAO = r"location\.(?!hash\.slice|protocol ===|hostname\))"
+_MARCAS = r"innerHTML|outerHTML|insertAdjacent|document\.write|eval|Function\("
 
 # O que painel.js procura em todas as páginas, só na inicial e só na lista, pelas seções dele.
 _SECOES = re.split(r"^// (?:INICIAL|LISTA COMPLETA|ÂNCORA)$", _PAINEL, flags=re.MULTILINE)
@@ -66,13 +78,14 @@ def _classes_do_script(texto: str) -> set[str]:
     return {classe for seletor in seletores for classe in re.findall(r"\.([a-z-]+)", seletor)}
 
 
-def _pagina(nome: str, idioma: Idioma) -> list[Elemento]:
+def _pagina(nome: str, idioma: Idioma, site: Site = SITE) -> list[Elemento]:
     """
     Monta uma página com um item de cada semana e de antes delas, e lê os elementos.
 
     Args:
         nome (str): ``inicial``, ``lista`` ou ``glossario``.
         idioma (Idioma): O idioma.
+        site (Site, optional): O que é igual em todas as páginas. Padrão: o site sem medição.
 
     Returns:
         list[Elemento]: Os elementos, na ordem.
@@ -81,7 +94,7 @@ def _pagina(nome: str, idioma: Idioma) -> list[Elemento]:
     modelo = montar_modelo(
         item_do_modelo(), item_do_modelo(cve="CVE-2026-10009", entrada="2026-01-15")
     )
-    return ler(emoldurar(SITE, montar[nome](modelo, SITE, idioma)))
+    return ler(emoldurar(site, montar[nome](modelo, site, idioma)))
 
 
 def _atributos(elementos: list[Elemento]) -> set[str]:
@@ -159,12 +172,68 @@ def test_o_script_distingue_cada_pagina_por_uma_marca_so_dela() -> None:
 
 def test_os_scripts_nao_falam_com_a_rede_nem_escrevem_html() -> None:
     """A escolha não sai do navegador (RF-05), e nenhum valor vira marca."""
-    proibidos = re.compile(
-        r"fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\.cookie|location\.(?!hash\.slice)"
-        r"|innerHTML|outerHTML|insertAdjacent|document\.write|createElement|eval|Function\("
-    )
+    proibidos = re.compile(rf"{_REDE}|{_NAVEGACAO}|{_MARCAS}|\.cookie|createElement")
     juntos = _PREPARO + _ESCOLHA + _PAINEL
     # Controle: o texto é o dos scripts, e o padrão acha o que procura.
     assert juntos.count("localStorage") >= 2
     assert proibidos.search("x.innerHTML = y")
     assert proibidos.findall(juntos) == []
+
+
+# ---------------------------------------------------------------------------
+# Medição
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("idioma", Idioma)
+@pytest.mark.parametrize("nome", ["inicial", "lista", "glossario"])
+def test_a_pagina_com_medicao_tem_o_que_o_script_dela_procura(nome: str, idioma: Idioma) -> None:
+    procurados = _atributos_do_script(_MEDICAO)
+    assert procurados == {"data-medicao", "data-abre-banner", "data-resposta"}
+    com = _pagina(nome, idioma, _COM_MEDICAO)
+    assert procurados - _atributos(com) == set()
+    # Só a medição os traz, menos o das respostas, que a inicial usa com outro sentido.
+    so_da_medicao = _atributos(com) - _atributos(_pagina(nome, idioma))
+    assert so_da_medicao == procurados - ({"data-resposta"} if nome == "inicial" else set())
+
+
+def test_o_banner_tem_o_que_o_script_procura_nele() -> None:
+    elementos = _pagina("inicial", Idioma.PT, _COM_MEDICAO)
+    [banner] = [e for e in elementos if "data-medicao" in e.atributos]
+    no_banner = [e for e in elementos if banner.marca in e.dentro_de and "main" not in e.dentro_de]
+    respostas = [e.atributos["data-resposta"] for e in no_banner if e.marca == "button"]
+    assert respostas == ["recusar", "aceitar", "recusar"]
+    # A única resposta que o script compara; qualquer outra vale como recusa.
+    assert re.findall(r'dataset\.resposta === "([a-z]+)"', _MEDICAO) == ["aceitar"]
+    # O título e o primeiro controle depois do banner, que recebem o foco.
+    assert re.findall(r'querySelector\("([a-z0-9 ]+)"\)', _MEDICAO) == ["header a", "h2"]
+    assert [e.atributos["tabindex"] for e in no_banner if e.marca == "h2"] == ["-1"]
+    depois = elementos[elementos.index(no_banner[-1]) + 1 :]
+    primeiro = next(e for e in depois if e.marca in {"a", "button"})
+    assert (primeiro.marca, "header" in primeiro.dentro_de) == ("a", True)
+
+
+def test_a_medicao_so_fala_com_o_host_da_politica() -> None:
+    juntos = _CONSENTIMENTO + _MEDICAO
+    proibidos = re.compile(rf"{_REDE}|{_NAVEGACAO}|{_MARCAS}")
+    # Controle: o padrão acha o que procura, e o texto tem o que é liberado aqui.
+    assert proibidos.search("location.assign(x)")
+    assert "location.protocol ===" in juntos
+    assert "location.hostname)" in juntos
+    assert proibidos.findall(juntos) == []
+    assert re.findall(r"createElement\((.*?)\)", juntos) == ['"script"']
+    [host] = re.findall(r"https?://[^/\"`]+", juntos)
+    assert host in diretivas(medicao=True)["script-src"]
+    assert host not in diretivas(medicao=False)["script-src"]
+
+
+def test_o_dominio_da_resposta_e_o_do_site() -> None:
+    [dominio] = re.findall(r'^const DOMINIO = "(.+)";$', _CONSENTIMENTO, flags=re.MULTILINE)
+    assert dominio.startswith(".")
+    assert ENDERECO_DO_SITE.endswith(dominio)
+
+
+def test_a_escolha_de_tecnologias_fica_fora_da_medicao() -> None:
+    """A escolha não sai do navegador (RF-05)."""
+    assert "falhaviva-escolha" in _ESCOLHA
+    assert re.findall(r"falhaviva-escolha|escolha\.js|tecnologia", _CONSENTIMENTO + _MEDICAO) == []

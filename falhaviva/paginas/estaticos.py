@@ -23,6 +23,7 @@ PASTA = Path(__file__).with_name("estaticos")
 ESTILO = "estilo.css"
 PREPARO = "preparo.js"
 PAINEL = "painel.js"
+MEDICAO = "medicao.js"
 ICONE = "icone.svg"
 FONTE_DO_TEXTO = "fontes/archivo.woff2"
 FONTE_DO_CODIGO = "fontes/spline-sans-mono.woff2"
@@ -33,6 +34,8 @@ ARQUIVOS = (
     PREPARO,
     "escolha.js",
     PAINEL,
+    "consentimento.js",
+    MEDICAO,
     ICONE,
     FONTE_DO_TEXTO,
     FONTE_DO_CODIGO,
