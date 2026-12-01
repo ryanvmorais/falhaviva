@@ -2,10 +2,11 @@
 Comandos do projeto, na forma ``python -m falhaviva COMANDO``.
 
 ``coletar --saida CAMINHO`` lê o token de leitura do GitHub na variável ``GITHUB_TOKEN`` e os textos
-do projeto, coleta, grava o modelo e mostra o relatório. ``gerar --modelo CAMINHO --saida PASTA`` lê
-o modelo gravado e gera o site, sem rede; com a variável ``GA_MEASUREMENT_ID``, as páginas têm
-medição. ``comparar --site PASTA`` vê quais páginas de falha que estão no ar não existem no site
-gerado, e falha se forem muitas.
+do projeto, coleta, grava o modelo e mostra o relatório; com ``--anotar``, mostra também a linha que
+o GitHub Actions lê como aviso. ``gerar --modelo CAMINHO --saida PASTA`` lê o modelo gravado e gera
+o site, sem rede; com a variável ``GA_MEASUREMENT_ID``, as páginas têm medição. ``comparar --site
+PASTA`` vê quais páginas de falha que estão no ar não existem no site gerado, e falha se forem
+muitas. ``conferir --site PASTA`` pede o site publicado e falha se ele não for o gerado.
 
 O código de saída é 0 no sucesso, 1 na falha de uma etapa e 2 no argumento errado.
 """
@@ -27,7 +28,8 @@ from falhaviva.kev import ItemKev
 from falhaviva.modelo import gravar
 from falhaviva.paginas.gerador import Geracao, gerar
 from falhaviva.publicacao.comparacao import Comparacao, comparar
-from falhaviva.rede import Cliente, Visitante
+from falhaviva.publicacao.no_ar import Verificacao, conferir_no_ar
+from falhaviva.rede import Cliente, Visitante, visitar_sem_tls
 from falhaviva.tecnologias import Tecnologia
 from falhaviva.textos import carregar_textos, tirar_impressao
 
@@ -41,7 +43,12 @@ _VARIAVEL_DA_MEDICAO = "GA_MEASUREMENT_ID"
 
 # O nome de cada comando, na mensagem de falha.
 _NOMES: Mapping[str, str] = MappingProxyType(
-    {"coletar": "coleta", "gerar": "geração", "comparar": "comparação"}
+    {
+        "coletar": "coleta",
+        "gerar": "geração",
+        "comparar": "comparação",
+        "conferir": "conferência",
+    }
 )
 
 _SUCESSO = 0
@@ -97,6 +104,57 @@ def _descrever(item: ItemKev) -> str:
     return f"{item.cve}: {item.fabricante}: {item.produto} ({impressao})"
 
 
+def _listar_pendencias(coleta: Coleta) -> list[tuple[str, list[str]]]:
+    """
+    Lista o que há a conferir no mapa e nos textos.
+
+    Args:
+        coleta (Coleta): O resultado da coleta.
+
+    Returns:
+        list[tuple[str, list[str]]]: O título de cada tipo e as pendências dele, que podem ser
+        nenhuma.
+    """
+    do_mapa = coleta.pendencias
+    de_texto = coleta.pendencias_de_texto
+    return [
+        (
+            "A conferir, sem pacote nem regra do mapa",
+            [f"{item.cve}: {item.fabricante}: {item.produto}" for item in do_mapa.a_conferir],
+        ),
+        (
+            "Regras do mapa sem uso",
+            [
+                f"{regra.fabricante}: {regra.produto}" if regra.produto else regra.fabricante
+                for regra in do_mapa.regras_sem_uso
+            ],
+        ),
+        ("Ecossistemas desconhecidos", list(do_mapa.ecossistemas_desconhecidos)),
+        ("A explicar, sem resumo", list(map(_descrever, de_texto.a_explicar))),
+        ("A rever, a descrição da fonte mudou", list(map(_descrever, de_texto.a_rever))),
+        ("CWEs sem verbete nem decisão", list(de_texto.cwes_sem_decisao)),
+        ("Resumos sem item que atinge quem programa", list(de_texto.resumos_sem_item)),
+    ]
+
+
+def montar_anotacao(coleta: Coleta) -> str | None:
+    """
+    Monta o aviso das pendências, na forma que o GitHub Actions lê como comando.
+
+    Só leva textos fixos e contagens: um dado de fonte aqui seria parte do comando.
+
+    Args:
+        coleta (Coleta): O resultado da coleta.
+
+    Returns:
+        str | None: A linha, ou ``None`` se não há pendência.
+    """
+    contagens = [
+        f"{titulo}: {len(textos)}" for titulo, textos in _listar_pendencias(coleta) if textos
+    ]
+    return f"::warning title=Pendências::{'; '.join(contagens)}" if contagens else None
+
+
 def montar_relatorio(coleta: Coleta) -> str:
     """
     Monta o relatório de uma coleta.
@@ -108,8 +166,6 @@ def montar_relatorio(coleta: Coleta) -> str:
         str: O relatório, com as contagens e o que há a conferir no mapa e nos textos.
     """
     modelo = coleta.modelo
-    pendencias = coleta.pendencias
-    de_texto = coleta.pendencias_de_texto
     atingem = [item for item in modelo.itens if item.atinge]
     por_tecnologia = Counter(tecnologia for item in atingem for tecnologia in item.tecnologias)
 
@@ -122,22 +178,8 @@ def montar_relatorio(coleta: Coleta) -> str:
         "Por tecnologia:",
         *(f"- {tecnologia}: {por_tecnologia[tecnologia]}" for tecnologia in Tecnologia),
     ]
-    linhas += _bloco(
-        "A conferir, sem pacote nem regra do mapa",
-        (f"{item.cve}: {item.fabricante}: {item.produto}" for item in pendencias.a_conferir),
-    )
-    linhas += _bloco(
-        "Regras do mapa sem uso",
-        (
-            f"{regra.fabricante}: {regra.produto}" if regra.produto else regra.fabricante
-            for regra in pendencias.regras_sem_uso
-        ),
-    )
-    linhas += _bloco("Ecossistemas desconhecidos", pendencias.ecossistemas_desconhecidos)
-    linhas += _bloco("A explicar, sem resumo", map(_descrever, de_texto.a_explicar))
-    linhas += _bloco("A rever, a descrição da fonte mudou", map(_descrever, de_texto.a_rever))
-    linhas += _bloco("CWEs sem verbete nem decisão", de_texto.cwes_sem_decisao)
-    linhas += _bloco("Resumos sem item que atinge quem programa", de_texto.resumos_sem_item)
+    for titulo, textos in _listar_pendencias(coleta):
+        linhas += _bloco(titulo, textos)
     return "\n".join(linhas)
 
 
@@ -181,6 +223,49 @@ def montar_relatorio_da_comparacao(comparacao: Comparacao) -> str:
     return "\n".join(linhas)
 
 
+def _contar_com_problema(verificacoes: Iterable[Verificacao]) -> int:
+    """
+    Conta as verificações que não passaram.
+
+    Args:
+        verificacoes (Iterable[Verificacao]): As verificações.
+
+    Returns:
+        int: Quantas têm algum problema.
+    """
+    return sum(1 for verificacao in verificacoes if verificacao.problemas)
+
+
+def _descrever_verificacao(verificacao: Verificacao) -> str:
+    """
+    Descreve uma verificação.
+
+    Args:
+        verificacao (Verificacao): A verificação.
+
+    Returns:
+        str: O nome, o que não passou e, se houve mais de uma, em que tentativa ela terminou.
+    """
+    desfecho = "; ".join(verificacao.problemas) or "certo"
+    tentativa = f" (tentativa {verificacao.tentativas})" if verificacao.tentativas > 1 else ""
+    return f"{verificacao.nome}: {desfecho}{tentativa}"
+
+
+def montar_relatorio_da_conferencia(verificacoes: Sequence[Verificacao]) -> str:
+    """
+    Monta o relatório de uma conferência do site no ar.
+
+    Args:
+        verificacoes (Sequence[Verificacao]): As verificações.
+
+    Returns:
+        str: O texto, com uma linha por verificação.
+    """
+    linhas = [f"Com problema: {_contar_com_problema(verificacoes)}"]
+    linhas += _bloco("Verificações", map(_descrever_verificacao, verificacoes))
+    return "\n".join(linhas)
+
+
 # ---------------------------------------------------------------------------
 # Comandos
 # ---------------------------------------------------------------------------
@@ -194,7 +279,7 @@ def _ler_argumentos(argumentos: Sequence[str] | None) -> argparse.Namespace:
         argumentos (Sequence[str] | None): Os argumentos, ou ``None`` para os do processo.
 
     Returns:
-        argparse.Namespace: O comando, em ``comando``, e os caminhos dele.
+        argparse.Namespace: O comando, em ``comando``, e os argumentos dele.
     """
     leitor = argparse.ArgumentParser(
         prog="python -m falhaviva",
@@ -214,6 +299,11 @@ def _ler_argumentos(argumentos: Sequence[str] | None) -> argparse.Namespace:
         type=Path,
         metavar="CAMINHO",
         help="o arquivo JSON a gravar, numa pasta que já existe",
+    )
+    de_coletar.add_argument(
+        "--anotar",
+        action="store_true",
+        help="mostra também quantas pendências há, como aviso do GitHub Actions",
     )
     de_gerar = comandos.add_parser(
         "gerar",
@@ -244,6 +334,19 @@ def _ler_argumentos(argumentos: Sequence[str] | None) -> argparse.Namespace:
         allow_abbrev=False,
     )
     de_comparar.add_argument(
+        "--site",
+        required=True,
+        type=Path,
+        metavar="PASTA",
+        help="a pasta que o comando gerar gravou",
+    )
+    de_conferir = comandos.add_parser(
+        "conferir",
+        help="confere se o que está no ar é o site gerado",
+        description="Pede o site publicado e falha se ele não for o gerado.",
+        allow_abbrev=False,
+    )
+    de_conferir.add_argument(
         "--site",
         required=True,
         type=Path,
@@ -304,6 +407,31 @@ def _gerar(modelo: Path, saida: Path) -> Geracao:
     return gerar(modelo, saida, medicao)
 
 
+def _conferir(site: Path) -> None:
+    """
+    Confere o site no ar e mostra cada verificação.
+
+    Args:
+        site (Path): A pasta do site gerado.
+
+    Raises:
+        ErroDeColeta: Se a conferência não puder ser feita, ou se uma verificação não passar.
+    """
+    verificacoes = conferir_no_ar(
+        site,
+        Visitante(relogio=time.monotonic).visitar,
+        visitar_sem_tls,
+        relogio=time.monotonic,
+        esperar=time.sleep,
+    )
+    # Já na saída: a mensagem da falha vai à de erros, que passaria à frente.
+    print(montar_relatorio_da_conferencia(verificacoes), flush=True)
+    if com_problema := _contar_com_problema(verificacoes):
+        raise ErroDeColeta(
+            Etapa.NO_AR, f"{com_problema} de {len(verificacoes)} verificações com problema"
+        )
+
+
 def main(argumentos: Sequence[str] | None = None) -> int:
     """
     Roda um comando.
@@ -319,16 +447,20 @@ def main(argumentos: Sequence[str] | None = None) -> int:
     try:
         match lidos.comando:
             case "coletar":
-                relatorio = montar_relatorio(_coletar(lidos.saida))
+                coleta = _coletar(lidos.saida)
+                print(montar_relatorio(coleta))
+                if lidos.anotar and (anotacao := montar_anotacao(coleta)) is not None:
+                    print(anotacao)
             case "gerar":
-                relatorio = montar_relatorio_da_geracao(_gerar(lidos.modelo, lidos.saida))
-            case _:
+                print(montar_relatorio_da_geracao(_gerar(lidos.modelo, lidos.saida)))
+            case "comparar":
                 visitante = Visitante(relogio=time.monotonic)
-                relatorio = montar_relatorio_da_comparacao(comparar(lidos.site, visitante.visitar))
+                print(montar_relatorio_da_comparacao(comparar(lidos.site, visitante.visitar)))
+            case _:
+                _conferir(lidos.site)
     except ErroDeColeta as erro:
         print(f"Falha na {_NOMES[lidos.comando]}: {erro}", file=sys.stderr)
         return _FALHA
-    print(relatorio)
     return _SUCESSO
 
 

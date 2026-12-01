@@ -30,6 +30,7 @@ class Etapa(StrEnum):
         CONFERENCIA (str): Conferência do site montado.
         SITE (str): Gravação do site.
         COMPARACAO (str): Comparação do site gerado com o que está no ar.
+        NO_AR (str): Conferência do site publicado.
     """
 
     PREPARO = "preparo"
@@ -44,6 +45,7 @@ class Etapa(StrEnum):
     CONFERENCIA = "conferência do site"
     SITE = "gravação do site"
     COMPARACAO = "comparação com o que está no ar"
+    NO_AR = "conferência do site no ar"
 
 
 # ---------------------------------------------------------------------------

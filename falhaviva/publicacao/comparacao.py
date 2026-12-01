@@ -76,13 +76,14 @@ def _ler_endereco(lido: str) -> str | None:
     return None
 
 
-def ler_mapa(corpo: bytes, qual: str) -> tuple[str, ...]:
+def ler_mapa(corpo: bytes, qual: str, etapa: Etapa = Etapa.COMPARACAO) -> tuple[str, ...]:
     """
     Lê as páginas de falha de um mapa do site. Qualquer outro endereço é ignorado.
 
     Args:
         corpo (bytes): O mapa, sem conferência.
         qual (str): De que mapa se trata, para a mensagem.
+        etapa (Etapa, optional): A etapa que a falha aponta. Padrão: a comparação.
 
     Returns:
         tuple[str, ...]: O caminho de cada uma, sem repetição e na ordem do mapa.
@@ -91,11 +92,11 @@ def ler_mapa(corpo: bytes, qual: str) -> tuple[str, ...]:
         ErroDeColeta: Se o mapa não estiver inteiro ou não tiver nenhuma página de falha.
     """
     if not corpo.rstrip().endswith(_FIM_DO_MAPA):
-        raise ErroDeColeta(Etapa.COMPARACAO, f"o mapa {qual} não está inteiro")
+        raise ErroDeColeta(etapa, f"o mapa {qual} não está inteiro")
     lidos = (_ler_endereco(lido.decode("ascii")) for lido in _FORMA_LOC.findall(corpo))
     caminhos = tuple(dict.fromkeys(lido for lido in lidos if lido is not None))
     if not caminhos:
-        raise ErroDeColeta(Etapa.COMPARACAO, f"o mapa {qual} não tem nenhuma página de falha")
+        raise ErroDeColeta(etapa, f"o mapa {qual} não tem nenhuma página de falha")
     return caminhos
 
 
