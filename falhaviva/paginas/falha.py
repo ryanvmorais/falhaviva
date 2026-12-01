@@ -40,6 +40,7 @@ from falhaviva.paginas.frases import (
     texto_do_aviso,
     versoes_do_pacote,
 )
+from falhaviva.paginas.glossario import textos_do_tipo
 from falhaviva.paginas.idiomas import ETIQUETAS, Idioma
 from falhaviva.paginas.inicio import semanas_da_inicial
 from falhaviva.paginas.interface import Interface, textos_dos_verbetes
@@ -311,27 +312,6 @@ def _pacotes(item: Item, interface: Interface) -> list[Marcado]:
 # ---------------------------------------------------------------------------
 
 
-def _verbete(textos: TextosDoVerbete, interface: Interface) -> Marcado:
-    """
-    Monta os três textos de um verbete.
-
-    Args:
-        textos (TextosDoVerbete): Os textos.
-        interface (Interface): Os textos do idioma.
-
-    Returns:
-        Marcado: O bloco.
-    """
-    return html(
-        t'<div class="verbete"><div><h3>{interface.texto("tipo.o-que-e")}</h3>'
-        t"<p>{textos.o_que_e}</p></div>"
-        t"<div><h3>{interface.texto('tipo.o-que-permite')}</h3>"
-        t"<p>{textos.o_que_permite}</p></div>"
-        t"<div><h3>{interface.texto('tipo.como-evitar')}</h3>"
-        t"<p>{textos.como_evitar}</p></div></div>"
-    )
-
-
 def _tipos(
     item: Item, verbetes: Mapping[str, TextosDoVerbete], interface: Interface
 ) -> list[Marcado]:
@@ -352,7 +332,7 @@ def _tipos(
     tambem = [
         html(
             t"<details><summary>{interface.texto('tipo.tambem', nome=outro.nome)}</summary>"
-            t"{_verbete(outro, interface)}</details>"
+            t"{textos_do_tipo(outro, interface)}</details>"
         )
         for outro in outros
     ]
@@ -360,7 +340,7 @@ def _tipos(
         html(
             t'<section class="tipos">'
             t'<h2 class="bloco">{interface.texto("tipo.principal", nome=principal.nome)}</h2>'
-            t"{_verbete(principal, interface)}{tambem}"
+            t"{textos_do_tipo(principal, interface)}{tambem}"
             t'<p><a class="alvo" href="{caminho_do_verbete(item.tipos[0], interface.idioma)}">'
             t"{interface.texto('tipo.glossario')}</a></p></section>"
         )

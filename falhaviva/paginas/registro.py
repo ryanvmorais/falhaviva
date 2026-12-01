@@ -33,7 +33,7 @@ from falhaviva.tecnologias import Tecnologia
 SEMANAS = 26
 
 # A ordem das linhas no desenho. Ela não é a do modelo, que é a dos códigos.
-_ORDEM = (
+ORDEM = (
     Tecnologia.PHP,
     Tecnologia.PYTHON,
     Tecnologia.JS,
@@ -44,6 +44,9 @@ _ORDEM = (
     Tecnologia.DADOS,
     Tecnologia.OUTRAS,
 )
+
+# Em volta dos nomes das tecnologias, que só o script sabe quais são.
+TECNOLOGIAS_POR_PREENCHER = "{tecnologias}"
 
 # As medidas do desenho, em unidades do viewBox. O tremor ocupa o meio da semana: sobe, cruza a
 # linha, desce e volta, nestas distâncias do centro.
@@ -175,7 +178,7 @@ def linhas_da_inicial(
     """
     return tuple(
         linha_da_tecnologia(itens, tecnologia, ate, cobertura_desde)
-        for tecnologia in _ORDEM
+        for tecnologia in ORDEM
         if tecnologia is not Tecnologia.OUTRAS
         or any(tecnologia in item.tecnologias for item in itens)
     )
@@ -248,7 +251,7 @@ def legenda_da_cobertura(
 # ---------------------------------------------------------------------------
 
 
-def _numero(numerador: int, denominador: int) -> str:
+def numero_da_fracao(numerador: int, denominador: int) -> str:
     """
     Escreve uma fração com até dois decimais, sem ponto flutuante.
 
@@ -290,8 +293,8 @@ def _tracar(contagens: Sequence[int | None], primeira: int, quadro: Quadro, esca
         desvio = contagem * quadro.amplitude
         pontos += [
             f"L{centro - _BASE_DO_TREMOR} {meio}",
-            f"L{centro - _PICO_DO_TREMOR} {_numero(meio * escala - desvio, escala)}",
-            f"L{centro + _PICO_DO_TREMOR} {_numero(meio * escala + desvio, escala)}",
+            f"L{centro - _PICO_DO_TREMOR} {numero_da_fracao(meio * escala - desvio, escala)}",
+            f"L{centro + _PICO_DO_TREMOR} {numero_da_fracao(meio * escala + desvio, escala)}",
             f"L{centro + _BASE_DO_TREMOR} {meio}",
         ]
     pontos.append(f"L{fim * _LARGURA_DA_SEMANA} {meio}")
@@ -345,6 +348,6 @@ def eixo_dos_meses(ate: Semana, idioma: Idioma) -> Marcado:
         if data.day != 1:
             continue
         # A metade do divisor arredonda para o centésimo mais próximo.
-        posicao = _numero(dia * 10_000 + _DIAS // 2, _DIAS * 100)
+        posicao = numero_da_fracao(dia * 10_000 + _DIAS // 2, _DIAS * 100)
         meses.append(html(t'<text x="{posicao}%" y="14">{mes_curto(mes_de(data), idioma)}</text>'))
     return html(t'<svg aria-hidden="true" width="100%" height="20">{meses}</svg>')
