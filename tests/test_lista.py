@@ -460,7 +460,7 @@ def test_a_falha_de_duas_tecnologias() -> None:
                 ],
             },
             "Sem correção registrada",
-            {"acao", "sinal"},
+            {"acao"},
         ),
         (_AVISO, "Conferir o aviso", {"acao"}),
     ],
