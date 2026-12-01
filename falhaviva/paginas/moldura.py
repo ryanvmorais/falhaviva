@@ -1,5 +1,5 @@
 """
-O que envolve o conteúdo de toda página: cabeça, cabeçalho, rodapé e banner.
+O que envolve o conteúdo de toda página: cabeça, cabeçalho, aviso, rodapé e banner.
 
 As páginas não têm script nem estilo escritos nelas. Com um idioma só, nenhuma delas cita o outro;
 sem medição, nenhuma tem banner nem "Gerenciar Cookies".
@@ -8,10 +8,11 @@ sem medição, nenhuma tem banner nem "Gerenciar Cookies".
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 
 from falhaviva.identificador import eh_identificador_de_medicao
-from falhaviva.paginas.calendario import data_por_extenso
+from falhaviva.modelo import momento_em_texto
+from falhaviva.paginas.calendario import data_em_utc, data_por_extenso
 from falhaviva.paginas.enderecos import (
     AVISOS_DO_GITHUB,
     CATALOGO_KEV,
@@ -69,12 +70,14 @@ class Site:
     Attributes:
         interfaces (Mapping[Idioma, Interface]): Os textos de cada idioma gerado, e só deles.
         dados_de (date): A data da versão dos dados.
+        coletado_em (datetime): O momento da coleta, em UTC.
         estaticos (Estaticos): Os arquivos que as páginas carregam.
         medicao (str | None): O identificador da medição; ``None`` sem medição.
     """
 
     interfaces: Mapping[Idioma, Interface]
     dados_de: date
+    coletado_em: datetime
     estaticos: Estaticos
     medicao: str | None = None
 
@@ -167,7 +170,8 @@ def _scripts(site: Site, folha: Folha) -> tuple[Marcado, list[Marcado]]:
     nomes = {codigo: nome_da_tecnologia(codigo, interface) for codigo in ORDEM}
     preparo = html(
         t'<script src="{site.estaticos.caminho(PREPARO)}" '
-        t'data-nomes="{json.dumps(nomes, ensure_ascii=False)}"></script>'
+        t'data-nomes="{json.dumps(nomes, ensure_ascii=False)}" '
+        t'data-coleta="{momento_em_texto(site.coletado_em)}"></script>'
     )
     modulos: list[Marcado] = []
     if folha.com_painel:
@@ -273,6 +277,34 @@ def _cabecalho(site: Site, folha: Folha) -> Marcado:
         t'<a class="alvo" href="{inicial}">{interface.texto("menu.semana")}</a>{itens}'
         t'<a class="alvo" href="{caminho(Pagina.RSS, folha.idioma)}">RSS</a>{outros}'
         t"</nav></div></header>"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Aviso de dado parado
+# ---------------------------------------------------------------------------
+
+
+def _aviso(site: Site, interface: Interface) -> Marcado:
+    """
+    Monta o aviso de que o dado parou, que a folha esconde até o preparo dizer que sim.
+
+    Ele não vai ao resumo dos buscadores: está em toda página, e quase sempre escondido.
+
+    Args:
+        site (Site): O que é igual em todas as páginas.
+        interface (Interface): Os textos.
+
+    Returns:
+        Marcado: A faixa.
+    """
+    coleta = data_por_extenso(data_em_utc(site.coletado_em), interface.idioma)
+    antes, depois = interface.em_volta("parado.consulte", "kev")
+    return html(
+        t'<div class="dado-parado" role="status" data-nosnippet><p class="coluna">'
+        t"<strong>{interface.texto('parado.desde', data=coleta)}</strong> "
+        t"{interface.texto('parado.motivo')} {antes}"
+        t'<a href="{CATALOGO_KEV}">{interface.texto("parado.kev")}</a>{depois}</p></div>'
     )
 
 
@@ -421,6 +453,6 @@ def emoldurar(site: Site, folha: Folha) -> Marcado:
     banner = [] if site.medicao is None else [_banner(site.medicao, interface)]
     return html(
         t'<!doctype html><html lang="{ETIQUETAS[folha.idioma]}">{_cabeca(site, folha)}'
-        t"<body>{banner}{_cabecalho(site, folha)}{folha.conteudo}{_rodape(site, interface)}"
-        t"</body></html>"
+        t"<body>{banner}{_cabecalho(site, folha)}{_aviso(site, interface)}{folha.conteudo}"
+        t"{_rodape(site, interface)}</body></html>"
     )

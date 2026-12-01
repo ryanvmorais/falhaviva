@@ -1,6 +1,6 @@
 ---
 feature: Publicação agendada, com cabeçalhos, conferência no ar e aviso de dado velho
-status: aprovado
+status: em andamento
 date: 2026-12-01
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -28,14 +28,14 @@ Cada etapa é um pull request. Até a etapa 5 nada é publicado: são funções 
 
 ## Etapa 1 — Aviso de dado velho
 
-- [ ] `falhaviva/textos/interface.toml` e `falhaviva/paginas/interface.py`: as chaves do aviso, nos dois idiomas. — RF-11
-- [ ] `falhaviva/paginas/moldura.py` e `falhaviva/paginas/gerador.py`: `Site.coletado_em`, a faixa entre o cabeçalho e o conteúdo, e `data-coleta` na marca do preparo. — RF-11, RNF-05, ADR-6
-- [ ] `falhaviva/paginas/estaticos/preparo.js` e `estilo.css`: a classe `parado` acima de 48 horas, e a faixa, escondida sem ela. — RF-11, RNF-06
-- [ ] `tests/js/escolha.test.js` ou um arquivo novo ao lado: o limite exato, um milissegundo depois, data ilegível, ausente e futura, cada recusa com o relógio adiantado como controle. — RF-11, RF-17
-- [ ] `tests/test_moldura.py`, `tests/test_interface.py` e `tests/test_gerador.py`: a faixa em toda página, inclusive a de erro, nos dois idiomas, com a data e a ligação certas. — RF-11, RF-17
-- [ ] A faixa igual à seção "Desenho" do design, elemento por elemento, nas cinco páginas, a 390 e a 1280 px, nos dois temas, com zero diferença. — RF-17
-- [ ] Conferência em navegador: axe nos dois temas, CLS abaixo de 0,1 com a faixa, sem script ela não aparece, e com o banner aberto nada fica coberto. — RF-11, RNF-06
-- [ ] Portão de qualidade.
+- [x] `falhaviva/textos/interface.toml` e `falhaviva/paginas/interface.py`: as chaves do aviso, nos dois idiomas. — RF-11
+- [x] `falhaviva/paginas/moldura.py` e `falhaviva/paginas/gerador.py`: `Site.coletado_em`, a faixa entre o cabeçalho e o conteúdo, e `data-coleta` na marca do preparo. — RF-11, RNF-05, ADR-6
+- [x] `falhaviva/paginas/estaticos/preparo.js` e `estilo.css`: a classe `parado` acima de 48 horas, e a faixa, escondida sem ela. — RF-11, RNF-06
+- [x] `tests/js/escolha.test.js` ou um arquivo novo ao lado: o limite exato, um milissegundo depois, data ilegível, ausente e futura, cada recusa com o relógio adiantado como controle. — RF-11, RF-17
+- [x] `tests/test_moldura.py`, `tests/test_interface.py` e `tests/test_gerador.py`: a faixa em toda página, inclusive a de erro, nos dois idiomas, com a data e a ligação certas. — RF-11, RF-17
+- [x] A faixa igual à seção "Desenho" do design, elemento por elemento, nas cinco páginas, a 390 e a 1280 px, nos dois temas, com zero diferença. — RF-17
+- [x] Conferência em navegador: axe nos dois temas, CLS abaixo de 0,1 com a faixa, sem script ela não aparece, e com o banner aberto nada fica coberto. — RF-11, RNF-06
+- [x] Portão de qualidade: 2.752 testes do pytest e 151 do `node --test`, todos passando.
 
 ## Etapa 2 — Arquivos da hospedagem
 

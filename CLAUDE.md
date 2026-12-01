@@ -96,12 +96,12 @@ falhaviva/
     leitura.py                lê o modelo gravado e o confere de novo
     lista.py                  a lista completa, por mês
     marcacao.py               t-string para HTML ou XML, com escape
-    moldura.py                cabeça, cabeçalho, rodapé e banner
+    moldura.py                cabeça, cabeçalho, aviso, rodapé e banner
     politica.py               a política de segurança de conteúdo
     registro.py               os traços do registro, em SVG
     estaticos/
       estilo.css              os estilos, nos dois temas
-      preparo.js              marca a escolha antes da primeira pintura
+      preparo.js              marca a escolha e o dado parado antes da primeira pintura
       escolha.js              núcleo da escolha, sem DOM
       painel.js               liga a escolha à página
       consentimento.js        núcleo do consentimento, sem DOM
@@ -130,6 +130,7 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 | a explicação ou a ação         | o [design da spec 002](specs/002-explicacoes/design.md), com os ADRs e os desvios            |
 | um texto das páginas           | a seção "Propondo um texto da interface" do [CONTRIBUTING.md](CONTRIBUTING.md)               |
 | uma página ou um script        | o [design da spec 003](specs/003-paginas/design.md), com os ADRs e os desvios                |
+| o aviso de dado parado         | o [design da spec 004](specs/004-publicacao-agendada/design.md), com os ADRs e os desvios    |
 | as fontes das páginas          | o [LEIAME das fontes](falhaviva/paginas/estaticos/fontes/LEIAME.md)                          |
 
 ### Não regredir
@@ -149,6 +150,7 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 - ⚠️ HTML e XML só saem das t-strings de `marcacao.py`, que escapam todo valor: nunca montar marcação com `str`, nem pôr dado de fonte num `Marcado` à mão.
 - ⚠️ Nada inline (script, `<style>`, `style=`, `on…=`) e nenhum recurso de fora: `conferencia.py` recusa o site inteiro.
 - ⚠️ `preparo.js` é síncrono e repete a leitura de `escolha.js` de propósito: os dois mudam juntos, e um teste compara as respostas.
+- ⚠️ O aviso de dado parado é calculado no navegador, do `data-coleta`: existe para quando a publicação parou, e não pode depender dela.
 - ⚠️ A escolha é aplicada por CSS, com uma regra por tecnologia em `estilo.css`: sem script, a página mostra tudo.
 - ⚠️ A frase que o leitor de tela anuncia muda dois quadros depois do filtro (`depoisDeFiltrar`): no mesmo quadro, o NVDA não a anuncia.
 - ⚠️ Com o banner aberto, a página reserva no pé a altura dele: sem isso, o Tab leva o foco para trás do cartão.

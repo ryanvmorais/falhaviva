@@ -385,6 +385,13 @@ def test_sem_script_o_que_depende_dele_some_e_com_ele_o_que_o_substitui() -> Non
     )
 
 
+def test_o_aviso_de_dado_parado_so_aparece_com_a_classe_do_preparo() -> None:
+    """Escondido com ``display``, também do leitor de tela; sem script, a classe não existe."""
+    assert re.search(r"\n  \.dado-parado \{\s*display: none;", _FOLHA)
+    assert re.search(r"\n  html\.parado \.dado-parado \{\s*display: block;\s*\}", _FOLHA)
+    assert re.findall(r"\.dado-parado \{\s*display: (\w+);", _FOLHA) == ["none", "block"]
+
+
 def test_o_texto_so_para_leitor_de_tela_nao_e_tirado_dele() -> None:
     regra = re.search(r"\.so-para-leitor \{(.*?)\}", _FOLHA, re.DOTALL)
     assert regra

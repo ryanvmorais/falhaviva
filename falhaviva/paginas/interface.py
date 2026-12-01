@@ -157,6 +157,10 @@ type Chave = Literal[
     "menu.semana",
     "menu.todas",
     "menu.glossario",
+    "parado.desde",
+    "parado.motivo",
+    "parado.consulte",
+    "parado.kev",
     "rodape.sobre.idioma",
     "rodape.sobre.idiomas",
     "rodape.exploradas",
@@ -284,6 +288,26 @@ class Interface:
             ValueError: Se os campos dados não forem os do texto.
         """
         return self._preencher(chave, campos)
+
+    def em_volta(self, chave: Chave, campo: str) -> tuple[str, str]:
+        """
+        Dá o que um texto tem em volta do único campo dele, onde a página põe uma ligação.
+
+        Args:
+            chave (Chave): A chave.
+            campo (str): O nome do campo.
+
+        Returns:
+            tuple[str, str]: O que vem antes e o que vem depois, com os espaços, ainda sem escape.
+
+        Raises:
+            ValueError: Se o texto tiver outro campo, ou este mais de uma vez.
+        """
+        texto = self.textos[chave]
+        if _CAMPO.findall(texto) != [campo]:
+            raise ValueError(f"{chave}: o campo não é o único do texto")
+        antes, _, depois = texto.partition(f"{{{campo}}}")
+        return antes, depois
 
     def plural(self, chave: ChaveDePlural, n: int, **campos: str | int) -> str:
         """

@@ -8,7 +8,7 @@
  *   1. Fontes
  *   2. Cores e tamanhos
  *   3. Base
- *   4. Moldura: cabeçalho, rodapé e banner
+ *   4. Moldura: cabeçalho, aviso, rodapé e banner
  *   5. Páginas: o que é de cada uma
  *   6. Escolha de tecnologias
  *   7. Alto contraste e movimento reduzido
@@ -152,7 +152,7 @@
 }
 
 
-/* 4. Moldura: cabeçalho, rodapé e banner (RF-14, RF-18) */
+/* 4. Moldura: cabeçalho, aviso, rodapé e banner (RF-14, RF-18; o aviso, RF-11 da spec 004) */
 @layer moldura {
   /* 1. Partes comuns */
   .coluna {
@@ -226,7 +226,24 @@
     font-weight: 700;
   }
 
-  /* 3. Rodapé */
+  /* 3. Aviso de dado parado
+     `.parado` é posta no <html> por preparo.js, antes da primeira pintura: nada se desloca. */
+  .dado-parado {
+    display: none;
+    padding: 12px var(--margem);
+    border-bottom: 1px solid var(--linha);
+    background: var(--realce);
+  }
+
+  html.parado .dado-parado {
+    display: block;
+  }
+
+  .dado-parado p {
+    text-wrap: pretty;
+  }
+
+  /* 4. Rodapé */
   .rodape {
     padding: 36px var(--margem) 32px;
     border-top: 2px solid var(--tinta);
@@ -305,7 +322,7 @@
     padding: 8px 0;
   }
 
-  /* 4. Banner */
+  /* 5. Banner */
   .banner {
     position: fixed;
     z-index: 10;
@@ -417,7 +434,7 @@
     }
   }
 
-  /* 5. Celular */
+  /* 6. Celular */
   @media (width < 760px) {
     .menu {
       column-gap: 16px;

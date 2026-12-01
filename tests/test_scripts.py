@@ -41,6 +41,9 @@ _MARCAS = r"innerHTML|outerHTML|insertAdjacent|document\.write|eval|Function\("
 # O que painel.js procura em todas as páginas, só na inicial e só na lista, pelas seções dele.
 _SECOES = re.split(r"^// (?:INICIAL|LISTA COMPLETA|ÂNCORA)$", _PAINEL, flags=re.MULTILINE)
 
+# Lido pelos buscadores, e por nenhum script.
+_DOS_BUSCADORES = "data-nosnippet"
+
 # Posto no `<html>` pelo script, e por isso em nenhuma página.
 _DO_SCRIPT = "data-escolha"
 
@@ -154,9 +157,20 @@ def test_as_paginas_so_tem_o_que_algum_script_le() -> None:
     nos_scripts = {
         nome for texto in (_PREPARO, _ESCOLHA, _PAINEL) for nome in _atributos_do_script(texto)
     }
-    assert nas_paginas == nos_scripts
+    assert nas_paginas == nos_scripts | {_DOS_BUSCADORES}
     # Controle: o `<html>` é o único lugar do atributo que nenhuma página tem.
     assert re.findall(r"(\w+)\.dataset\.escolha\b", _PREPARO + _PAINEL) == ["raiz"] * 3
+
+
+def test_a_marca_do_preparo_traz_o_que_ele_le() -> None:
+    lidos = _atributos_do_script(_PREPARO)
+    assert lidos == {"data-nomes", "data-coleta"}
+    [preparo] = [
+        e
+        for e in _pagina("inicial", Idioma.PT)
+        if e.marca == "script" and str(e.atributos["src"]).endswith("/preparo.js")
+    ]
+    assert set(preparo.atributos) == lidos | {"src"}
 
 
 def test_o_script_distingue_cada_pagina_por_uma_marca_so_dela() -> None:

@@ -621,6 +621,26 @@ en = "All"
 pt = "Glossário"
 en = "Glossary"
 
+# --- Aviso de dado parado ----------------------------------------------------
+
+# A data é a da coleta, e não a da publicação do catálogo, que o painel e o rodapé dizem.
+[parado.desde]
+pt = "Sem atualização desde {data}."
+en = "Not updated since {data}."
+
+[parado.motivo]
+pt = "A coleta automática não está funcionando, e falhas mais novas podem não aparecer aqui."
+en = "The automatic collection is not running, and newer flaws may be missing here."
+
+# O campo é a ligação, com o texto de baixo.
+[parado.consulte]
+pt = "Consulte também o {kev}, da CISA."
+en = "Check the {kev} as well."
+
+[parado.kev]
+pt = "catálogo KEV"
+en = "CISA KEV catalog"
+
 # --- Rodapé ------------------------------------------------------------------
 
 # Enquanto só um idioma é gerado, nenhuma página menciona o outro.

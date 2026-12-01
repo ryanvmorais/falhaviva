@@ -253,6 +253,21 @@ def test_a_data_dos_dados_e_a_da_publicacao_do_catalogo() -> None:
     assert b"28 de novembro de 2026" in _montar(modelo)["/"]
 
 
+def test_o_aviso_esta_em_toda_pagina_no_idioma_dela() -> None:
+    """Com a data da coleta, e não a da publicação do catálogo."""
+    site = _montar(montar_modelo(coletado_em="2026-12-02T23:59:59.999Z"))
+    paginas = list(filter(eh_pagina, site))
+    assert len(paginas) == 10
+    assert {"/404.html", "/en/404.html"} <= set(paginas)
+    em_pt = "Sem atualização desde 2 de dezembro de 2026.".encode()
+    em_en = b"Not updated since December 2, 2026."
+    for onde in paginas:
+        o_dela, o_outro = (em_en, em_pt) if onde.startswith("/en/") else (em_pt, em_en)
+        assert site[onde].count(o_dela) == 1
+        assert o_outro not in site[onde]
+        assert site[onde].count(b'data-coleta="2026-12-02T23:59:59.999Z"') == 1
+
+
 def test_o_site_sem_nenhuma_falha_passa_na_conferencia() -> None:
     for itens in ([item_que_nao_atinge()], []):
         modelo = montar_modelo(itens=itens)
