@@ -1,9 +1,10 @@
 """
-Testes do comando, da linha de comando ao arquivo.
+Testes dos comandos, da linha de comando ao arquivo.
 
 Isolamento: o servidor falso no lugar da conexão HTTPS, a espera trocada por uma que só anota, o
-ambiente sem o token de quem roda a suíte, os textos numa pasta própria e o arquivo no ``tmp_path``
-do teste. Só o teste do módulo inteiro lê os textos versionados.
+ambiente sem o token nem a medição de quem roda a suíte, os textos da coleta numa pasta própria e o
+que é gravado no ``tmp_path`` do teste. Só o teste do módulo inteiro lê os textos versionados da
+coleta; a geração usa os da interface.
 """
 
 import json
@@ -19,13 +20,16 @@ from pathlib import Path
 import pytest
 
 from falhaviva import __main__ as modulo
-from falhaviva.__main__ import main, montar_relatorio
+from falhaviva.__main__ import main, montar_relatorio, montar_relatorio_da_geracao
 from falhaviva.classificacao import Motivo, Pendencias
 from falhaviva.coleta import Coleta
 from falhaviva.explicacao import PendenciasDeTexto
 from falhaviva.kev import ItemKev
 from falhaviva.mapa import Regra
 from falhaviva.modelo import Catalogo, Item, Modelo
+from falhaviva.paginas.conferencia import Conferencia
+from falhaviva.paginas.gerador import MARCA, Geracao
+from falhaviva.paginas.idiomas import Idioma
 from falhaviva.tecnologias import Tecnologia
 from falhaviva.textos import carregar_textos
 from tests.construtores import (
@@ -35,6 +39,7 @@ from tests.construtores import (
     em_toml,
     glossario,
     item_kev,
+    modelo_gravado,
     resumo,
     resumos,
     verbete,
@@ -73,6 +78,7 @@ def ambiente(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch (pytest.MonkeyPatch): Desfaz a troca no fim do teste.
     """
     monkeypatch.setenv("GITHUB_TOKEN", _TOKEN)
+    monkeypatch.delenv("GA_MEASUREMENT_ID", raising=False)
 
 
 @pytest.fixture(autouse=True)
@@ -509,6 +515,11 @@ def test_o_token_nao_aparece_na_saida_da_falha(
         pytest.param(["coletar", "--sai", "modelo.json"], id="abreviado"),
         pytest.param(["coletar", "--saida", "modelo.json", "sobra"], id="sobra"),
         pytest.param(["outro", "--saida", "modelo.json"], id="outro-comando"),
+        pytest.param(["gerar"], id="gerar-sem-nada"),
+        pytest.param(["gerar", "--saida", "site"], id="gerar-sem-modelo"),
+        pytest.param(["gerar", "--modelo", "modelo.json"], id="gerar-sem-saida"),
+        pytest.param(["gerar", "--mod", "m.json", "--saida", "site"], id="gerar-abreviado"),
+        pytest.param(["coletar", "--modelo", "m.json", "--saida", "site"], id="modelo-em-coletar"),
     ],
 )
 def test_o_argumento_errado_encerra_com_2(
@@ -746,3 +757,125 @@ def test_o_dado_da_fonte_nao_vira_comando_do_log(comando: str) -> None:
     # O controle: o dado está no relatório, nos dez lugares.
     assert sum(linha.count("error") for linha in linhas) == 10
     assert [linha for linha in linhas if linha.lstrip().startswith("::") or "##[" in linha] == []
+
+
+# ---------------------------------------------------------------------------
+# Geração
+# ---------------------------------------------------------------------------
+
+_MEDICAO = "G-A1B2C3D4E5"
+
+
+@pytest.fixture
+def modelo(tmp_path: Path) -> Path:
+    """
+    Grava o modelo mínimo, cujo verbete só tem o português.
+
+    Args:
+        tmp_path (Path): A pasta do teste.
+
+    Returns:
+        Path: O arquivo.
+    """
+    arquivo = tmp_path / "modelo.json"
+    arquivo.write_bytes(modelo_gravado())
+    return arquivo
+
+
+def _gerar(modelo: Path) -> int:
+    """
+    Roda o comando de geração, com a saída ao lado do modelo.
+
+    Args:
+        modelo (Path): O arquivo do modelo.
+
+    Returns:
+        int: O código de saída.
+    """
+    return main(["gerar", "--modelo", str(modelo), "--saida", str(modelo.with_name("site"))])
+
+
+def test_gera_e_mostra_o_relatorio(
+    modelo: Path,
+    servidor: Servidor,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # A geração não usa a rede, e por isso não precisa do token.
+    monkeypatch.delenv("GITHUB_TOKEN")
+    assert _gerar(modelo) == 0
+    impresso = capsys.readouterr()
+    linhas = impresso.out.splitlines()
+    assert linhas[:3] == ["Páginas por idioma:", "- pt: 5", ""]
+    assert linhas[3].startswith("Maior página: /")
+    assert linhas[4:] == ["", "Idioma en não gerado, verbetes sem texto: 1", "- exemplo"]
+    assert impresso.err == ""
+    assert servidor.pedidos == []
+    assert (modelo.with_name("site") / "falhas/CVE-2026-10001/index.html").is_file()
+
+
+@pytest.mark.parametrize(
+    ("valor", "com_medicao"),
+    [(None, False), ("", False), (_MEDICAO, True)],
+    ids=["ausente", "vazia", "válida"],
+)
+def test_a_medicao_vem_da_variavel(
+    valor: str | None, com_medicao: bool, modelo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    if valor is not None:
+        monkeypatch.setenv("GA_MEASUREMENT_ID", valor)
+    assert _gerar(modelo) == 0
+    inicial = (modelo.with_name("site") / "index.html").read_bytes()
+    assert (f'data-medicao="{_MEDICAO}"'.encode() in inicial) is com_medicao
+    assert (b"data-medicao" in inicial) is com_medicao
+
+
+@pytest.mark.parametrize("valor", ["UA-12345", "G-a1b2c3d4e5", f" {_MEDICAO}", f"{_MEDICAO}0"])
+def test_a_medicao_fora_da_forma_e_falha(
+    valor: str, modelo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("GA_MEASUREMENT_ID", valor)
+    assert _gerar(modelo) == 1
+    impresso = capsys.readouterr()
+    assert impresso.err == (
+        "Falha na geração: preparo: a variável GA_MEASUREMENT_ID está fora da forma\n"
+    )
+    assert impresso.out == ""
+    assert list(modelo.parent.iterdir()) == [modelo]
+
+
+def test_a_falha_da_geracao_diz_a_etapa_e_deixa_a_saida_intacta(
+    modelo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    site = modelo.with_name("site")
+    site.mkdir()
+    (site / MARCA).write_bytes(_ANTERIOR)
+    modelo.write_bytes(modelo_gravado(formato=2))
+    assert _gerar(modelo) == 1
+    impresso = capsys.readouterr()
+    assert impresso.err == ("Falha na geração: leitura do modelo: raiz: campo formato: não é 1\n")
+    assert impresso.out == ""
+    assert [caminho.name for caminho in site.iterdir()] == [MARCA]
+    assert (site / MARCA).read_bytes() == _ANTERIOR
+
+
+def test_o_relatorio_da_geracao_inteiro() -> None:
+    conferencia = Conferencia({Idioma.PT: 104, Idioma.EN: 103}, "/falhas/", 93_993)
+    assert montar_relatorio_da_geracao(Geracao(conferencia, {}, None)).splitlines() == [
+        "Páginas por idioma:",
+        "- pt: 104",
+        "- en: 103",
+        "",
+        "Maior página: /falhas/ (93993 bytes, com o que carrega)",
+    ]
+    faltam = {Idioma.EN: ("um", "dois")}
+    com_tudo = montar_relatorio_da_geracao(Geracao(conferencia, faltam, ".site.0a.anterior"))
+    assert com_tudo.splitlines()[5:] == [
+        "",
+        "Idioma en não gerado, verbetes sem texto: 2",
+        "- um",
+        "- dois",
+        "",
+        "Pasta anterior que não pôde ser apagada: 1",
+        "- .site.0a.anterior",
+    ]

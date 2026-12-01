@@ -20,9 +20,10 @@ venv/
 coverage.xml
 htmlcov/
 
-# --- 4. DADOS COLETADOS ---
-# Saída do comando `coletar`: gerada de fontes públicas, e cada coleta a refaz inteira.
+# --- 4. DADOS COLETADOS E SITE GERADO ---
+# Saída dos comandos `coletar` e `gerar`: vem de fontes públicas, e cada rodada a refaz inteira.
 /dados/
+/site/
 
 # --- 5. SEGREDOS E CONFIGURAÇÃO LOCAL ---
 # Segredo de verdade mora no cofre do CI (secrets do GitHub), nunca num arquivo do repositório.

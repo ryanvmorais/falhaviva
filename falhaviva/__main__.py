@@ -1,9 +1,12 @@
 """
-Comando do projeto: ``python -m falhaviva coletar --saida CAMINHO``.
+Comandos do projeto: ``python -m falhaviva coletar`` e ``python -m falhaviva gerar``.
 
-Lê o token de leitura do GitHub na variável ``GITHUB_TOKEN`` e os textos do projeto, coleta, grava o
-modelo e mostra o relatório. O código de saída é 0 no sucesso, 1 na falha de uma etapa e 2 no
-argumento errado.
+``coletar --saida CAMINHO`` lê o token de leitura do GitHub na variável ``GITHUB_TOKEN`` e os textos
+do projeto, coleta, grava o modelo e mostra o relatório. ``gerar --modelo CAMINHO --saida PASTA`` lê
+o modelo gravado e gera o site, sem rede; com a variável ``GA_MEASUREMENT_ID``, as páginas têm
+medição.
+
+O código de saída é 0 no sucesso, 1 na falha de uma etapa e 2 no argumento errado.
 """
 
 import argparse
@@ -17,8 +20,10 @@ from pathlib import Path
 
 from falhaviva.coleta import Coleta, coletar
 from falhaviva.erros import ErroDeColeta, Etapa
+from falhaviva.identificador import eh_identificador_de_medicao
 from falhaviva.kev import ItemKev
 from falhaviva.modelo import gravar
+from falhaviva.paginas.gerador import Geracao, gerar
 from falhaviva.rede import Cliente
 from falhaviva.tecnologias import Tecnologia
 from falhaviva.textos import carregar_textos, tirar_impressao
@@ -28,6 +33,8 @@ from falhaviva.textos import carregar_textos, tirar_impressao
 # ---------------------------------------------------------------------------
 
 _VARIAVEL_DO_TOKEN = "GITHUB_TOKEN"  # noqa: S105 - é o nome da variável, não o token
+# Sem ela, o site sai sem medição e sem banner.
+_VARIAVEL_DA_MEDICAO = "GA_MEASUREMENT_ID"
 
 _SUCESSO = 0
 _FALHA = 1
@@ -126,12 +133,37 @@ def montar_relatorio(coleta: Coleta) -> str:
     return "\n".join(linhas)
 
 
+def montar_relatorio_da_geracao(geracao: Geracao) -> str:
+    """
+    Monta o relatório de uma geração.
+
+    Args:
+        geracao (Geracao): O resultado da geração.
+
+    Returns:
+        str: O texto, com quantas páginas há em cada idioma, o peso da maior e o que falta ao idioma
+        que não foi gerado.
+    """
+    conferencia = geracao.conferencia
+    linhas = [
+        "Páginas por idioma:",
+        *(f"- {idioma}: {quantas}" for idioma, quantas in conferencia.paginas.items()),
+        "",
+        f"Maior página: {conferencia.mais_pesada} ({conferencia.peso} bytes, com o que carrega)",
+    ]
+    for idioma, codigos in geracao.faltam.items():
+        linhas += _bloco(f"Idioma {idioma} não gerado, verbetes sem texto", codigos)
+    if geracao.sobra is not None:
+        linhas += _bloco("Pasta anterior que não pôde ser apagada", [geracao.sobra])
+    return "\n".join(linhas)
+
+
 # ---------------------------------------------------------------------------
-# Comando
+# Comandos
 # ---------------------------------------------------------------------------
 
 
-def _ler_argumentos(argumentos: Sequence[str] | None) -> Path:
+def _ler_argumentos(argumentos: Sequence[str] | None) -> argparse.Namespace:
     """
     Lê a linha de comando. Um argumento errado encerra o processo com o código 2.
 
@@ -139,32 +171,53 @@ def _ler_argumentos(argumentos: Sequence[str] | None) -> Path:
         argumentos (Sequence[str] | None): Os argumentos, ou ``None`` para os do processo.
 
     Returns:
-        Path: O caminho do arquivo de saída.
+        argparse.Namespace: O comando, em ``comando``, e os caminhos dele.
     """
     leitor = argparse.ArgumentParser(
         prog="python -m falhaviva",
         description="Painel de vulnerabilidades (CVEs) exploradas que atingem quem programa.",
         allow_abbrev=False,
     )
-    comandos = leitor.add_subparsers(required=True, metavar="comando")
-    comando = comandos.add_parser(
+    comandos = leitor.add_subparsers(required=True, metavar="comando", dest="comando")
+    de_coletar = comandos.add_parser(
         "coletar",
         help="coleta os dados públicos e grava o modelo em JSON",
         description=f"Coleta os dados públicos com o token da variável {_VARIAVEL_DO_TOKEN}.",
         allow_abbrev=False,
     )
-    comando.add_argument(
+    de_coletar.add_argument(
         "--saida",
         required=True,
         type=Path,
         metavar="CAMINHO",
         help="o arquivo JSON a gravar, numa pasta que já existe",
     )
-    saida: Path = leitor.parse_args(argumentos).saida
-    return saida
+    de_gerar = comandos.add_parser(
+        "gerar",
+        help="gera o site a partir do modelo gravado",
+        description=(
+            f"Gera o site, sem rede. Com a variável {_VARIAVEL_DA_MEDICAO}, as páginas têm medição."
+        ),
+        allow_abbrev=False,
+    )
+    de_gerar.add_argument(
+        "--modelo",
+        required=True,
+        type=Path,
+        metavar="CAMINHO",
+        help="o arquivo JSON que o comando coletar gravou",
+    )
+    de_gerar.add_argument(
+        "--saida",
+        required=True,
+        type=Path,
+        metavar="PASTA",
+        help="a pasta do site: nova, vazia ou de uma geração anterior, que é substituída",
+    )
+    return leitor.parse_args(argumentos)
 
 
-def _executar(saida: Path) -> Coleta:
+def _coletar(saida: Path) -> Coleta:
     """
     Confere o que dá para conferir sem rede, coleta e grava.
 
@@ -194,9 +247,30 @@ def _executar(saida: Path) -> Coleta:
     return coleta
 
 
+def _gerar(modelo: Path, saida: Path) -> Geracao:
+    """
+    Confere a variável da medição e gera o site.
+
+    Args:
+        modelo (Path): O arquivo do modelo.
+        saida (Path): A pasta de saída.
+
+    Returns:
+        Geracao: O resultado, já gravado.
+
+    Raises:
+        ErroDeColeta: Se uma etapa falhar.
+    """
+    # Vazia é o mesmo que ausente: é assim que o GitHub Actions entrega a que não foi definida.
+    medicao = os.environ.get(_VARIAVEL_DA_MEDICAO) or None
+    if medicao is not None and not eh_identificador_de_medicao(medicao):
+        raise ErroDeColeta(Etapa.PREPARO, f"a variável {_VARIAVEL_DA_MEDICAO} está fora da forma")
+    return gerar(modelo, saida, medicao)
+
+
 def main(argumentos: Sequence[str] | None = None) -> int:
     """
-    Roda o comando.
+    Roda um comando.
 
     Args:
         argumentos (Sequence[str] | None, optional): Os argumentos da linha de comando. Padrão:
@@ -205,13 +279,17 @@ def main(argumentos: Sequence[str] | None = None) -> int:
     Returns:
         int: O código de saída.
     """
-    saida = _ler_argumentos(argumentos)
+    lidos = _ler_argumentos(argumentos)
+    coletando = lidos.comando == "coletar"
     try:
-        coleta = _executar(saida)
+        if coletando:
+            relatorio = montar_relatorio(_coletar(lidos.saida))
+        else:
+            relatorio = montar_relatorio_da_geracao(_gerar(lidos.modelo, lidos.saida))
     except ErroDeColeta as erro:
-        print(f"Falha na coleta: {erro}", file=sys.stderr)
+        print(f"Falha na {'coleta' if coletando else 'geração'}: {erro}", file=sys.stderr)
         return _FALHA
-    print(montar_relatorio(coleta))
+    print(relatorio)
     return _SUCESSO
 
 
