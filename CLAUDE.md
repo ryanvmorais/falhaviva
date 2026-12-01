@@ -59,12 +59,14 @@ A coleta lê uma variável de ambiente, `GITHUB_TOKEN`: um token de leitura do G
 ```text
 .githooks/pre-commit          portão local: a mesma sequência do job `qualidade` do CI
 .github/
-  dependabot.yml              uv + github-actions, semanal, cooldown de 7 dias
+  dependabot.yml              uv + github-actions, semanal, e npm, mensal; cooldown de 7 dias
+  lighthouse/                 as páginas e os limites da medição no ar
   workflows/
     ci.yml                    qualidade, seguranca (pip-audit) e workflows (zizmor)
     codeql.yml                CodeQL de actions, python e javascript-typescript
     dependency-review.yml     barra dependência vulnerável que o PR acrescenta
     pip-audit.yml             auditoria semanal do lock inteiro
+    publicar.yml              portão, publicação e medição no ar
 falhaviva/
   __main__.py                 os comandos: ambiente, relatório e código de saída
   campos.py                   confere presença, tipo, tamanho e caracteres de um campo
@@ -118,12 +120,14 @@ falhaviva/
   publicacao/
     comparacao.py             as páginas no ar que deixariam de existir
     no_ar.py                  a conferência do site publicado
+hospedagem/                   o wrangler, com lock próprio, e a configuração do envio
 dados/                        destino sugerido da coleta, fora do git (gerado)
 site/                         destino sugerido da geração, fora do git (gerado)
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
                               impessoalidade dos arquivos versionados
   js/                         testes dos núcleos em JavaScript, do `node --test`
 specs/                        convenções e specs (requirements, design, tasks)
+docs/publicacao.md            o que dispara a publicação, o que ela confere e como voltar atrás
 docs/stack.md                 o que cada ferramenta faz e por que está aqui
 ```
 
@@ -132,6 +136,7 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 | Vai mexer em…                  | Leia antes                                                                                   |
 | ------------------------------ | -------------------------------------------------------------------------------------------- |
 | um workflow                    | a seção "Mudando um workflow" do [CONTRIBUTING.md](CONTRIBUTING.md)                          |
+| a publicação ou a hospedagem   | [docs/publicacao.md](docs/publicacao.md)                                                     |
 | uma ferramenta ou uma versão   | [docs/stack.md](docs/stack.md)                                                               |
 | um texto sobre vulnerabilidade | a seção "Convenções" do [CONTRIBUTING.md](CONTRIBUTING.md)                                   |
 | uma regra do mapa              | a seção "Propondo uma regra do mapa" do [CONTRIBUTING.md](CONTRIBUTING.md)                   |
@@ -169,6 +174,8 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 - ⚠️ Os estáticos ficam em `/estaticos/<impressão>/`: com um endereço fixo, uma página nova usaria um script velho.
 - ⚠️ Mapa do site que não pôde ser lido, cortado ou sem nenhuma falha **para** a publicação: nunca é lido como um site vazio. Dele só sai o endereço conferido por inteiro.
 - ⚠️ A conferência do site no ar nunca repete um corpo nem um cabeçalho recebido, e só um corpo diferente ou uma visita que falha é pedido de novo: código errado reprova na hora.
+- ⚠️ A credencial da hospedagem só existe no passo que envia: nunca no `env:` de um job, nem num passo que instala.
+- ⚠️ Os caminhos do filtro de `push` do `publicar.yml` e os do passo da ponta são a mesma lista, e o portão dele é o do CI, passo a passo: um teste confere.
 - ⚠️ A linha `::warning` do `coletar --anotar` só leva textos fixos e contagens: é um comando do GitHub Actions, e um dado de fonte seria parte dele.
 - ⚠️ O `gtag.js` só é pedido depois do aceite, e toda recusa liga a chave `ga-disable-<identificador>`: só com o consentimento negado, o script já carregado ainda envia.
 - ⚠️ O cookie `cookies-accepted` e os valores dele valem em todo o domínio-pai: não renomear.

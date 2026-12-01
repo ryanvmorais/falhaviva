@@ -25,11 +25,17 @@ htmlcov/
 /dados/
 /site/
 
-# --- 5. SEGREDOS E CONFIGURAÇÃO LOCAL ---
+# --- 5. FERRAMENTAS DA PUBLICAÇÃO ---
+# O wrangler que o `npm ci` instala, o estado local dele e os relatórios do Lighthouse.
+node_modules/
+.wrangler/
+.lighthouseci/
+
+# --- 6. SEGREDOS E CONFIGURAÇÃO LOCAL ---
 # Segredo de verdade mora no cofre do CI (secrets do GitHub), nunca num arquivo do repositório.
 .env
 
-# --- 6. EDITOR E SISTEMA OPERACIONAL ---
+# --- 7. EDITOR E SISTEMA OPERACIONAL ---
 # Preferências do editor e arquivos do sistema, pessoais de cada máquina.
 .idea/
 .vscode/
