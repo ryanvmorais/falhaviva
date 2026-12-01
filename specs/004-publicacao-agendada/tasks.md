@@ -67,12 +67,12 @@ Cada etapa é um pull request. Até a etapa 5 nada é publicado: são funções 
 
 ## Etapa 6 — Workflow e hospedagem
 
-- [ ] `hospedagem/package.json`, `package-lock.json` e `wrangler.json`, e o npm mensal em `.github/dependabot.yml`. Conferir que o `npm ci --ignore-scripts` deixa o `wrangler` usável. — RF-07, RF-10, RNF-03, ADR-3
-- [ ] `.github/workflows/publicar.yml`: os jobs `portao`, `publicar` e `medir`, com os gatilhos, a concorrência, o ambiente e os passos do design. — RF-01, RF-02, RF-03, RF-04, RF-05, RF-09, RF-10, RNF-02, RNF-04, ADR-1, ADR-2
-- [ ] `.github/lighthouse/celular.json` e `computador.json`: as mesmas páginas nos dois, e os limites. — RF-15, ADR-8
-- [ ] `tests/test_workflows.py`: gatilhos, caminhos iguais no filtro e no passo, portão igual ao do CI, permissões, credencial só no passo que envia, nenhuma expressão em `run:`, versões fixas, domínio igual ao de `enderecos.py`, e as páginas e as asserções da medição. — RF-03, RF-10, RF-15, RF-17, RNF-02
-- [ ] `docs/publicacao.md`: gatilhos, o que cada passo confere, os nomes e as permissões que o ambiente precisa ter, como publicar um fork e como voltar atrás. — RF-10, RF-13, RF-16
-- [ ] Portão de qualidade e zizmor.
+- [x] `hospedagem/package.json`, `package-lock.json` e `wrangler.json`, e o npm mensal em `.github/dependabot.yml`. Conferir que o `npm ci --ignore-scripts` deixa o `wrangler` usável. — RF-07, RF-10, RNF-03, ADR-3
+- [x] `.github/workflows/publicar.yml`: os jobs `portao`, `publicar` e `medir`, com os gatilhos, a concorrência, o ambiente e os passos do design. — RF-01, RF-02, RF-03, RF-04, RF-05, RF-09, RF-10, RNF-02, RNF-04, ADR-1, ADR-2
+- [x] `.github/lighthouse/celular.json` e `computador.json`: as mesmas páginas nos dois, e os limites. — RF-15, ADR-8
+- [x] `tests/test_workflows.py`: gatilhos, caminhos iguais no filtro e no passo, portão igual ao do CI, permissões, credencial só no passo que envia, nenhuma expressão em `run:`, versões fixas, domínio igual ao de `enderecos.py`, e as páginas e as asserções da medição. — RF-03, RF-10, RF-15, RF-17, RNF-02
+- [x] `docs/publicacao.md`: gatilhos, o que cada passo confere, os nomes e as permissões que o ambiente precisa ter, como publicar um fork e como voltar atrás. — RF-10, RF-13, RF-16
+- [x] Portão de qualidade: 3.568 testes do pytest e 151 do `node --test`, todos passando, e zizmor sem achado.
 
 ## Etapa 7 — Site no ar
 
