@@ -12,17 +12,17 @@ from types import MappingProxyType
 # Constantes
 # ---------------------------------------------------------------------------
 
-_PROPRIO = "'self'"
+PROPRIO = "'self'"
 _NENHUM = "'none'"
 
 # A ordem é a do texto da política.
 _SEM_MEDICAO: Mapping[str, tuple[str, ...]] = MappingProxyType(
     {
         "default-src": (_NENHUM,),
-        "script-src": (_PROPRIO,),
-        "style-src": (_PROPRIO,),
-        "font-src": (_PROPRIO,),
-        "img-src": (_PROPRIO,),
+        "script-src": (PROPRIO,),
+        "style-src": (PROPRIO,),
+        "font-src": (PROPRIO,),
+        "img-src": (PROPRIO,),
         "connect-src": (_NENHUM,),
         "base-uri": (_NENHUM,),
         "form-action": (_NENHUM,),
@@ -36,8 +36,8 @@ _COLETA = ("https://*.google-analytics.com", "https://*.googletagmanager.com")
 _COM_MEDICAO: Mapping[str, tuple[str, ...]] = MappingProxyType(
     {
         **_SEM_MEDICAO,
-        "script-src": (_PROPRIO, "https://www.googletagmanager.com"),
-        "img-src": (_PROPRIO, *_COLETA),
+        "script-src": (PROPRIO, "https://www.googletagmanager.com"),
+        "img-src": (PROPRIO, *_COLETA),
         # No lugar do 'none', que não vale ao lado de um host.
         "connect-src": (*_COLETA, "https://*.analytics.google.com"),
     }
