@@ -108,7 +108,7 @@ Conta páginas, e não CVEs: assim também pega um idioma inteiro que deixe de s
 
 ### Conferência no ar
 
-`conferir --site PASTA` roda a lista de verificações do RF-07 e do RF-08, e imprime uma linha por verificação. Antes, espera o domínio responder (até 5 minutos, de 15 em 15 segundos: o certificado de um domínio novo demora). Um corpo diferente é conferido de novo, num orçamento de 3 minutos dividido por todas; status e cabeçalho errados reprovam na hora, menos um erro do servidor (desvio 22). O corpo é comparado com o arquivo da pasta, byte a byte.
+`conferir --site PASTA` roda a lista de verificações do RF-07 e do RF-08, e imprime uma linha por verificação. Antes, espera o domínio responder (até 5 minutos, de 15 em 15 segundos: o certificado de um domínio novo demora). Um corpo diferente é conferido de novo, num orçamento de 3 minutos dividido por todas; status e cabeçalho errados reprovam na hora, menos um erro do servidor e um 404 (desvios 22 e 23). O corpo é comparado com o arquivo da pasta, byte a byte.
 
 | Verificação                                      | O que se espera                                               |
 | ------------------------------------------------ | ------------------------------------------------------------- |
@@ -298,6 +298,7 @@ Cada guarda é vista falhando: quebra-se a linha, roda-se o teste, desfaz-se.
 20. **Job que publica (RF-10):** sem cache e sem o grupo de desenvolvimento. O passo instala só o Python, e nada que outra execução gravou entra na que tem a credencial.
 21. **Limites da medição (RF-15):** além dos do ADR-8, são erro a nota de SEO e, por si sós, contraste, alvo de toque e imagem sem medida, que a nota de 95 deixaria passar; o peso é aviso. O `robots-txt` do Lighthouse fica de fora: ele o pede por script, e a política o barra. Sem isso, a nota de SEO cai a 0,92. O arquivo é conferido nos testes da geração.
 22. **Erro do servidor (RF-08):** um código a partir de 500 é pedido de novo no orçamento da propagação, e não reprova na hora. Na primeira publicação, a borda respondeu 500 a uma parte dos pedidos por cerca de um minuto depois de a inicial já responder. Os demais códigos continuam reprovando na hora.
+23. **Página que ainda não chegou (RF-08):** um 404 onde se esperava outro código é pedido de novo no orçamento da propagação, como o erro do servidor. Todo endereço conferido que não espera 404 está no site gerado, e uma página nova responde 404 até a versão nova chegar à borda que atendeu. Na primeira publicação com o inglês, uma falha em inglês respondeu 404 depois de a inicial em inglês já responder, e um minuto depois respondia 200. O 410 e os demais códigos continuam reprovando na hora.
 
 ## Notas de implementação
 
@@ -313,5 +314,6 @@ Cada guarda é vista falhando: quebra-se a linha, roda-se o teste, desfaz-se.
 - **Medição na máquina:** Lighthouse 13.6.0 contra o `wrangler dev`, uma vez por página e aparelho: acessibilidade, boas práticas e SEO em 1, deslocamento 0 e desempenho de 0,99 a 1. No glossário, no celular, o traço do Chrome não foi gravado (`NO_NAVSTART`), e só as três primeiras notas foram lidas.
 - **Primeira publicação (01/12/2026):** a execução do merge parou na comparação, sem site no ar, e nada foi enviado. A primeira, sem a comparação, enviou 118 arquivos; a conferência reprovou 4 das 24 verificações, todas com 500, e 76 segundos depois do envio não houve mais nenhum em 192 pedidos (desvio 22). A segunda, com a comparação, passou inteira: 100 páginas no mapa no ar, nenhuma a menos, e três verificações leram a versão anterior na primeira tentativa. Do começo ao fim, com a medição, levou cinco minutos e meio. O envio criou o domínio.
 - **Erro do servidor:** 10 sabotagens, todas vistas falhando, e os testes novos falham na versão anterior.
+- **Página que ainda não chegou:** duas sabotagens, vistas falhando. Com a regra anterior, só o erro do servidor pedido de novo, falham os 30 casos novos ou mudados; com todo código a partir de 400 pedido de novo, falham 63 casos do 410, do 499 e dos endereços que esperam 404.
 - **Medição no ar:** Lighthouse 13.6.0 no runner, três vezes por página e aparelho: desempenho, acessibilidade, boas práticas e SEO em 1 nas 24, deslocamento 0, e a maior página com 116.836 bytes. O limite do peso, só de aviso, desceu de 512.000 para 204.800 bytes.
 - **Navegador no ar:** as quatro páginas e a de erro, a 390 e a 1280 px e nos dois temas, sem violação da política, sem nada do axe, sem rolagem para o lado e sem nenhum pedido para fora nem cookie antes da resposta. A recusa grava só o `cookies-accepted`, no domínio-pai, e outro site do mesmo domínio o lê; nada sai para fora. Depois do aceite, saem só o `gtag.js` e a coleta, com anúncio negado, e a política não barra nenhum dos dois.
