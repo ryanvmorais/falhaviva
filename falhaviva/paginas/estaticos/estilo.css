@@ -417,13 +417,15 @@
   }
 
   /* O cartão aberto não encobre o foco: a rolagem para acima dele, e o fim da página sobe até lá.
-     A altura é a do cartão mais alto, com a margem dele. */
+     O --recuo-do-banner vem do medicao.js: a altura do cartão, a distância dele ao pé da janela e
+     uma folga. Ele troca o espaço de baixo do rodapé, em vez de somar, e entre a última linha e o
+     cartão fica só a folga. Antes da medida, vale a altura do cartão mais alto, com a margem dele. */
   html:has(.banner:not([hidden])) {
-    scroll-padding-bottom: min(272px, 60vh + 28px);
+    scroll-padding-bottom: min(var(--recuo-do-banner, 272px), 60vh + 28px);
   }
 
-  html:has(.banner:not([hidden])) body {
-    padding-bottom: 272px;
+  html:has(.banner:not([hidden])) .rodape {
+    padding-bottom: var(--recuo-do-banner, 272px);
   }
 
   /* Na tela baixa, como a do zoom de 400%, o cartão deixa ver a página. */
