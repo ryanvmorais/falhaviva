@@ -356,10 +356,12 @@ def test_o_banner_aberto_nao_encobre_o_foco() -> None:
     As alturas em que isto basta foram medidas no navegador; aqui fica o que não pode sumir.
     """
     aberto = r"html:has\(\.banner:not\(\[hidden\]\)\)"
+    medida = r"var\(--recuo-do-banner, (\d+)px\)"
     rolagem = re.search(
-        aberto + r" \{\s*scroll-padding-bottom: min\((\d+)px, 60vh \+ (\d+)px\);", _FOLHA
+        aberto + r" \{\s*scroll-padding-bottom: min\(" + medida + r", 60vh \+ (\d+)px\);", _FOLHA
     )
-    fim = re.search(aberto + r" body \{\s*padding-bottom: (\d+)px;", _FOLHA)
+    # O espaço do rodapé é trocado pelo recuo, e não somado a ele: sobraria um vazio.
+    fim = re.search(aberto + r" \.rodape \{\s*padding-bottom: " + medida + ";", _FOLHA)
     assert rolagem and fim
     # O fim da página precisa do mesmo espaço: ali já não há o que rolar.
     assert rolagem[1] == fim[1]
@@ -375,6 +377,24 @@ def test_o_banner_aberto_nao_encobre_o_foco() -> None:
     distancia = re.search(r"bottom: (\d+)px;", regra[1])
     assert distancia
     assert int(rolagem[2]) > int(distancia[1])
+
+
+def test_o_recuo_do_banner_e_a_altura_medida_dele() -> None:
+    """
+    O cartão muda de altura com o idioma, a largura e o zoom: o recuo é medido, não fixo.
+
+    O ``medicao.js`` grava a medida em ``--recuo-do-banner``, que a folha lê; o navegador conferiu a
+    folga entre a última linha do rodapé e o cartão. Aqui fica a ligação entre os dois.
+    """
+    script = (PASTA / "medicao.js").read_text(encoding="utf-8")
+    assert "new ResizeObserver(() => medirRecuo(banner)).observe(banner);" in script
+    corpo = re.search(r"const medirRecuo = \(banner\) => \{(.*?)\n\};", script, re.DOTALL)
+    assert corpo
+    # O offsetHeight ignora transformação; escondido, o cartão mede 0 e a medida anterior fica.
+    assert "banner.offsetHeight === 0" in corpo[1]
+    assert "banner.offsetHeight + distancia + FOLGA_DO_RECUO" in corpo[1]
+    assert '"--recuo-do-banner"' in corpo[1]
+    assert "var(--recuo-do-banner," in _FOLHA
 
 
 def test_sem_script_o_que_depende_dele_some_e_com_ele_o_que_o_substitui() -> None:

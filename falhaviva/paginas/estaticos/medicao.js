@@ -23,6 +23,28 @@ const buscar = (endereco) => {
   document.head.append(script);
 };
 
+// Folga entre o fim do rodapé e o cartão aberto, em px. O último parágrafo do rodapé já tem 8 px
+// embaixo: somados, ficam uns 24 px entre a última linha e o cartão.
+const FOLGA_DO_RECUO = 16;
+
+/**
+ * Grava no `<html>` quanto o fim da página sobe para sair de trás do cartão (`--recuo-do-banner`).
+ *
+ * O `estilo.css` usa a medida enquanto o banner está aberto (WCAG 2.2, critério 2.4.11). Escondido,
+ * o cartão mede 0 e a medida anterior fica, sem efeito.
+ *
+ * @param {HTMLElement} banner - O cartão do banner.
+ * @returns {void}
+ */
+const medirRecuo = (banner) => {
+  if (banner.offsetHeight === 0) {
+    return;
+  }
+  const distancia = Number.parseFloat(getComputedStyle(banner).bottom) || 0;
+  const recuo = banner.offsetHeight + distancia + FOLGA_DO_RECUO;
+  document.documentElement.style.setProperty("--recuo-do-banner", `${recuo}px`);
+};
+
 // ---------------------------------------------------------------------------
 // PONTO DE ENTRADA ÚNICO
 // ---------------------------------------------------------------------------
@@ -85,6 +107,10 @@ const iniciar = () => {
       }
     }
   });
+
+  // A altura do cartão muda com o idioma, a largura e o zoom, e ele abre e fecha em vários pontos
+  // acima: o observador mede a cada mudança de tamanho, inclusive ao abrir.
+  new ResizeObserver(() => medirRecuo(banner)).observe(banner);
 
   banner.hidden = consentimento.respondido();
 };
