@@ -8,6 +8,7 @@ Cada falha confere a árvore inteira em volta da saída, antes e depois. Isolame
 
 import html
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -48,6 +49,13 @@ _ESTATICOS = carregar_estaticos()
 
 # Uma falha do sistema, com a mensagem que ele daria.
 _NEGADO = PermissionError(13, "negado")
+
+# Os campos que a página preenche: o texto da interface só aparece inteiro entre eles.
+_CAMPO = re.compile(r"\{[a-z]+\}")
+
+# A ligação para a mesma página em português, o único texto em português de uma página em
+# inglês.
+_LIGACAO_EM_PT = re.compile(r'<a [^>]*\blang="pt-BR"[^>]*>[^<]*</a>')
 
 # O que há na saída antes de cada geração.
 _ANTERIOR = {MARCA: b"a marca anterior", "velha.html": b"a geracao anterior"}
@@ -206,6 +214,32 @@ def _falha(acao: Callable[[], object], etapa: Etapa) -> str:
     return erro.value.mensagem
 
 
+def _textos_em_portugues(modelo: Modelo) -> tuple[set[str], set[str]]:
+    """
+    Junta os textos em português que um modelo e a interface põem nas páginas.
+
+    Args:
+        modelo (Modelo): O modelo.
+
+    Returns:
+        tuple[set[str], set[str]]: Os do modelo (os dos verbetes e os resumos), inteiros, e os
+        pedaços com mais de 12 caracteres, entre os campos, dos textos da interface que diferem do
+        inglês da mesma chave.
+    """
+    do_modelo = {item.resumo for item in modelo.itens if item.resumo is not None}
+    for verbete in modelo.glossario:
+        pt = verbete.pt
+        do_modelo |= {pt.nome, pt.o_que_e, pt.o_que_permite, pt.como_evitar}
+    em_en = INTERFACES[Idioma.EN].textos
+    da_interface = {
+        pedaco
+        for chave, texto in INTERFACES[Idioma.PT].textos.items()
+        for pedaco in map(str.strip, _CAMPO.split(texto))
+        if len(pedaco) > 12 and pedaco not in em_en[chave]
+    }
+    return do_modelo, da_interface
+
+
 # ---------------------------------------------------------------------------
 # Montagem
 # ---------------------------------------------------------------------------
@@ -300,6 +334,35 @@ def test_o_idioma_incompleto_nao_e_gerado_nem_citado() -> None:
     completo = _montar(montar_modelo())
     assert dict(conferir(completo).paginas) == {Idioma.PT: 5, Idioma.EN: 5}
     assert citam(completo) >= set(filter(eh_pagina, incompleto))
+
+
+def test_a_pagina_em_ingles_nao_mostra_texto_do_portugues() -> None:
+    """Fora a ligação para a página em português, que é marcada com o idioma dela."""
+    modelo = _modelo_com_todos_os_casos()
+    site = _montar(modelo)
+    do_modelo, da_interface = _textos_em_portugues(modelo)
+    paginas = {onde: html.unescape(site[onde].decode()) for onde in filter(eh_pagina, site)}
+    em_pt = [corpo for onde, corpo in paginas.items() if not onde.startswith("/en/")]
+    em_en = {onde: corpo for onde, corpo in paginas.items() if onde.startswith("/en/")}
+
+    # Controle: a busca acha nas páginas em português todo texto do modelo e boa parte dos da
+    # interface; os outros são de casos que o modelo de teste não tem.
+    def nas_em_pt(textos: set[str]) -> set[str]:
+        """Dá os textos que aparecem em alguma página em português."""
+        return {texto for texto in textos if any(texto in corpo for corpo in em_pt)}
+
+    assert nas_em_pt(do_modelo) == do_modelo
+    assert len(do_modelo) == 17
+    assert len(nas_em_pt(da_interface)) > 60
+
+    ligacoes = 0
+    achados = []
+    for onde, corpo in em_en.items():
+        sem_a_ligacao, quantas = _LIGACAO_EM_PT.subn("", corpo)
+        ligacoes += quantas
+        achados += [(onde, texto) for texto in do_modelo | da_interface if texto in sem_a_ligacao]
+    assert achados == []
+    assert ligacoes == len(em_en) == 13
 
 
 def test_a_medicao_esta_em_todas_as_paginas_ou_em_nenhuma() -> None:
