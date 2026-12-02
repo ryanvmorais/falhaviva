@@ -382,6 +382,10 @@ pt = "Permite, sem autenticação, fazer o servidor ler arquivos de texto locais
 descricao = "55c7635bcaff1f18"
 pt = "No Linux, um retorno tratado de forma errada pode permitir contornar a autenticação."
 
+[CVE-2026-125160]
+descricao = "fbdca5b7b334fda0"
+pt = "Uma mensagem de erro pode revelar à distância, sem autenticação, onde ficam os arquivos enviados e o endereço público dos que quem ataca enviou; em certas configurações, isso pode permitir injetar script na página."
+
 [CVE-2026-129243]
 descricao = "70215447e1a6a8c6"
 pt = "Permite, sem autenticação, contornar a conferência de papéis por serviço e usar operações protegidas só por ela. Combinada com outras quatro falhas, pode chegar à execução de código."
