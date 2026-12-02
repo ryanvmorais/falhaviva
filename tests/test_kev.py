@@ -136,7 +136,8 @@ def test_recusa_o_catalogo_vazio() -> None:
 
 @pytest.mark.parametrize("data", ["2026-11-27", "2020-01-01"])
 def test_recusa_a_cve_repetida_dentro_e_fora_do_periodo(data: str) -> None:
-    itens = [item_kev(), item_kev(cveID="CVE-2026-10002"), item_kev(dateAdded=data)]
+    # As duas cópias com a mesma data: uma dentro do período acharia a repetição pela outra.
+    itens = [item_kev(dateAdded=data), item_kev(cveID="CVE-2026-10002"), item_kev(dateAdded=data)]
     assert _mensagem(catalogo_kev(*itens)) == ("catálogo KEV: item 3: CVE-2026-10001 está repetida")
 
 
