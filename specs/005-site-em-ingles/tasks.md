@@ -34,22 +34,22 @@ A etapa 1 é um pull request só de teste, e não muda o site. As etapas 2 e 3 v
 
 ## Etapa 2 — Os verbetes em inglês
 
-- [ ] `falhaviva/textos/glossario.toml`: o `[verbete.en]` dos verbetes de `alocacao-descontrolada` a `dados-sem-cifra` (14), revisados contra o português. — RF-01, RNF-02, ADR-2
-- [ ] `falhaviva/textos/glossario.toml`: de `desserializacao-insegura` a `injecao-de-comando` (14). — RF-01, RNF-02, ADR-2
-- [ ] `falhaviva/textos/glossario.toml`: de `injecao-de-sql` a `xss` (13), e o cabeçalho do arquivo diz que `pt` e `en` são obrigatórios. — RF-01, RNF-02, ADR-2
-- [ ] `tests/test_textos.py`: todo verbete do glossário real tem o inglês, com a lista dos códigos que faltam na falha, e a mesma conferência num glossário montado à mão, com um verbete sem inglês e outro com os dois idiomas. — RF-01, RF-02, RF-08, ADR-1
-- [ ] `dados/` e `site/`: uma coleta nova com os textos, e o site gerado dela: o relatório sem verbete que falta, uma página em `/en/` para cada uma do português, e o tamanho e o tempo da geração anotados. — RF-03, RNF-03
-- [ ] Site gerado, em navegador: as cinco páginas em inglês (inicial, lista, glossário, uma falha e a de erro) a 390 e a 1280 px, nos dois temas, com o banner aberto e fechado: sem rolagem horizontal nem texto cortado, e o axe sem violação. — RNF-01
-- [ ] Site gerado, `/en/glossary/`: os 41 verbetes lidos um a um, contra o português. — RF-01
-- [ ] Portão de qualidade.
+- [x] `falhaviva/textos/glossario.toml`: o `[verbete.en]` dos verbetes de `alocacao-descontrolada` a `dados-sem-cifra` (14), revisados contra o português. — RF-01, RNF-02, ADR-2
+- [x] `falhaviva/textos/glossario.toml`: de `desserializacao-insegura` a `injecao-de-comando` (14). — RF-01, RNF-02, ADR-2
+- [x] `falhaviva/textos/glossario.toml`: de `injecao-de-sql` a `xss` (13), e o cabeçalho do arquivo diz que `pt` e `en` são obrigatórios. — RF-01, RNF-02, ADR-2
+- [x] `tests/test_textos.py`: todo verbete do glossário real tem o inglês, com a lista dos códigos que faltam na falha, e a mesma conferência num glossário montado à mão, com um verbete sem inglês e outro com os dois idiomas. — RF-01, RF-02, RF-08, ADR-1
+- [x] `dados/` e `site/`: uma coleta nova com os textos, e o site gerado dela: o relatório sem verbete que falta, uma página em `/en/` para cada uma do português, e o tamanho e o tempo da geração anotados. — RF-03, RNF-03
+- [x] Site gerado, em navegador: as cinco páginas em inglês (inicial, lista, glossário, uma falha e a de erro) a 390 e a 1280 px, nos dois temas, com o banner aberto e fechado: sem rolagem horizontal nem texto cortado, e o axe sem violação. — RNF-01
+- [x] Site gerado, `/en/glossary/`: os 41 verbetes lidos um a um, contra o português. — RF-01
+- [x] Portão de qualidade: 3.673 testes do pytest e 151 do `node --test`, todos passando.
 
 ## Etapa 3 — Medição e documentação
 
-- [ ] `.github/lighthouse/celular.json` e `computador.json`: as quatro páginas em inglês depois das quatro em português. — RF-06, ADR-3
-- [ ] `tests/test_workflows.py`: cada página medida em português tem a equivalente em inglês, nos dois arquivos. — RF-06, RF-08
-- [ ] `CONTRIBUTING.md`: o `[verbete.en]` obrigatório, com as mesmas regras e limites, e a recusa do portão. — RF-07
-- [ ] `CLAUDE.md`: o item "Todo verbete tem o inglês" em "Não regredir". — RF-07, ADR-1
-- [ ] Portão de qualidade e zizmor.
+- [x] `.github/lighthouse/celular.json` e `computador.json`: as quatro páginas em inglês depois das quatro em português. — RF-06, ADR-3
+- [x] `tests/test_workflows.py`: cada página medida em português tem a equivalente em inglês, nos dois arquivos. — RF-06, RF-08
+- [x] `CONTRIBUTING.md`: o `[verbete.en]` obrigatório, com as mesmas regras e limites, e a recusa do portão. — RF-07
+- [x] `CLAUDE.md`: o item "Todo verbete tem o inglês" em "Não regredir". — RF-07, ADR-1
+- [x] Portão de qualidade e zizmor: 3.673 testes do pytest e 151 do `node --test`, todos passando; zizmor sem achado.
 
 ## Etapa 4 — Inglês no ar e fechamento
 

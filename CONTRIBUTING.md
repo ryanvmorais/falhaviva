@@ -82,13 +82,19 @@ nome = "travessia de diretório"
 o_que_e = "…"
 o_que_permite = "…"
 como_evitar = "…"
+
+[verbete.en]
+nome = "path traversal"
+o_que_e = "…"
+o_que_permite = "…"
+como_evitar = "…"
 ```
 
 - **`codigo`:** letras minúsculas sem acento, com hífen entre as palavras e até 40 caracteres. É estável: depois de publicado, não muda.
 - **`cwes`:** os CWEs que são o mesmo erro para quem programa, em ordem numérica. Cada CWE fica em um verbete só; um genérico demais para explicar algo vai para a lista `sem_verbete`, no começo do arquivo.
 - **`nome`:** até 40 caracteres.
 - **`o_que_e`, `o_que_permite` e `como_evitar`:** até 300 caracteres cada um.
-- **`[verbete.en]`:** os mesmos quatro textos em inglês, e é opcional. As páginas em inglês só são geradas quando todos os verbetes usados o têm.
+- **`[verbete.en]`:** os mesmos quatro textos em inglês, logo depois do `[verbete.pt]`, com os mesmos limites e as mesmas regras de escrita. É obrigatório: o portão de qualidade recusa o verbete sem ele e diz o código. O texto parte do português do verbete, e não da lista CWE, e pode reescrever a frase em vez de a traduzir palavra por palavra. O nome é o termo que quem programa usa ("SQL injection", "path traversal"), em minúsculas, menos as siglas e os nomes próprios.
 
 ### As regras de escrita
 

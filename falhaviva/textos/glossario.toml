@@ -4,6 +4,9 @@
 #   sem_verbete    CWEs genéricos demais para explicar algo, por decisão
 #   [[verbete]]    código estável, CWEs que reúne e, sob o idioma, os textos
 #
+# Todo verbete tem os textos nos dois idiomas, [verbete.pt] e [verbete.en]: a leitura aceita um
+# verbete sem o inglês, mas o portão de qualidade o recusa.
+#
 # Verbetes em ordem de código, CWEs em ordem numérica. O tamanho máximo de cada texto e as regras
 # de escrita estão no guia de contribuição (CONTRIBUTING.md).
 # =============================================================================
@@ -20,6 +23,12 @@ o_que_e = "Um pedido pode trazer milhares de itens pequenos, e a memória reserv
 o_que_permite = "Esgotar a memória e derrubar o serviço. Se o programa não trata bem a falta de memória, pode abrir caminho para outras falhas, como a corrupção de dados."
 como_evitar = "Fixe um teto para o total de cada pedido, e não só para cada item, e confira-o antes de reservar. Limite também a memória do processo."
 
+[verbete.en]
+nome = "unbounded memory allocation"
+o_que_e = "A single request can carry thousands of small items, and the memory set aside for them keeps growing, because no limit applies to the total."
+o_que_permite = "Exhausting memory and taking the service down. If the program handles running out of memory poorly, it can open the way to other flaws, such as corrupted data."
+como_evitar = "Set a cap on the total of each request, not just on each item, and check it before allocating. Limit the process's memory as well."
+
 [[verbete]]
 codigo = "assinatura-nao-conferida"
 cwes = ["CWE-347"]
@@ -29,6 +38,12 @@ nome = "assinatura não conferida"
 o_que_e = "O programa usa o conteúdo de um token, de um pacote ou de uma atualização sem ter certeza de que a assinatura vale e de quem a fez."
 o_que_permite = "Passar um dado forjado por legítimo, como entrar com um token inventado ou instalar um pacote adulterado."
 como_evitar = "Confira a assinatura com uma biblioteca consolidada antes de usar o conteúdo, com a chave e o algoritmo definidos no programa, e não lidos do próprio dado. Recuse o que vier sem assinatura."
+
+[verbete.en]
+nome = "unverified signature"
+o_que_e = "The program uses the contents of a token, a package or an update without making sure the signature is valid and who made it."
+o_que_permite = "Passing forged data off as legitimate, such as logging in with a made-up token or installing a tampered package."
+como_evitar = "Check the signature with a well-established library before using the contents, with the key and the algorithm set by the program, not read from the data itself. Reject anything that arrives unsigned."
 
 [[verbete]]
 codigo = "autenticacao-falha"
@@ -40,6 +55,12 @@ o_que_e = "O programa tenta conferir quem faz o pedido, mas a conferência pode 
 o_que_permite = "Agir como outra pessoa, às vezes como quem administra, sem ter a credencial dela."
 como_evitar = "Use a autenticação do framework e negue por padrão. Não aceite como prova de identidade um valor que quem pede pode escolher. Teste a recusa com credencial vazia, de outro tipo e vencida."
 
+[verbete.en]
+nome = "broken authentication"
+o_que_e = "The program tries to check who is making the request, but the check can be bypassed or relies on something that can be faked, such as a header or a network address."
+o_que_permite = "Acting as someone else, sometimes as an administrator, without their credentials."
+como_evitar = "Use the framework's authentication and deny by default. Don't accept as proof of identity a value the requester can choose. Test the rejection with an empty credential, one of another type and an expired one."
+
 [[verbete]]
 codigo = "autorizacao-incorreta"
 cwes = ["CWE-639", "CWE-862", "CWE-863"]
@@ -49,6 +70,12 @@ nome = "autorização incorreta"
 o_que_e = "O pedido chega a uma ação ou a um registro que não é de quem pediu, e nada no servidor o barra."
 o_que_permite = "Ler, mudar ou apagar dados de outras pessoas e usar funções restritas, às vezes só com a troca de um identificador."
 como_evitar = "Confira a permissão no servidor, a cada pedido, e busque o registro já filtrado por quem pede. Negue por padrão e teste cada ação com a conta de outra pessoa."
+
+[verbete.en]
+nome = "broken authorization"
+o_que_e = "A request reaches an action or a record that doesn't belong to the requester, and nothing on the server stops it."
+o_que_permite = "Reading, changing or deleting other people's data and using restricted features, sometimes just by changing an identifier."
+como_evitar = "Check permissions on the server, on every request, and fetch the record already filtered by who is asking. Deny by default and test each action with another person's account."
 
 [[verbete]]
 codigo = "canal-sem-protecao"
@@ -60,6 +87,12 @@ o_que_e = "A porta da frente pede credencial, mas uma rota de teste, uma porta d
 o_que_permite = "Usar a função pelo caminho desprotegido e contornar as defesas do principal."
 como_evitar = "Proteja a própria função, e não só uma das entradas. Mantenha um inventário de rotas e portas e tire de produção as de teste e as antigas."
 
+[verbete.en]
+nome = "unprotected alternate path"
+o_que_e = "The front door asks for credentials, but a test route, an admin port or an old API leads to the same feature and asks for none, or for less."
+o_que_permite = "Using the feature through the unprotected path and getting around the defenses of the main one."
+como_evitar = "Protect the feature itself, not just one of its entry points. Keep an inventory of routes and ports, and remove the test and legacy ones from production."
+
 [[verbete]]
 codigo = "codigo-dinamico"
 cwes = ["CWE-913"]
@@ -69,6 +102,12 @@ nome = "código dinâmico sem controle"
 o_que_e = "Um dado recebido consegue mexer no que a linguagem monta durante a execução: chega a um atributo interno, troca uma função ou cria um objeto que não devia."
 o_que_permite = "Mudar o comportamento do programa e alcançar objetos internos dele, o que pode chegar à execução de código."
 como_evitar = "Liste os nomes que o dado pode alcançar e recuse o resto. Para avaliar expressões de usuários, use um interpretador feito para isso e isolado do programa, e não o avaliador da linguagem."
+
+[verbete.en]
+nome = "uncontrolled dynamic code"
+o_que_e = "Incoming data can tamper with what the language builds at runtime: it reaches an internal attribute, replaces a function or creates an object it shouldn't."
+o_que_permite = "Changing how the program behaves and reaching its internal objects, which can lead to code execution."
+como_evitar = "List the names the data may reach and reject everything else. To evaluate user expressions, use an interpreter built for that and isolated from the program, not the language's own evaluator."
 
 [[verbete]]
 codigo = "codigo-malicioso"
@@ -80,6 +119,12 @@ o_que_e = "Uma versão de um pacote, de uma extensão ou de uma ferramenta foi p
 o_que_permite = "Roubar credenciais da máquina ou da automação que usou a versão e, com elas, entrar em outros sistemas. Atualizar não desfaz o que já foi roubado."
 como_evitar = "Trave as versões num arquivo de lock, espere alguns dias antes de adotar uma versão nova e limite os scripts de instalação. Ao publicar, use credenciais de curta duração e dois fatores."
 
+[verbete.en]
+nome = "malicious code in a release"
+o_que_e = "A version of a package, an extension or a tool was published with code that works against whoever installs it, often after one of the project's accounts was taken over."
+o_que_permite = "Stealing credentials from the machine or the automation that used the version and, with them, getting into other systems. Updating doesn't undo what was already stolen."
+como_evitar = "Pin versions in a lock file, wait a few days before adopting a new version and limit install scripts. When publishing, use short-lived credentials and two-factor authentication."
+
 [[verbete]]
 codigo = "condicao-de-corrida"
 cwes = ["CWE-362", "CWE-367"]
@@ -89,6 +134,12 @@ nome = "condição de corrida"
 o_que_e = "O programa supõe que nada mais mexe naquele arquivo ou registro enquanto trabalha, mas outra operação, ao mesmo tempo, muda o que ele acabou de conferir ou grava por cima."
 o_que_permite = "Passar pela conferência com um estado e agir com outro: trocar um arquivo, repetir uma operação única ou corromper dados."
 como_evitar = "Junte a conferência e o uso numa operação só, com transação, trava ou operação atômica. Com arquivos, abra uma vez e confira o que foi aberto, e não o caminho."
+
+[verbete.en]
+nome = "race condition"
+o_que_e = "The program assumes nothing else touches that file or record while it works, but another operation, at the same time, changes what it just checked or writes over it."
+o_que_permite = "Passing the check in one state and acting in another: swapping a file, repeating a one-time operation or corrupting data."
+como_evitar = "Merge the check and the use into a single operation, with a transaction, a lock or an atomic operation. With files, open once and check what was opened, not the path."
 
 [[verbete]]
 codigo = "condicao-nao-verificada"
@@ -100,6 +151,12 @@ o_que_e = "A operação falhou, respondeu algo fora do esperado ou encontrou uma
 o_que_permite = "Levar o programa a um estado que ele não previu. Conforme o ponto, isso pula uma conferência de acesso, corrompe a memória ou derruba o serviço."
 como_evitar = "Confira todo retorno e trate como falha qualquer valor fora dos previstos. Teste as situações raras: resposta vazia, operação incompleta, instalação pela metade."
 
+[verbete.en]
+nome = "unchecked return value or condition"
+o_que_e = "An operation failed, returned something unexpected or hit a rare situation, and the program carries on as if everything had worked."
+o_que_permite = "Pushing the program into a state it didn't plan for. Depending on where it happens, that skips an access check, corrupts memory or takes the service down."
+como_evitar = "Check every return value and treat anything outside the expected ones as a failure. Test the rare cases: an empty response, a partial operation, a half-finished install."
+
 [[verbete]]
 codigo = "conflito-de-interpretacao"
 cwes = ["CWE-436"]
@@ -109,6 +166,12 @@ nome = "conflito de interpretação"
 o_que_e = "Duas partes do sistema leem o mesmo dado de formas diferentes: a que confere vê uma coisa, e a que usa vê outra."
 o_que_permite = "Esconder da conferência um dado que a outra parte aceita, como uma injeção que o filtro não reconhece."
 como_evitar = "Interprete o dado uma vez só, na entrada, e passe adiante o resultado já interpretado. Recuse o que é ambíguo, em vez de tentar corrigir."
+
+[verbete.en]
+nome = "parser differential"
+o_que_e = "Two parts of the system read the same data in different ways: the part that checks it sees one thing, and the part that uses it sees another."
+o_que_permite = "Hiding from the check data that the other part accepts, such as an injection the filter doesn't recognize."
+como_evitar = "Parse the data once, at the entry point, and pass the parsed result along. Reject what is ambiguous instead of trying to fix it."
 
 [[verbete]]
 codigo = "contrabando-de-requisicao"
@@ -120,6 +183,12 @@ o_que_e = "Dois programas no mesmo caminho, como um proxy e a aplicação, disco
 o_que_permite = "Fazer passar pelo primeiro um pedido que ele não reconhece: contornar filtros e regras de acesso ou interferir nos pedidos de outras pessoas."
 como_evitar = "Mantenha o proxy e o servidor atualizados, recuse requisições ambíguas e prefira HTTP/2 no caminho inteiro. Na aplicação, não decida o acesso por um trecho que o proxy pode ler de outro jeito."
 
+[verbete.en]
+nome = "HTTP request smuggling"
+o_que_e = "Two programs on the same path, such as a proxy and the application, disagree on where an HTTP request starts and ends or on what it asks for."
+o_que_permite = "Slipping a request past the first one without it noticing: bypassing filters and access rules or interfering with other people's requests."
+como_evitar = "Keep the proxy and the server up to date, reject ambiguous requests and prefer HTTP/2 along the whole path. In the application, don't base access on a part of the request the proxy may read differently."
+
 [[verbete]]
 codigo = "controle-de-acesso-falho"
 cwes = ["CWE-284"]
@@ -129,6 +198,12 @@ nome = "controle de acesso falho"
 o_que_e = "Uma função ou um dado que era para poucos fica ao alcance de quem não devia. É um tipo amplo, que reúne vários problemas de autenticação e de autorização."
 o_que_permite = "Ler, gravar ou executar o que deveria ser restrito; a gravidade depende da função exposta."
 como_evitar = "Negue por padrão e libere caso a caso, no servidor, num ponto por onde todo pedido passa. Teste cada função sem login e com uma conta sem permissão."
+
+[verbete.en]
+nome = "broken access control"
+o_que_e = "A feature or piece of data meant for a few ends up within reach of people who shouldn't have it. It's a broad type that covers many authentication and authorization problems."
+o_que_permite = "Reading, writing or running what should be restricted; how serious it is depends on the feature exposed."
+como_evitar = "Deny by default and allow case by case, on the server, at a point every request goes through. Test each feature without logging in and with an account that lacks permission."
 
 [[verbete]]
 codigo = "csrf"
@@ -140,6 +215,12 @@ o_que_e = "O programa aceita um pedido do navegador da vítima sem conferir se e
 o_que_permite = "Fazer a vítima executar ações sem perceber, só por visitar uma página: mudar dados, trocar configurações ou comandar uma ferramenta que roda na máquina dela."
 como_evitar = "Use a proteção contra CSRF do framework, cookies com SameSite e a conferência da origem do pedido. Não mude dados em resposta a um GET. Proteja também os servidores locais de desenvolvimento."
 
+[verbete.en]
+nome = "cross-site request forgery (CSRF)"
+o_que_e = "The program accepts a request from the victim's browser without checking whether it came from the site itself or from another page they opened."
+o_que_permite = "Making the victim carry out actions without noticing, just by visiting a page: changing data, switching settings or driving a tool that runs on their machine."
+como_evitar = "Use the framework's CSRF protection, SameSite cookies and a check of the request's origin. Don't change data in response to a GET. Protect local development servers as well."
+
 [[verbete]]
 codigo = "dados-sem-cifra"
 cwes = ["CWE-311", "CWE-312"]
@@ -149,6 +230,12 @@ nome = "dados sensíveis sem cifra"
 o_que_e = "Uma credencial ou um dado pessoal fica legível onde é guardado ou no caminho que percorre: quem chega lá não precisa de chave para ler."
 o_que_permite = "Ler o dado onde ele está ou por onde passa: no banco, num backup, num log ou na rede. Sem proteção no caminho, às vezes também alterá-lo."
 como_evitar = "Guarde senhas só com uma função de hash própria para senhas, cifre os outros segredos e use TLS em toda conexão, inclusive entre servidores internos. Não guarde o que não precisa."
+
+[verbete.en]
+nome = "sensitive data in cleartext"
+o_que_e = "A credential or personal data is readable where it is stored or along the way it travels: anyone who gets there needs no key to read it."
+o_que_permite = "Reading the data where it sits or where it passes: in the database, in a backup, in a log or on the network. Without protection in transit, sometimes changing it too."
+como_evitar = "Store passwords only with a hash function made for passwords, encrypt other secrets and use TLS on every connection, including between internal servers. Don't keep what you don't need."
 
 [[verbete]]
 codigo = "desserializacao-insegura"
@@ -160,6 +247,12 @@ o_que_e = "O programa reconstrói objetos a partir de dados recebidos, num forma
 o_que_permite = "Criar objetos que disparam ações ao serem montados, o que com frequência chega à execução de código no servidor."
 como_evitar = "Receba os dados num formato que só descreve valores, como JSON, e valide-os contra um esquema. Se o formato nativo for inevitável, confira uma assinatura antes de ler e aceite só uma lista fechada de tipos."
 
+[verbete.en]
+nome = "insecure deserialization"
+o_que_e = "The program rebuilds objects from incoming data, in a format that lets the data itself choose which objects to create."
+o_que_permite = "Creating objects that trigger actions as they are built, which often leads to code execution on the server."
+como_evitar = "Receive data in a format that only describes values, such as JSON, and validate it against a schema. If the native format can't be avoided, check a signature before reading and accept only a closed list of types."
+
 [[verbete]]
 codigo = "entidade-externa-de-xml"
 cwes = ["CWE-611"]
@@ -169,6 +262,12 @@ nome = "entidade externa de XML (XXE)"
 o_que_e = "O leitor de XML segue referências que o próprio documento faz a arquivos ou endereços de fora dele."
 o_que_permite = "Ler arquivos do servidor, fazê-lo enviar requisições a outros endereços, inclusive da rede interna, ou derrubá-lo."
 como_evitar = "Desligue no leitor as entidades externas e a DTD, que algumas bibliotecas deixam ligadas por padrão, ou use uma biblioteca que já as recuse. Se der, receba outro formato."
+
+[verbete.en]
+nome = "XML external entity (XXE)"
+o_que_e = "The XML parser follows references the document itself makes to files or addresses outside it."
+o_que_permite = "Reading files from the server, making it send requests to other addresses, including on the internal network, or taking it down."
+como_evitar = "Turn off external entities and the DTD in the parser, which some libraries leave on by default, or use a library that already rejects them. If you can, accept another format."
 
 [[verbete]]
 codigo = "entrada-nao-validada"
@@ -180,6 +279,12 @@ o_que_e = "O código supõe que o dado recebido tem certo tipo, tamanho ou forma
 o_que_permite = "Levar o programa a um estado que ele não previu; conforme o ponto, contornar uma conferência, injetar código ou derrubar o serviço."
 como_evitar = "Confira tipo, tamanho, formato e faixa logo na entrada, no servidor, contra o que é aceito. Recuse o que não se encaixa, em vez de tentar limpar."
 
+[verbete.en]
+nome = "unvalidated input"
+o_que_e = "The code assumes the incoming data has a certain type, size or shape, and nothing guarantees it before use."
+o_que_permite = "Pushing the program into a state it didn't plan for; depending on where it happens, bypassing a check, injecting code or taking the service down."
+como_evitar = "Check type, size, format and range right at the entry point, on the server, against what is accepted. Reject what doesn't fit instead of trying to clean it."
+
 [[verbete]]
 codigo = "erro-mal-tratado"
 cwes = ["CWE-755"]
@@ -189,6 +294,12 @@ nome = "erro mal tratado"
 o_que_e = "Um erro acontece no meio da execução, e o programa continua com dados pela metade, não desfaz o que começou ou para num ponto inseguro."
 o_que_permite = "Provocar o erro de propósito e deixar o programa num estado inconsistente; conforme o ponto, derrubá-lo, expor dados ou corromper a memória."
 como_evitar = "Trate cada erro onde dá para decidir o que fazer, desfaça o que ficou incompleto e, na dúvida, interrompa a operação. Teste os caminhos de falha, como memória esgotada e conexão interrompida."
+
+[verbete.en]
+nome = "mishandled error"
+o_que_e = "An error happens mid-execution, and the program goes on with half-finished data, doesn't undo what it started or stops at an unsafe point."
+o_que_permite = "Triggering the error on purpose and leaving the program in an inconsistent state; depending on where it happens, crashing it, exposing data or corrupting memory."
+como_evitar = "Handle each error where there is enough context to decide what to do, undo whatever was left incomplete and, when in doubt, abort the operation. Test the failure paths, such as exhausted memory and a dropped connection."
 
 [[verbete]]
 codigo = "escrita-fora-dos-limites"
@@ -200,6 +311,12 @@ o_que_e = "O programa erra o tamanho ou a posição e grava em memória que não
 o_que_permite = "Corromper dados vizinhos: derrubar o programa, mudar o que ele faz e, em muitos casos, executar código."
 como_evitar = "Prefira linguagens que conferem os limites. Em C e C++, confira tamanho e posição antes de cada gravação, use funções com limite e rode os testes com os sanitizadores do compilador."
 
+[verbete.en]
+nome = "out-of-bounds write"
+o_que_e = "The program gets the size or the position wrong and writes to memory outside the area set aside for that data."
+o_que_permite = "Corrupting nearby data: crashing the program, changing what it does and, in many cases, running code."
+como_evitar = "Prefer languages that check bounds. In C and C++, check size and position before each write, use bounded functions and run the tests with the compiler's sanitizers."
+
 [[verbete]]
 codigo = "estouro-de-inteiro"
 cwes = ["CWE-190"]
@@ -209,6 +326,12 @@ nome = "estouro de inteiro"
 o_que_e = "Uma conta passa do maior valor que o tipo do número guarda, e o resultado dá a volta sem aviso: um número grande vira pequeno ou negativo."
 o_que_permite = "Enganar uma conferência de tamanho ou fazer o programa reservar menos memória do que vai usar, o que pode corromper a memória ou derrubar o serviço."
 como_evitar = "Confira os limites antes da conta, prefira operações que acusam o estouro e use um tipo em que o maior valor possível caiba. Desconfie de todo tamanho que vem de fora."
+
+[verbete.en]
+nome = "integer overflow"
+o_que_e = "A calculation goes past the largest value the number's type can hold, and the result wraps around silently: a large number becomes small or negative."
+o_que_permite = "Fooling a size check or making the program allocate less memory than it will use, which can corrupt memory or take the service down."
+como_evitar = "Check the limits before the calculation, prefer operations that report the overflow and use a type that fits the largest possible value. Distrust every size that comes from outside."
 
 [[verbete]]
 codigo = "exposicao-de-dados"
@@ -220,6 +343,12 @@ o_que_e = "Um dado interno sai por onde não devia: numa resposta, numa mensagem
 o_que_permite = "Ler código, configurações, credenciais ou dados pessoais, que podem abrir caminho para uma invasão maior."
 como_evitar = "Deixe fora da pasta pública o que não é para publicar, devolva só os campos necessários e não mostre erros internos. Não exponha à rede um servidor de desenvolvimento."
 
+[verbete.en]
+nome = "information disclosure"
+o_que_e = "Internal data gets out where it shouldn't: in a response, in an error message or in a file that can be opened from outside."
+o_que_permite = "Reading code, settings, credentials or personal data, which can open the way to a bigger breach."
+como_evitar = "Keep out of the public folder what isn't meant to be published, return only the fields needed and don't show internal errors. Don't expose a development server to the network."
+
 [[verbete]]
 codigo = "falha-que-nao-bloqueia"
 cwes = ["CWE-636"]
@@ -229,6 +358,12 @@ nome = "falha que não bloqueia"
 o_que_e = "Quando uma proteção não consegue decidir, por um erro ou por uma situação incomum, o programa libera em vez de negar ou cai num modo mais fraco."
 o_que_permite = "Contornar a proteção ao provocar ou aproveitar a situação em que ela falha."
 como_evitar = "Faça da recusa o padrão: só libere depois de uma conferência bem-sucedida. Trate erro, demora e resposta ausente como negativa e teste cada um desses casos."
+
+[verbete.en]
+nome = "failing open"
+o_que_e = "When a protection can't reach a decision, because of an error or an unusual situation, the program lets the request through instead of denying it, or drops to a weaker mode."
+o_que_permite = "Getting around the protection by causing or exploiting the situation in which it fails."
+como_evitar = "Make denial the default: allow only after a successful check. Treat an error, a timeout and a missing response as a denial, and test each of those cases."
 
 [[verbete]]
 codigo = "falta-de-autenticacao"
@@ -240,6 +375,12 @@ o_que_e = "Uma função que deveria ser restrita pode ser usada sem que o progra
 o_que_permite = "Usar essa função sem se identificar; conforme o que ela faz, criar contas, ler dados ou executar comandos."
 como_evitar = "Exija autenticação em toda rota por padrão e liste as públicas uma a uma. Um teste que percorre as rotas sem login aponta a que ficou aberta. Endereço difícil de adivinhar não é proteção."
 
+[verbete.en]
+nome = "missing authentication"
+o_que_e = "A feature that should be restricted can be used without the program checking who is making the request."
+o_que_permite = "Using that feature without identifying yourself; depending on what it does, creating accounts, reading data or running commands."
+como_evitar = "Require authentication on every route by default and list the public ones one by one. A test that walks the routes without logging in points out the one left open. A hard-to-guess address is not protection."
+
 [[verbete]]
 codigo = "inclusao-de-codigo"
 cwes = ["CWE-98", "CWE-829"]
@@ -249,6 +390,12 @@ nome = "inclusão de código não confiável"
 o_que_e = "Parte do que o programa executa vem de fora do controle dele: o nome do arquivo sai de um dado recebido, como num include de PHP, ou o script é buscado num lugar sem garantia."
 o_que_permite = "Fazer o programa executar código de quem ataca ou um arquivo que não deveria ser executado."
 como_evitar = "Escolha o que carregar numa lista fixa, nunca pelo caminho recebido. Só carregue código de origem confiável, com versão travada e integridade conferida, e desligue a inclusão por endereço remoto."
+
+[verbete.en]
+nome = "untrusted code inclusion"
+o_que_e = "Part of what the program runs comes from outside its control: the file name comes from incoming data, as in a PHP include, or the script is fetched from a place with no guarantees."
+o_que_permite = "Making the program run an attacker's code or a file that shouldn't be run."
+como_evitar = "Pick what to load from a fixed list, never from the path received. Load code only from a trusted source, with a pinned version and checked integrity, and turn off inclusion from remote addresses."
 
 [[verbete]]
 codigo = "inicializacao-ausente"
@@ -260,6 +407,12 @@ o_que_e = "O programa usa uma variável, um ponteiro ou outro recurso sem antes 
 o_que_permite = "Aproveitar o valor que estava ali: ler restos de memória, levar o programa a um estado errado, derrubá-lo e, em alguns casos, executar código."
 como_evitar = "Dê um valor inicial a tudo já na declaração e, ao reaproveitar um recurso, limpe o estado anterior. Ligue os avisos do compilador e rode os testes com sanitizadores."
 
+[verbete.en]
+nome = "missing or incorrect initialization"
+o_que_e = "The program uses a variable, a pointer or another resource without first giving it a correct initial value."
+o_que_permite = "Taking advantage of the value that was already there: reading leftover memory, pushing the program into a wrong state, crashing it and, in some cases, running code."
+como_evitar = "Give everything an initial value right where it is declared and, when reusing a resource, clear its previous state. Turn on compiler warnings and run the tests with sanitizers."
+
 [[verbete]]
 codigo = "injecao-de-codigo"
 cwes = ["CWE-94", "CWE-95"]
@@ -269,6 +422,12 @@ nome = "injeção de código"
 o_que_e = "O programa monta código com um dado recebido e o executa, na linguagem em que foi escrito ou em outra que ele interpreta."
 o_que_permite = "Executar código com as permissões do programa: ler dados, mudar arquivos e até tomar o servidor."
 como_evitar = "Não passe dado recebido a funções que avaliam código, como o eval: escolha o comportamento numa lista fixa. Se executar código de terceiros for o propósito, isole-o num ambiente próprio."
+
+[verbete.en]
+nome = "code injection"
+o_que_e = "The program builds code with incoming data and runs it, in the language it was written in or in another one it interprets."
+o_que_permite = "Running code with the program's permissions: reading data, changing files and even taking over the server."
+como_evitar = "Don't pass incoming data to functions that evaluate code, such as eval: choose the behavior from a fixed list. If running third-party code is the purpose, isolate it in its own environment."
 
 [[verbete]]
 codigo = "injecao-de-comando"
@@ -280,6 +439,12 @@ o_que_e = "O programa monta um comando, ou os argumentos dele, com um dado receb
 o_que_permite = "Executar comandos no servidor com as permissões do programa ou mudar o que o comando previsto faz."
 como_evitar = "Prefira uma biblioteca ao comando. Se ele for inevitável, chame-o sem shell, com os argumentos numa lista, valide cada um e impeça que um valor seja lido como opção."
 
+[verbete.en]
+nome = "command injection"
+o_que_e = "The program builds a command, or its arguments, with incoming data, and part of the data ends up counting as a command or as an option."
+o_que_permite = "Running commands on the server with the program's permissions or changing what the intended command does."
+como_evitar = "Prefer a library to the command. If the command can't be avoided, call it without a shell, with the arguments in a list, validate each one and keep any value from being read as an option."
+
 [[verbete]]
 codigo = "injecao-de-sql"
 cwes = ["CWE-89"]
@@ -289,6 +454,12 @@ nome = "injeção de SQL"
 o_que_e = "O programa monta uma consulta ao banco juntando texto com um dado recebido, e parte do dado passa a valer como SQL."
 o_que_permite = "Ler, mudar ou apagar dados do banco e contornar um login; conforme o banco e as permissões, chegar à execução de código."
 como_evitar = "Use sempre consultas parametrizadas. Nomes de tabela e de coluna, que não aceitam parâmetro, saem de uma lista fixa. Dê à conta do banco só as permissões de que o programa precisa."
+
+[verbete.en]
+nome = "SQL injection"
+o_que_e = "The program builds a database query by joining text with incoming data, and part of the data ends up counting as SQL."
+o_que_permite = "Reading, changing or deleting data in the database and bypassing a login; depending on the database and the permissions, reaching code execution."
+como_evitar = "Always use parameterized queries. Table and column names, which can't be parameters, come from a fixed list. Give the database account only the permissions the program needs."
 
 [[verbete]]
 codigo = "injecao-de-template"
@@ -300,6 +471,12 @@ o_que_e = "O programa junta um dado recebido ao texto do template, e o motor o i
 o_que_permite = "Ler os dados que o template alcança e, em muitos motores, executar código no servidor."
 como_evitar = "Passe o dado como variável, nunca como parte do template. Se usuários precisam escrever templates, use um motor sem lógica ou um modo restrito e isole a execução."
 
+[verbete.en]
+nome = "template injection"
+o_que_e = "The program joins incoming data into the template's text, and the engine interprets it as an instruction instead of showing it as text."
+o_que_permite = "Reading the data the template can reach and, in many engines, running code on the server."
+como_evitar = "Pass the data as a variable, never as part of the template. If users need to write templates, use a logic-less engine or a restricted mode, and isolate the rendering."
+
 [[verbete]]
 codigo = "injecao-de-xml"
 cwes = ["CWE-91"]
@@ -309,6 +486,12 @@ nome = "injeção de XML"
 o_que_e = "O programa monta um documento ou uma consulta em XML juntando texto com um dado recebido, e parte do dado passa a valer como estrutura."
 o_que_permite = "Mudar o sentido do documento: acrescentar ou trocar elementos, contornar uma conferência ou alcançar outras falhas do programa que o lê."
 como_evitar = "Monte o XML com uma biblioteca que escapa os valores, nunca juntando texto. Valide o dado antes e confira o documento contra um esquema."
+
+[verbete.en]
+nome = "XML injection"
+o_que_e = "The program builds an XML document or query by joining text with incoming data, and part of the data ends up counting as structure."
+o_que_permite = "Changing what the document means: adding or replacing elements, bypassing a check or reaching other flaws in the program that reads it."
+como_evitar = "Build the XML with a library that escapes values, never by joining text. Validate the data first and check the document against a schema."
 
 [[verbete]]
 codigo = "link-simbolico"
@@ -320,6 +503,12 @@ o_que_e = "O caminho que o programa abre parece um arquivo comum, mas outra pess
 o_que_permite = "Levar um programa com mais permissões a ler, gravar ou mudar um arquivo que quem ataca não alcançaria; pode chegar ao controle do sistema."
 como_evitar = "Abra com a opção que recusa links, confira o arquivo já aberto e não trabalhe com privilégio em pastas em que outras pessoas gravam. Crie arquivos temporários com a função própria da linguagem."
 
+[verbete.en]
+nome = "symlink following"
+o_que_e = "The path the program opens looks like an ordinary file, but someone else put a symbolic link there, and the operation happens somewhere else."
+o_que_permite = "Getting a program with more permissions to read, write or change a file the attacker couldn't reach; it can lead to control of the system."
+como_evitar = "Open with the option that refuses links, check the file once it is open and don't work with privileges in folders other people write to. Create temporary files with the language's own function."
+
 [[verbete]]
 codigo = "lista-de-bloqueio-incompleta"
 cwes = ["CWE-184"]
@@ -329,6 +518,12 @@ nome = "lista de bloqueio incompleta"
 o_que_e = "O filtro barra as formas perigosas em que alguém pensou, e o mesmo valor, escrito de outro jeito, passa."
 o_que_permite = "Passar pela proteção com o que a lista não previu e chegar à falha que ela deveria barrar, como uma injeção."
 como_evitar = "Liste o que é permitido e recuse o resto. Ponha o dado numa forma única antes de o conferir e corrija a causa: a lista de bloqueio serve, no máximo, de reforço."
+
+[verbete.en]
+nome = "incomplete denylist"
+o_que_e = "The filter blocks the dangerous forms someone thought of, and the same value, written another way, gets through."
+o_que_permite = "Getting past the protection with what the list didn't foresee and reaching the flaw it should block, such as an injection."
+como_evitar = "List what is allowed and reject the rest. Put the data into a single canonical form before checking it and fix the root cause: a denylist is, at most, an extra layer."
 
 [[verbete]]
 codigo = "origem-nao-conferida"
@@ -340,6 +535,12 @@ o_que_e = "O programa confia no remetente sem prova: basta o pedido ou a mensage
 o_que_permite = "Fazer uma página maliciosa agir em nome de quem a visita ou passar um dado falso por um de origem confiável."
 como_evitar = "Compare a origem com uma lista fixa, por igualdade e não por trecho. No CORS, nunca libere qualquer origem junto com credenciais. Confira também em WebSocket e em postMessage."
 
+[verbete.en]
+nome = "unverified origin"
+o_que_e = "The program trusts the sender without proof: it's enough for the request or the message to say where it came from, or not even that."
+o_que_permite = "Making a malicious page act on behalf of whoever visits it or passing fake data off as coming from a trusted source."
+como_evitar = "Compare the origin against a fixed list, by exact match and not by substring. In CORS, never allow any origin together with credentials. Check it in WebSocket and postMessage too."
+
 [[verbete]]
 codigo = "privilegio-excessivo"
 cwes = ["CWE-266"]
@@ -349,6 +550,12 @@ nome = "privilégio excessivo"
 o_que_e = "O programa dá a uma pessoa, a um processo ou a uma tarefa mais permissões do que a função exige."
 o_que_permite = "Usar essas permissões para fazer o que deveria ser restrito, até executar comandos como administrador do sistema."
 como_evitar = "Dê só a permissão que cada função exige e abra mão da mais alta assim que ela deixar de ser necessária. Separe a parte privilegiada num componente pequeno, que confere cada pedido."
+
+[verbete.en]
+nome = "excessive privilege"
+o_que_e = "The program gives a person, a process or a task more permissions than the job requires."
+o_que_permite = "Using those permissions to do what should be restricted, up to running commands as the system administrator."
+como_evitar = "Grant only the permission each feature needs and give up the highest one as soon as it is no longer required. Split the privileged part into a small component that checks every request."
 
 [[verbete]]
 codigo = "reflexao-insegura"
@@ -360,6 +567,12 @@ o_que_e = "O nome da classe ou do método a chamar chega no próprio pedido, e o
 o_que_permite = "Criar objetos ou chamar métodos que não estavam previstos; conforme as classes disponíveis, chegar à execução de código."
 como_evitar = "Use o nome recebido só como chave de uma lista fixa de classes e métodos, e recuse o que não está nela. Tire do programa as bibliotecas sem uso, que ampliam o que dá para alcançar."
 
+[verbete.en]
+nome = "unsafe reflection"
+o_que_e = "The name of the class or method to call arrives in the request itself, and the program loads whatever comes."
+o_que_permite = "Creating objects or calling methods that weren't intended; depending on the classes available, reaching code execution."
+como_evitar = "Use the received name only as a key into a fixed list of classes and methods, and reject what isn't in it. Remove unused libraries from the program, since they widen what can be reached."
+
 [[verbete]]
 codigo = "ssrf"
 cwes = ["CWE-918"]
@@ -369,6 +582,12 @@ nome = "requisição forjada no servidor (SSRF)"
 o_que_e = "O servidor faz uma requisição a um endereço que um dado recebido escolhe ou altera, sem limitar os destinos."
 o_que_permite = "Alcançar, por meio do servidor, serviços internos que não são expostos, como painéis, bancos e o serviço de metadados da nuvem, que pode entregar credenciais."
 como_evitar = "Escolha o destino numa lista fixa. Se o endereço vier de fora, confira o IP resolvido e conecte-se a ele, recuse redes internas, não siga redirecionamentos e restrinja também a saída na rede."
+
+[verbete.en]
+nome = "server-side request forgery (SSRF)"
+o_que_e = "The server makes a request to an address that incoming data chooses or changes, with no limit on the destinations."
+o_que_permite = "Reaching, through the server, internal services that aren't exposed, such as dashboards, databases and the cloud metadata service, which can hand out credentials."
+como_evitar = "Pick the destination from a fixed list. If the address comes from outside, check the resolved IP and connect to it, reject internal networks, don't follow redirects and restrict outbound traffic too."
 
 [[verbete]]
 codigo = "tamanho-inconsistente"
@@ -380,6 +599,12 @@ o_que_e = "O programa acredita no tamanho que o dado diz ter, e o conteúdo é m
 o_que_permite = "Ler memória além do dado, que pode trazer senhas e dados de outras pessoas, gravar fora da área reservada ou derrubar o serviço."
 como_evitar = "Antes de usar o tamanho declarado, compare-o com o recebido e com um teto, e recuse quando não bate. Depois de descomprimir, use o tamanho que de fato saiu."
 
+[verbete.en]
+nome = "inconsistent length field"
+o_que_e = "The program believes the size the data claims to have, and the content is larger or smaller than that."
+o_que_permite = "Reading memory beyond the data, which can bring back passwords and other people's data, writing outside the reserved area or taking the service down."
+como_evitar = "Before using the declared size, compare it with what was received and with a cap, and reject it when they don't match. After decompressing, use the size that actually came out."
+
 [[verbete]]
 codigo = "travessia-de-diretorio"
 cwes = ["CWE-22", "CWE-23", "CWE-24", "CWE-35"]
@@ -389,6 +614,12 @@ nome = "travessia de diretório"
 o_que_e = "O programa monta um caminho de arquivo com um dado recebido e não confere se o resultado continua dentro da pasta prevista."
 o_que_permite = "Ler ou gravar arquivos fora dessa pasta, como configurações e chaves; quando dá para gravar, pode chegar à execução de código."
 como_evitar = "Resolva o caminho completo e recuse o que sair da pasta base. Sempre que der, use um identificador próprio em vez do nome recebido."
+
+[verbete.en]
+nome = "path traversal"
+o_que_e = "The program builds a file path with incoming data and doesn't check whether the result stays inside the intended folder."
+o_que_permite = "Reading or writing files outside that folder, such as settings and keys; when writing is possible, it can lead to code execution."
+como_evitar = "Resolve the full path and reject anything that leaves the base folder. Whenever you can, use an identifier of your own instead of the name received."
 
 [[verbete]]
 codigo = "upload-perigoso"
@@ -400,6 +631,12 @@ o_que_e = "O programa aceita um arquivo enviado sem restringir o tipo, e o servi
 o_que_permite = "Enviar um script e fazê-lo rodar no servidor, o que costuma dar o controle dele, ou servir um arquivo malicioso a outras pessoas."
 como_evitar = "Aceite só os tipos previstos, conferidos pelo conteúdo, e limite o tamanho. Dê ao arquivo um nome próprio e guarde-o fora da pasta pública ou em outro domínio, onde nada é executado."
 
+[verbete.en]
+nome = "unrestricted file upload"
+o_que_e = "The program accepts an uploaded file without restricting its type, and the server or the browser may run it."
+o_que_permite = "Uploading a script and getting it to run on the server, which usually hands over control of it, or serving a malicious file to other people."
+como_evitar = "Accept only the expected types, checked by content, and limit the size. Give the file a name of your own and store it outside the public folder or on another domain, where nothing runs."
+
 [[verbete]]
 codigo = "uso-apos-liberacao"
 cwes = ["CWE-416"]
@@ -410,6 +647,12 @@ o_que_e = "Depois de devolver uma área de memória, uma parte do programa ainda
 o_que_permite = "Derrubar o programa, ler dados que passaram a ocupar a área ou, se quem ataca controla o que entra nela, executar código."
 como_evitar = "Prefira linguagens que gerenciam a memória ou conferem o tempo de vida. Em C e C++, defina um dono para cada área, anule a referência ao liberar e rode os testes com sanitizadores."
 
+[verbete.en]
+nome = "use after free"
+o_que_e = "After an area of memory is released, a part of the program still holds its address and uses it, when other data may already be there."
+o_que_permite = "Crashing the program, reading data that has moved into the area or, if the attacker controls what goes into it, running code."
+como_evitar = "Prefer languages that manage memory or check lifetimes. In C and C++, give each area an owner, clear the reference when freeing it and run the tests with sanitizers."
+
 [[verbete]]
 codigo = "xss"
 cwes = ["CWE-79"]
@@ -419,3 +662,9 @@ nome = "script injetado na página (XSS)"
 o_que_e = "O programa põe um dado recebido na página sem o tratar para aquele ponto do HTML, e o navegador o executa como script."
 o_que_permite = "Agir dentro do site no navegador da vítima: ler o que ela vê, usar a sessão dela e fazer pedidos em nome dela."
 como_evitar = "Deixe ligado o escape automático do framework e não monte HTML juntando texto. Se precisar aceitar HTML, passe-o por um sanitizador mantido. Uma Content Security Policy serve de reforço."
+
+[verbete.en]
+nome = "cross-site scripting (XSS)"
+o_que_e = "The program puts incoming data into the page without encoding it for that spot in the HTML, and the browser runs it as a script."
+o_que_permite = "Acting inside the site in the victim's browser: reading what they see, using their session and making requests on their behalf."
+como_evitar = "Keep the framework's automatic escaping on and don't build HTML by joining text. If you must accept HTML, pass it through a maintained sanitizer. A Content Security Policy is an extra layer."

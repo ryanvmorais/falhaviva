@@ -55,6 +55,9 @@ _HOSPEDAGEM = _RAIZ / "hospedagem"
 _MEDICOES = _RAIZ / ".github" / "lighthouse"
 _MODOS = ("celular", "computador")
 
+# A falha medida, que tem resumo e, por isso, página.
+_CVE_MEDIDA = "CVE-2025-55182"
+
 # O que vai ao ar: um push que muda algo daqui publica.
 _VAI_AO_AR = ["falhaviva/**", "hospedagem/**", ".python-version", ".github/workflows/publicar.yml"]
 
@@ -647,19 +650,40 @@ def test_as_duas_medicoes_olham_as_mesmas_paginas_com_os_mesmos_limites() -> Non
     assert "      MODO: ${{ matrix.modo }}" in medir
 
 
-def test_as_paginas_medidas_existem_no_site() -> None:
-    textos = (_RAIZ / "falhaviva" / "textos" / "resumos.toml").read_text(encoding="utf-8")
-    cve = "CVE-2025-55182"
-    assert cve in tomllib.loads(textos)
-    assert _json(_MEDICOES / "celular.json")["ci"]["collect"]["url"] == [
+def _paginas_medidas(idioma: Idioma) -> list[str]:
+    """
+    Monta os endereços das quatro páginas medidas num idioma.
+
+    Args:
+        idioma (Idioma): O idioma.
+
+    Returns:
+        list[str]: A inicial, a lista, o glossário e a falha medida, nessa ordem.
+    """
+    return [
         f"{SITE}{endereco}"
         for endereco in (
-            caminho(Pagina.INICIAL, Idioma.PT),
-            caminho(Pagina.LISTA, Idioma.PT),
-            caminho(Pagina.GLOSSARIO, Idioma.PT),
-            caminho_da_falha(cve, Idioma.PT),
+            caminho(Pagina.INICIAL, idioma),
+            caminho(Pagina.LISTA, idioma),
+            caminho(Pagina.GLOSSARIO, idioma),
+            caminho_da_falha(_CVE_MEDIDA, idioma),
         )
     ]
+
+
+def test_as_paginas_medidas_existem_no_site() -> None:
+    textos = (_RAIZ / "falhaviva" / "textos" / "resumos.toml").read_text(encoding="utf-8")
+    assert _CVE_MEDIDA in tomllib.loads(textos)
+    enderecos = _json(_MEDICOES / "celular.json")["ci"]["collect"]["url"]
+    assert enderecos[:4] == _paginas_medidas(Idioma.PT)
+
+
+@pytest.mark.parametrize("modo", _MODOS)
+def test_cada_pagina_medida_tem_a_equivalente_em_ingles(modo: str) -> None:
+    # O texto em inglês muda as linhas e as marcas de idioma: cada página pode cair num limite em
+    # que a portuguesa passa.
+    enderecos = _json(_MEDICOES / f"{modo}.json")["ci"]["collect"]["url"]
+    assert enderecos == _paginas_medidas(Idioma.PT) + _paginas_medidas(Idioma.EN)
 
 
 def test_a_medicao_so_reprova_pelo_que_e_estavel() -> None:

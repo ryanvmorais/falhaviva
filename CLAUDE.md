@@ -159,6 +159,7 @@ docs/stack.md                 o que cada ferramenta faz e por que está aqui
 - ⚠️ Os códigos de `tecnologias.py`, os de `Acao` e os dos verbetes são estáveis: renomear um quebra quem lê o modelo.
 - ⚠️ Texto fora da forma derruba a coleta **antes da rede**; texto que falta é pendência do relatório e nunca a impede.
 - ⚠️ Nenhum texto é gerado nem traduzido na coleta, e nenhum verbete copia ou traduz a lista CWE.
+- ⚠️ Todo verbete tem o inglês: sem ele, o `/en/` inteiro sai do site, e a comparação para a publicação.
 - ⚠️ A impressão de um resumo só muda depois de o resumo ser relido contra a descrição nova: é ela que descarta o que ficou em desacordo com a fonte.
 - ⚠️ A marca `maliciosa` vale mesmo com o resumo descartado: sem ela, a ação de uma versão maliciosa viraria `atualizar` ou `aviso`.
 - ⚠️ `falhaviva/textos/` não leva `__init__.py`: viraria um pacote e esconderia o módulo `textos.py`.

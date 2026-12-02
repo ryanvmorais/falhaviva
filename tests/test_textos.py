@@ -14,6 +14,7 @@ import pytest
 
 from falhaviva.erros import ErroDeColeta
 from falhaviva.textos import (
+    PASTA,
     Resumo,
     Textos,
     TextosDoVerbete,
@@ -668,3 +669,42 @@ def test_os_arquivos_versionados_passam_na_conferencia() -> None:
     assert codigos == sorted(set(codigos))
     sequencias = [tuple(map(int, cve.split("-")[1:])) for cve in textos.resumos]
     assert all(antes < depois for antes, depois in pairwise(sequencias))
+
+
+# ---------------------------------------------------------------------------
+# Inglês obrigatório
+# ---------------------------------------------------------------------------
+
+
+def _sem_ingles(verbetes: tuple[Verbete, ...]) -> list[str]:
+    """
+    Aponta os verbetes sem os textos em inglês.
+
+    A leitura aceita o verbete sem eles; a obrigação é do glossário do projeto, e esta conferência
+    a cobra no portão.
+
+    Args:
+        verbetes (tuple[Verbete, ...]): Os verbetes lidos.
+
+    Returns:
+        list[str]: Os códigos dos verbetes sem inglês, na ordem do glossário.
+    """
+    return [lido.codigo for lido in verbetes if lido.en is None]
+
+
+def test_aponta_so_o_verbete_sem_ingles() -> None:
+    verbetes, _ = ler_glossario(
+        glossario(
+            verbete(codigo="a", cwes=["CWE-1"], en=textos_do_verbete()),
+            verbete(codigo="b", cwes=["CWE-2"]),
+        )
+    )
+    assert _sem_ingles(verbetes) == ["b"]
+
+
+def test_todo_verbete_do_glossario_tem_o_ingles() -> None:
+    verbetes = carregar_textos().verbetes
+    # A conferência alcançou todos os verbetes do arquivo, e não só os primeiros.
+    escritos = (PASTA / "glossario.toml").read_text(encoding="utf-8").count("\n[[verbete]]\n")
+    assert len(verbetes) == escritos > 0
+    assert _sem_ingles(verbetes) == []
