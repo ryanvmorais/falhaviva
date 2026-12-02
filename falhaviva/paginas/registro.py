@@ -78,7 +78,8 @@ class Quadro:
     amplitude: int
 
 
-# As medidas do desenho aprovado. A amplitude fica abaixo da metade da altura: a folga é a do traço.
+# As medidas da seção Desenho da spec 003. A amplitude fica abaixo da metade da altura: a folga
+# é a do traço.
 QUADRO_DA_INICIAL = Quadro(altura=44, amplitude=20)
 QUADRO_DA_FALHA = Quadro(altura=72, amplitude=32)
 

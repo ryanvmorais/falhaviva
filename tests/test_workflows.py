@@ -440,7 +440,7 @@ def test_a_comparacao_so_e_pulada_a_pedido() -> None:
         "run: |",
         'if [[ "$SEM_COMPARACAO" == "true" ]]; then',
         'echo "::warning title=Sem comparação::'
-        'A comparação com o que está no ar foi pulada, a pedido."',
+        'A comparação com o que está no ar foi pulada, a pedido de quem disparou a execução."',
         "exit 0",
         "fi",
         "uv run --no-sync python -m falhaviva comparar --site site",
