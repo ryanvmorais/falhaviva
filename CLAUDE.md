@@ -71,7 +71,7 @@ dados/              destino sugerido da coleta, fora do git (gerado)
 site/               destino sugerido da geração, fora do git (gerado)
 tests/              a suíte do pytest; em tests/js/, a do `node --test`
 specs/              convenções e specs (requirements, design, tasks)
-docs/               a publicação, a stack e a referência da arquitetura
+docs/               a publicação, a stack, a referência da arquitetura e as imagens do README
 ```
 
 ### Vai mexer em… leia antes
