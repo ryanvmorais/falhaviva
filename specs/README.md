@@ -10,6 +10,7 @@ O FalhaViva é desenvolvido por specs: toda funcionalidade que não é trivial �
 | [002](002-explicacoes/requirements.md)            | Glossário de tipos de falha, resumo em português e ação de cada item                | concluído    |
 | [003](003-paginas/requirements.md)                | Páginas do painel, escolha de tecnologias, dois idiomas e medição com consentimento | concluído    |
 | [004](004-publicacao-agendada/requirements.md)    | Publicação duas vezes por dia, cabeçalhos, conferência no ar e aviso de dado velho  | em andamento |
+| [005](005-site-em-ingles/requirements.md)         | Site em inglês: os verbetes, as marcas de idioma, a conferência e a medição         | em andamento |
 
 ## Convenções
 
