@@ -335,7 +335,7 @@ como_evitar = "Check the limits before the calculation, prefer operations that r
 
 [[verbete]]
 codigo = "exposicao-de-dados"
-cwes = ["CWE-200", "CWE-552"]
+cwes = ["CWE-200", "CWE-209", "CWE-552"]
 
 [verbete.pt]
 nome = "exposição de dados"
