@@ -709,6 +709,11 @@ def test_a_pagina_sem_a_barra_com_outro_codigo_reprova(
         pytest.param({}, id="nenhum"),
         pytest.param({"location": ""}, id="vazio"),
         pytest.param({"location": "/"}, id="inicial"),
+        # Um laço: o endereço sem a barra manda para ele mesmo.
+        pytest.param({"location": "/falhas"}, id="o-mesmo"),
+        pytest.param(
+            {"location": "https://falhaviva.ryanmorais.com.br/falhas"}, id="o-mesmo-inteiro"
+        ),
         pytest.param({"location": "/glossario/"}, id="outra-pagina"),
         pytest.param({"location": "//falhas/"}, id="outro-dominio"),
         pytest.param({"location": "https://exemplo.com/falhas/"}, id="outro-dominio-inteiro"),
