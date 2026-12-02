@@ -4,7 +4,7 @@ Orientação para o Claude Code (claude.ai/code) ao trabalhar neste repositório
 
 ## Visão geral
 
-O FalhaViva é um painel das vulnerabilidades (CVEs) que já estão sendo exploradas e atingem quem programa, em português e em inglês. O pacote `falhaviva/` cuida da coleta, da classificação e da explicação dos dados públicos e produz um modelo de dados independente da página; `falhaviva/paginas/` gera o site estático a partir dele, em português e em inglês. O projeto não escaneia sistemas de ninguém.
+O FalhaViva é um painel das vulnerabilidades (CVEs) que já estão sendo exploradas e atingem quem programa, em português e em inglês. O pacote `falhaviva/` cuida da coleta, da classificação e da explicação dos dados públicos e produz um modelo de dados independente da página; `falhaviva/paginas/` gera o site estático a partir dele, em português e em inglês. O workflow `publicar.yml` o põe no ar, na Cloudflare, duas vezes por dia e a cada mudança no que vai ao ar; `falhaviva/publicacao/` compara e confere o site no ar. O projeto não escaneia sistemas de ninguém.
 
 ## Comandos
 
