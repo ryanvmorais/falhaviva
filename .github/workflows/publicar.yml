@@ -157,7 +157,7 @@ jobs:
           SEM_COMPARACAO: ${{ inputs.sem-comparacao }}
         run: |
           if [[ "$SEM_COMPARACAO" == "true" ]]; then
-            echo "::warning title=Sem comparação::A comparação com o que está no ar foi pulada, a pedido."
+            echo "::warning title=Sem comparação::A comparação com o que está no ar foi pulada, a pedido de quem disparou a execução."
             exit 0
           fi
           uv run --no-sync python -m falhaviva comparar --site site

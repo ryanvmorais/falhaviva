@@ -16,7 +16,7 @@ name = "falhaviva"
 version = "0.0.0"
 description = "Painel de vulnerabilidades (CVEs) exploradas que atingem quem programa."
 readme = "README.md"
-# Aplicação que só roda no CI do próprio projeto: uma versão de Python, a estável mais nova.
+# Aplicação, não biblioteca: uma versão de Python só, a estável mais nova.
 requires-python = ">=3.15"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
