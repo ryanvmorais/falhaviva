@@ -24,7 +24,7 @@ Nenhuma etapa usa a rede ou o relógio. O que muda com a escolha de quem lê aco
 
 ## Desenho
 
-Escolhido em 2026-11-30, a 390 e a 1280 px, nos dois temas. Cada página é igual ao desenho, elemento por elemento, e é comparada com ele na etapa em que é escrita. Uma mudança de aparência entra primeiro no desenho.
+Escolhido em 2026-11-30, a 390 e a 1280 px, nos dois temas. As páginas foram escritas a partir dele, elemento por elemento, e esta seção guarda as decisões e os valores que ficaram. Uma mudança de aparência é proposta primeiro numa issue, com a decisão desta seção que ela muda.
 
 | Tela           | Decisão                                                         |
 | -------------- | --------------------------------------------------------------- |
