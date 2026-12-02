@@ -5,7 +5,11 @@
         "https://falhaviva.ryanmorais.com.br/",
         "https://falhaviva.ryanmorais.com.br/falhas/",
         "https://falhaviva.ryanmorais.com.br/glossario/",
-        "https://falhaviva.ryanmorais.com.br/falhas/CVE-2025-55182/"
+        "https://falhaviva.ryanmorais.com.br/falhas/CVE-2025-55182/",
+        "https://falhaviva.ryanmorais.com.br/en/",
+        "https://falhaviva.ryanmorais.com.br/en/flaws/",
+        "https://falhaviva.ryanmorais.com.br/en/glossary/",
+        "https://falhaviva.ryanmorais.com.br/en/flaws/CVE-2025-55182/"
       ],
       "numberOfRuns": 3,
       "settings": {
