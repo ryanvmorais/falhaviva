@@ -11,6 +11,9 @@ Textos do projeto (textos/*.toml, por tomllib) ─────────┤   
 Estáticos (CSS, JavaScript e fontes) ────────────────────────────►      │
                                                                         ▼
                                                            conferência ─► site/
+                                                                        │
+publicar.yml (duas vezes por dia e a cada push) ─► wrangler ─► Cloudflare ─► conferência no ar
+                                                                                  └─► Lighthouse CI
 
 Código (falhaviva/ + tests/)
   └─► portão local (.githooks/pre-commit): ruff · black · mypy · pytest · node --test
@@ -167,6 +170,40 @@ A medição de visitas, opcional: só existe com o identificador no ambiente, e 
 
 ---
 
+## Publicação
+
+### Cloudflare Workers Static Assets
+
+A hospedagem: serve a pasta gerada no domínio do projeto, com os cabeçalhos do `_headers`, sem código no servidor e sem registro de acesso.
+
+**Por que esta:** aceita os cabeçalhos que o site precisa, como a política de segurança de conteúdo, que o GitHub Pages não deixa definir, e cabe no plano gratuito (RNF-04 da spec 004). A hospedagem guarda as versões anteriores, e voltar a uma delas não pede uma publicação nova.
+
+**Estudar:** o arquivo `_headers`, o `.assetsignore`, domínio próprio de um Worker e versões contra implantações.
+
+**Docs:** <https://developers.cloudflare.com/workers/static-assets/>
+
+### wrangler
+
+A ferramenta de linha de comando da Cloudflare que envia a pasta. Fica em `hospedagem/`, com versão exata, lock próprio e instalação sem script, e só o passo que envia recebe a credencial.
+
+**Por que este:** a API de envio tem sessões e lotes, e seria código a manter; a Action oficial instala o wrangler por conta própria, fora do lock (ADR-3 da spec 004).
+
+**Estudar:** `wrangler deploy`, `wrangler rollback`, `npm ci --ignore-scripts` e o `.npmrc` com espera mínima.
+
+**Docs:** <https://developers.cloudflare.com/workers/wrangler/>
+
+### Lighthouse CI
+
+Mede o endereço real depois de cada publicação, no celular e no computador, três vezes por página, e guarda o relatório na execução.
+
+**Por que este:** mede o que o leitor recebe, com os cabeçalhos da hospedagem, e reprova a execução quando um limite cai; o PageSpeed Insights mede o mesmo endereço, mas só dá a nota, sem portão. Reprova só o que é estável, como acessibilidade, deslocamento e erros de console; a nota de desempenho, que varia com a máquina, é aviso (ADR-8 da spec 004).
+
+**Estudar:** `assert` com `minScore` e `maxNumericValue`, `aggregationMethod` e o que cada categoria mede.
+
+**Docs:** <https://github.com/GoogleChrome/lighthouse-ci>
+
+---
+
 ## Qualidade
 
 ### ruff e black
@@ -235,7 +272,7 @@ O CodeQL analisa o código e os workflows; o dependency-review barra a dependên
 
 ### Dependabot
 
-Propõe atualizações semanais de `uv` e de Actions, com 7 dias de espera e agrupadas por minor e patch.
+Propõe atualizações semanais de `uv` e de Actions e mensais do wrangler, em `hospedagem/`, com 7 dias de espera e agrupadas por minor e patch.
 
 **Por que este:** já vem no GitHub e entende o `uv.lock`.
 

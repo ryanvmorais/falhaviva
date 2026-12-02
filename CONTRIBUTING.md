@@ -132,6 +132,7 @@ Uma chave a mais, uma a menos ou um campo diferente entre os idiomas faz o coman
 - texto que vem de fora (título de PR, nome de branch, corpo de issue) chega ao `run:` por variável de ambiente, nunca por `${{ }}` direto no comando;
 - runner com versão fixa (`ubuntu-26.04`), nunca `ubuntu-latest`;
 - todo `setup-uv` com `version: latest-known`, para o uv ser uma versão que a Action fixada já conhece; `tests/test_workflows.py` confere;
+- no `publicar.yml`, a credencial da hospedagem só existe no passo que envia; o portão repete o job `Qualidade` do CI, passo a passo; e os caminhos do filtro de `push` são os mesmos do passo que confere a ponta da `main`: `tests/test_workflows.py` confere os três, e o [docs/publicacao.md](docs/publicacao.md) explica cada passo;
 - o job do [zizmor](https://docs.zizmor.sh/) no CI passa sem achado.
 
 ## Relatando problemas de segurança
