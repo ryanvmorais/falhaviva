@@ -74,6 +74,7 @@ tests/                        pacote, paridade dos READMEs, o que os workflows p
   js/                         testes dos núcleos em JavaScript, do `node --test`
 specs/                        convenções e specs (requirements, design, tasks)
 docs/
+  imagens/                    capa, GIF e página inteira dos READMEs (PT e EN) e a imagem social
   publicacao.md               o que dispara a publicação, o que ela confere e como voltar atrás
   referencia/arquitetura.md   este mapa
   stack.md                    o que cada ferramenta faz e por que está aqui
