@@ -2,9 +2,9 @@
 Conferência do site publicado: o que está no ar é o que foi gerado?
 
 Cada endereço é pedido ao domínio real e comparado com o arquivo da pasta, byte a byte. Um envio
-leva um tempo para chegar a todo lugar: um corpo diferente pode ser o da versão anterior, e é pedido
-de novo até um prazo, que é um só para a conferência inteira. O que não é questão de tempo reprova
-na primeira vez.
+leva um tempo para chegar a todo lugar: um corpo diferente pode ser o da versão anterior, e um 404
+pode ser uma página nova que ainda não chegou; os dois são pedidos de novo até um prazo, que é um só
+para a conferência inteira. O que não é questão de tempo reprova na primeira vez.
 
 Nenhuma mensagem repete o corpo nem um cabeçalho recebido.
 """
@@ -48,6 +48,11 @@ _INTERVALO_DA_PROPAGACAO = 10.0
 # A partir deste código, quem respondeu foi a borda, que ainda não achou o site. Num domínio novo,
 # ela o acha num pedido e no seguinte não, por cerca de um minuto.
 _PRIMEIRO_ERRO_DO_SERVIDOR = 500
+
+# Onde se espera outra resposta, o site gerado tem o endereço: um 404 é uma página nova que ainda
+# não chegou à borda que atendeu. Na primeira publicação com o inglês, uma falha em inglês respondeu
+# 404 depois de a inicial em inglês já responder.
+_AINDA_NAO_CHEGOU = HTTPStatus.NOT_FOUND
 
 # As respostas que só mandam a outro endereço, sem trocar o método.
 _PARA_O_CANONICO = (HTTPStatus.TEMPORARY_REDIRECT, HTTPStatus.PERMANENT_REDIRECT)
@@ -152,7 +157,7 @@ def _julgar_codigo(status: int, *aceitos: HTTPStatus) -> _Julgamento:
     codigos = " ou ".join(str(int(aceito)) for aceito in aceitos)
     return _Julgamento(
         (f"a resposta foi {status}, e não {codigos}",),
-        repete=status >= _PRIMEIRO_ERRO_DO_SERVIDOR,
+        repete=status >= _PRIMEIRO_ERRO_DO_SERVIDOR or status == _AINDA_NAO_CHEGOU,
     )
 
 
