@@ -1,6 +1,6 @@
 ---
 feature: Site em inglês, com o glossário, as marcas de idioma e a medição
-status: em andamento
+status: concluído
 date: 2026-12-02
 related:
   - 002-explicacoes/requirements.md
@@ -53,6 +53,6 @@ A etapa 1 é um pull request só de teste, e não muda o site. As etapas 2 e 3 v
 
 ## Etapa 4 — Inglês no ar e fechamento
 
-- [ ] `.github/workflows/publicar.yml`, na primeira publicação com o inglês: a comparação sem perda, a conferência no ar verde nos dois idiomas e a medição das oito páginas dentro dos limites, anotadas nas notas de implementação. — RF-04, RF-05, RF-06
-- [ ] Notas de implementação e desvios no `design.md`; `specs/README.md` e os três arquivos com o status final. — RF-07
-- [ ] Portão de qualidade e zizmor.
+- [x] `.github/workflows/publicar.yml`, na primeira publicação com o inglês: a comparação sem perda, a conferência no ar verde nos dois idiomas e a medição das oito páginas dentro dos limites, anotadas nas notas de implementação. — RF-04, RF-05, RF-06
+- [x] Notas de implementação e desvios no `design.md`; `specs/README.md` e os três arquivos com o status final. — RF-07
+- [x] Portão de qualidade e zizmor: 3.702 testes do pytest e 151 do `node --test`, todos passando; zizmor sem achado.

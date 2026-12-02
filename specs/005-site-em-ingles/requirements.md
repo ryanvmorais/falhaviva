@@ -1,6 +1,6 @@
 ---
 feature: Site em inglês, com o glossário, as marcas de idioma e a medição
-status: em andamento
+status: concluído
 date: 2026-12-02
 related:
   - 002-explicacoes/requirements.md

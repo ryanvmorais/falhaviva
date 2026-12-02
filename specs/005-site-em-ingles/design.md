@@ -1,6 +1,6 @@
 ---
 feature: Site em inglês, com o glossário, as marcas de idioma e a medição
-status: em andamento
+status: concluído
 date: 2026-12-02
 related:
   - 002-explicacoes/requirements.md
@@ -119,9 +119,14 @@ Os testes das marcas de idioma, do mapa do site, do RSS e da conferência no ar 
 
 A conferência com os textos reais, fora da suíte, gera o site de um modelo coletado com os textos novos, antes do merge, e lê os 41 verbetes nas páginas em inglês, um a um, contra o português.
 
+## Desvios
+
+Nenhum. A conferência no ar passou a pedir de novo o 404 de uma página nova, que a primeira publicação com o inglês mostrou: é o desvio 23 da spec 004, dona da conferência.
+
 ## Notas de implementação
 
 - **Etapa 1 (RF-03):** o teste busca, em cada página em inglês, 17 textos do modelo de teste (os dos verbetes e os resumos) e os pedaços dos textos da interface; o controle acha os 17 e mais de 60 pedaços nas páginas em português, e uma ligação marcada como português em cada uma das 13 páginas em inglês. Visto falhando três vezes: com o glossário em inglês usando o texto em português, com a interface em português nas páginas em inglês e com a ligação sem a marca de idioma.
 - **Etapa 2 (RF-01, RF-02):** os 41 `[verbete.en]` foram escritos à parte e inseridos depois de cada `[verbete.pt]`, sem tocar no português (246 linhas acrescentadas, nenhuma removida). O controle positivo do teste do glossário real conta os `[[verbete]]` do arquivo, em vez de fixar 41, para não mudar a cada verbete novo. Visto falhando duas vezes: sem o `[verbete.en]` de dois verbetes, a falha mostra os dois códigos; com a conferência olhando o `pt`, o glossário montado à mão sai sem nenhum apontado.
 - **Etapa 2 (RF-03, RNF-01, RNF-03):** a coleta de 02/12/2026 (catálogo de 30/11/2026, 346 itens, 100 que atingem quem programa) saiu sem nenhum verbete que falta, e o site gerado dela tem 104 páginas em cada idioma, 226 arquivos, o maior com 120 KB, e é gerado em 1,3 a 1,8 s. Em navegador, seis páginas em inglês (as cinco da tarefa e mais uma falha com os nomes mais longos) a 390 e a 1280 px, nos dois temas, com o banner aberto e fechado, 48 combinações: nenhuma rolagem horizontal, nenhum texto cortado ou fora da tela, nenhuma violação do axe e nenhum erro no console. Os nomes mais longos quebram em duas linhas no glossário a 390 px. Os 41 verbetes aparecem em `/en/glossary/` com os quatro textos, e nenhum nome em português.
 - **Etapa 3 (RF-06):** o teste das páginas medidas foi visto falhando antes da mudança das configurações e de novo sem `/en/glossary/` no `celular.json`; nas duas vezes, o teste das páginas em português continuou passando.
+- **Etapa 4 (RF-04, RF-05, RF-06):** a primeira publicação com o inglês, a do merge das etapas 2 e 3 (02/12/2026), enviou 211 arquivos, e a comparação não achou perda: 100 páginas de falha no ar, nenhuma a menos. A conferência no ar reprovou 1 das 31 verificações: uma falha em inglês, página nova, respondeu 404 depois de a inicial em inglês já responder, e um minuto depois respondia 200. A publicação seguinte, com a correção, passou inteira: o mapa no ar já tinha as 200 páginas de falha dos dois idiomas, nenhuma deixou de existir, e as 31 verificações saíram certas, uma delas na segunda tentativa. A medição das oito páginas, três vezes por página e aparelho: desempenho, acessibilidade, boas práticas e SEO em 1 nas 48, deslocamento 0, e a maior página com 117.653 bytes (a lista em inglês, no celular); a do celular levou 9 min 30 s, e a do computador, 5 min. No ar, o mapa do site tem 206 endereços, 103 em inglês; as páginas indexáveis apontam a canônica, `pt-BR`, `en` e `x-default`; o RSS em inglês leva às falhas em inglês; e a página de erro em inglês tem `noindex` e nenhuma alternativa.
