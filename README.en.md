@@ -119,7 +119,7 @@ uv run pytest --cov
 node --test "tests/js/*.test.js"
 ```
 
-Each technology in the stack, and why it was chosen, is in [docs/stack.md](docs/stack.md). Anything non-trivial is specified in [specs/](specs/) before it is built. The code and the documentation are in Portuguese.
+Each technology in the stack, and why it was chosen, is in [docs/stack.md](docs/stack.md). Every new feature is specified in [specs/](specs/) before it is built. The code and the documentation are in Portuguese.
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability in FalhaViva itself, use the private channel described in [SECURITY.md](SECURITY.md), never a public issue.
 
