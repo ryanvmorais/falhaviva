@@ -42,7 +42,8 @@ def test_aceita_a_forma_oficial(texto: str) -> None:
         "",
         "cve-2021-44228",
         "GHSA-jfh8-c2jp-5v3q",
-        "CVE-21-44228",
+        # Um dígito além de cada ponta do ano.
+        "CVE-202-44228",
         "CVE-20211-44228",
         # Um dígito além de cada ponta da sequência.
         "CVE-2021-123",

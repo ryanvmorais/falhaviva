@@ -235,6 +235,17 @@ def test_a_resposta_que_nao_adianta_repetir(
     assert relogio.esperas == []
 
 
+@pytest.mark.parametrize("status", [400, 401, 404, 422])
+def test_so_o_403_e_o_429_leem_a_espera_e_a_cota(
+    status: int, cliente: Cliente, servidor: Servidor, relogio: Relogio
+) -> None:
+    """A espera pedida e a cota esgotada, que mudam o 403 e o 429, não mudam outra resposta."""
+    servidor.repetir(resposta(status=status, Retry_After="1", X_RateLimit_Remaining="0"))
+    assert _falha(cliente) == f"avisos do GHSA: {_CVE}: a resposta foi {status}"
+    assert len(servidor.pedidos) == 1
+    assert relogio.esperas == []
+
+
 def test_a_falha_do_catalogo_diz_a_etapa(cliente: Cliente, servidor: Servidor) -> None:
     servidor.roteirizar(resposta(status=404))
     with pytest.raises(ErroDeColeta, match=r"^catálogo KEV: a resposta foi 404$"):
