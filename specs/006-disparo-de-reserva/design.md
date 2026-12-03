@@ -1,6 +1,6 @@
 ---
 feature: Disparo de reserva da publicação, de fora do agendador do GitHub
-status: aprovado
+status: em andamento
 date: 2026-12-03
 related:
   - 004-publicacao-agendada/requirements.md
@@ -207,3 +207,18 @@ Os motivos são fixos:
 - **No ar:** depois da primeira publicação com o passo, o Worker existe sem endereço, o relógio está registrado e uma conferência escreve "em dia".
 
 A lista acima é a do RF-11. Nenhum teste usa a rede nem espera: o prazo é um dublê que rejeita na hora. Cada guarda é vista falhando: quebra-se a linha, roda-se o teste, desfaz-se.
+
+## Desvios
+
+1. **Página sem `</head>` (RF-04):** a página que termina sem `</head>`, ou que vem sem corpo, falha com o motivo da marca ausente. O design só previa o teto, que continua com o motivo dele, também quando o `</head>` passa do teto por um byte e a página acaba ali.
+2. **Pedido que não volta (RF-04, RNF-04):** o prazo vencido e a conexão que falha dão o mesmo motivo, "não respondeu no prazo". O que distinguiria um do outro é a mensagem da exceção, que o motivo fixo não leva.
+3. **Execução criada depois do relógio (RF-03):** com os relógios da hospedagem e do GitHub em desacordo, uma execução criada "no futuro" conta como criada agora: o pedido é dispensado, e a linha diz "há 0 h 0 min".
+4. **Inventário dos testes dos scripts (RF-11):** `test_workflows.py` muda já na etapa 1, e não só na 3: a lista dos arquivos de `tests/js/` que o CI e o hook rodam ganha `reserva.test.js`.
+5. **Pull requests (RF-08):** as etapas 1 e 2 vão em pull requests separados, e não num só, como as tarefas previam. Nenhuma das duas põe o disparo no ar, e a 1, só com código e teste, fica num diff menor. O merge de cada uma dispara uma publicação comum, porque a pasta `hospedagem/` está no filtro do `push`.
+
+## Notas de implementação
+
+- **API do GitHub (conferida em 03/12/2026):** a versão fixa é a `2026-03-10`, a mais nova das duas que a documentação dá como suportadas, sem fim de suporte marcado; a `2022-11-28` vai até 10/03/2028. Nela, o pedido de publicação sempre responde 200, com a execução criada; o 204 era o da versão anterior e continua aceito. A documentação exige o `User-Agent`, mas não declara a ordem da lista de execuções. Lida com essa versão no mesmo dia, ela veio da mais nova para a mais antiga, pelo `created_at`, e é nisso que o `per_page=1` se apoia.
+- **Constantes:** os três endereços derivam de `SITE`, `REPOSITORIO` e `WORKFLOW`, as três constantes que um fork troca. Os motivos saem sem as crases desta página, que eram formatação.
+- **Contrato com a página:** o pytest lê os dois padrões de `decisao.js` como expressões regulares do Python, com `re.ASCII`; as duas linguagens leem `[^"]*` e `\d` do mesmo jeito. A descrição de fonte com o texto da marca chega à página escapada (`&quot;`), e nem a página inteira teria uma segunda marca: a leitura só do `<head>` fica como a segunda guarda, como o ADR-2 decidiu.
+- **Etapa 1:** 50 sabotagens em `decisao.js` e em `moldura.py`; 49 vistas falhando e 1 equivalente, a âncora `^` da forma da execução, que a volta pelo `toISOString` já exige. Três passaram na primeira rodada, e os testes ganharam casos: o `<head>` que passa do teto por um byte e acaba ali, a lista imitada por um objeto com `length`, e o workflow conferido pelo arquivo que o disparo nomeia. Todo teste novo falhou em pelo menos uma. O inventário de `test_workflows.py` falhou antes de ganhar o arquivo novo.
