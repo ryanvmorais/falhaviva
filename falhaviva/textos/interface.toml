@@ -227,9 +227,9 @@ en = "Pick what you use"
 pt = "Limpar"
 en = "Clear"
 
-[inicio.dados]
-pt = "Dados de {data}"
-en = "Data from {data}"
+[inicio.conferido]
+pt = "Conferido em {data}"
+en = "Checked on {data}"
 
 # Abreviação de semana, no alto da coluna com a contagem dela.
 [inicio.coluna]
@@ -667,6 +667,10 @@ en = "Affected packages"
 [rodape.versao]
 pt = "Versão dos dados"
 en = "Data version"
+
+[rodape.conferencia]
+pt = "Última conferência"
+en = "Last checked"
 
 [rodape.vinculo]
 pt = "Vínculo"

@@ -11,7 +11,8 @@ from falhaviva.modelo import Item, Modelo
 from falhaviva.paginas.calendario import (
     Semana,
     data_curta,
-    data_por_extenso,
+    data_em_utc,
+    dia_e_mes,
     semana_de,
     semana_de_referencia,
     semana_por_extenso,
@@ -158,12 +159,14 @@ def _registro(modelo: Modelo, site: Site, semana: Semana, interface: Interface) 
     sem_dados = "" if legenda is None else f" {no_comeco(legenda)}."
     nota = interface.texto("inicio.nota", semana=semana_por_extenso(semana, idioma))
     nome = interface.texto("registro.nome", semanas=SEMANAS)
+    # Sem o ano: com ele, a linha empurra o botão para baixo do título numa tela de 360 px.
+    coleta = dia_e_mes(data_em_utc(site.coletado_em), idioma)
     return html(
         t'<section class="tambor" aria-label="{nome}"><div class="coluna">'
         t'<div class="topo-do-tambor"><div>'
         t'<h2><span class="so-com-script">{interface.texto("inicio.marque")}</span>'
         t'<span class="so-sem-script">{nome}</span></h2>'
-        t"<p>{interface.texto('inicio.dados', data=data_por_extenso(site.dados_de, idioma))}</p>"
+        t"<p>{interface.texto('inicio.conferido', data=coleta)}</p>"
         t'</div><button class="limpar so-com-script" type="button" data-limpar>'
         t"{interface.texto('inicio.limpar')}</button></div>"
         t'<div class="eixo" aria-hidden="true"><span></span>{eixo_dos_meses(semana, idioma)}'
