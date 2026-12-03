@@ -1,4 +1,4 @@
-# <img align="bottom" alt="Logotipo do FalhaViva: um tremor no registro" src="docs/imagens/falhaviva-exploited-cve-dashboard-logo.svg" width="29"> FalhaViva
+# <img align="absmiddle" alt="Logotipo do FalhaViva: um tremor no registro" src="docs/imagens/falhaviva-exploited-cve-dashboard-logo.svg" width="30"> FalhaViva
 
 **Português (Brasil)** · [English](README.en.md)
 
