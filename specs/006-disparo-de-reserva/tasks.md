@@ -42,13 +42,13 @@ As etapas 1 e 2 vão num pull request só: código e teste, sem nada do disparo 
 
 ## Etapa 2 — O Worker
 
-- [ ] `hospedagem/reserva/reserva.js`: só o tratador `scheduled`: chama `conferir` com `Date.now`, o `fetch` da plataforma e `env.TOKEN_DO_DISPARO`, escreve a linha, lança de novo a `Falha` e troca qualquer outra exceção por "erro inesperado". — RF-05, RF-06, RF-07
-- [ ] `hospedagem/reserva/wrangler.json`: o nome, a entrada, a data de compatibilidade do site, o relógio `47 * * * *`, o registro ligado, `workers_dev` e `preview_urls` desligados, e nenhuma rota, arquivo, variável nem ligação. — RF-01, RF-06, RNF-05, ADR-1
-- [ ] `tests/js/reserva.test.js`: a entrada, com `fetch` e `console` trocados: a linha de cada resultado, a `Falha` lançada de novo, e a exceção qualquer que vira "erro inesperado" sem a mensagem original. — RF-05, RF-07, RF-11
-- [ ] `tests/test_reserva.py`: a configuração do disparo igual à esperada, campo a campo, com a data de compatibilidade do site; `TOKEN_DO_DISPARO` em nenhum workflow, e em `reserva.js` como controle; `reserva.js` sem tratador `fetch`. — RF-05, RF-06, RF-11, RNF-05
-- [ ] `hospedagem/`, na máquina: `npm ci --ignore-scripts` e `npx wrangler deploy --dry-run --config reserva/wrangler.json` empacotam os dois arquivos sem credencial; o tamanho do pacote vai para as notas de implementação. — RF-08, RNF-01, ADR-6
-- [ ] Ensaio com a rede de verdade, uma vez, na máquina: `conferir` com o relógio 14 horas adiantado e um token criado conforme o RF-05 pede a publicação, o GitHub a aceita e a execução aparece pelo gatilho manual; repetida em seguida, é dispensada. Anotado nas notas de implementação. — RF-02, RF-03, RF-05, ADR-4
-- [ ] Portão de qualidade.
+- [x] `hospedagem/reserva/reserva.js`: só o tratador `scheduled`: chama `conferir` com `Date.now`, o `fetch` da plataforma e `env.TOKEN_DO_DISPARO`, escreve a linha, lança de novo a `Falha` e troca qualquer outra exceção por "erro inesperado". — RF-05, RF-06, RF-07
+- [x] `hospedagem/reserva/wrangler.json`: o nome, a entrada, a data de compatibilidade do site, o relógio `47 * * * *`, o registro ligado, `workers_dev` e `preview_urls` desligados, e nenhuma rota, arquivo, variável nem ligação. — RF-01, RF-06, RNF-05, ADR-1
+- [x] `tests/js/reserva.test.js`: a entrada, com `fetch` e `console` trocados: a linha de cada resultado, a `Falha` lançada de novo, e a exceção qualquer que vira "erro inesperado" sem a mensagem original. — RF-05, RF-07, RF-11
+- [x] `tests/test_reserva.py`: a configuração do disparo igual à esperada, campo a campo, com a data de compatibilidade do site; `TOKEN_DO_DISPARO` em nenhum workflow, e em `reserva.js` como controle; `reserva.js` sem tratador `fetch`. — RF-05, RF-06, RF-11, RNF-05 — o tratador ficou no `node --test` (desvio 7).
+- [x] `hospedagem/`, na máquina: `npm ci --ignore-scripts` e `npx wrangler deploy --dry-run --config reserva/wrangler.json` empacotam os dois arquivos sem credencial; o tamanho do pacote vai para as notas de implementação. — RF-08, RNF-01, ADR-6
+- [x] Ensaio com a rede de verdade, uma vez, na máquina: `conferir` com o relógio 14 horas adiantado e um token criado conforme o RF-05 pede a publicação, o GitHub a aceita e a execução aparece pelo gatilho manual; repetida em seguida, é dispensada. Anotado nas notas de implementação. — RF-02, RF-03, RF-05, ADR-4
+- [x] Portão de qualidade. — 3725 passed, cobertura de 100%; 226 no `node --test`; ruff, black e mypy verdes.
 
 ## Etapa 3 — O envio e a documentação
 

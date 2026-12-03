@@ -1,16 +1,19 @@
 """
-Testes do disparo de reserva que o pytest alcança: o contrato com a página e as saídas.
+Testes do disparo de reserva que o pytest alcança: o contrato com a página, as saídas e o Worker.
 
-A decisão tem os testes do ``node --test``, em ``tests/js/reserva.test.js``. Aqui, os dois padrões
-de ``decisao.js`` são lidos do próprio arquivo e aplicados à página inicial que o pacote gera: mudar
-a marca na página sem mudar a leitura do disparo reprova. O site, o repositório e o workflow do
-disparo são os que o resto do projeto usa.
+A decisão e a entrada têm os testes do ``node --test``, em ``tests/js/reserva.test.js``. Aqui, os
+dois padrões de ``decisao.js`` são lidos do próprio arquivo e aplicados à página inicial que o
+pacote gera: mudar a marca na página sem mudar a leitura do disparo reprova. O site, o repositório e
+o workflow do disparo são os que o resto do projeto usa; a configuração do Worker só tem o relógio,
+e o segredo dele não aparece em workflow nenhum.
 Isolamento: os arquivos são lidos como texto; nada é executado nem fala com a rede.
 """
 
+import json
 import re
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -27,8 +30,12 @@ from tests.paginas import SITE, montar_modelo
 # ---------------------------------------------------------------------------
 
 _RAIZ = Path(__file__).resolve().parents[1]
-_DECISAO = (_RAIZ / "hospedagem" / "reserva" / "decisao.js").read_text(encoding="utf-8")
+_HOSPEDAGEM = _RAIZ / "hospedagem"
+_DECISAO = (_HOSPEDAGEM / "reserva" / "decisao.js").read_text(encoding="utf-8")
 _WORKFLOWS = _RAIZ / ".github" / "workflows"
+
+# O nome do segredo, próprio do disparo: nenhum workflow o cita.
+_SEGREDO = "TOKEN_DO_DISPARO"
 
 # O teto de ``decisao.js``, que o teste do ``node --test`` confere.
 _TETO_DO_HEAD = 64 * 1024
@@ -166,3 +173,58 @@ def test_o_workflow_do_disparo_e_o_que_publica_na_origem() -> None:
     assert re.search(r"^  workflow_dispatch:", texto, re.MULTILINE)
     assert len(repositorios) >= 2
     assert set(repositorios) == {_constante("REPOSITORIO")}
+
+
+# ---------------------------------------------------------------------------
+# O Worker
+# ---------------------------------------------------------------------------
+
+
+def _config(arquivo: Path) -> dict[str, Any]:
+    """
+    Lê uma configuração do wrangler.
+
+    Args:
+        arquivo (Path): O arquivo JSON.
+
+    Returns:
+        dict[str, Any]: As chaves e os valores.
+    """
+    config = json.loads(arquivo.read_text(encoding="utf-8"))
+    assert isinstance(config, dict)
+    return config
+
+
+def test_o_worker_do_disparo_so_tem_o_relogio() -> None:
+    config = _config(_HOSPEDAGEM / "reserva" / "wrangler.json")
+
+    # Sem rota, arquivos, variáveis nem ligações: só o relógio, e o registro ligado.
+    assert config == {
+        "$schema": "../node_modules/wrangler/config-schema.json",
+        "name": "falhaviva-reserva",
+        "main": "reserva.js",
+        "compatibility_date": _config(_HOSPEDAGEM / "wrangler.json")["compatibility_date"],
+        "workers_dev": False,
+        "preview_urls": False,
+        "triggers": {"crons": ["47 * * * *"]},
+        "observability": {"enabled": True},
+        "send_metrics": False,
+    }
+    assert (_HOSPEDAGEM / "reserva" / config["main"]).is_file()
+
+
+def test_os_arquivos_do_disparo_sao_modulos_para_o_node() -> None:
+    # Sem o tipo, o Node lê ``decisao.js`` como CommonJS, falha, lê de novo e avisa no log.
+    pacote = _config(_HOSPEDAGEM / "package.json")
+    assert pacote["type"] == "module"
+    assert "import " in (_HOSPEDAGEM / "reserva" / "reserva.js").read_text(encoding="utf-8")
+
+
+def test_o_segredo_do_disparo_nao_esta_em_workflow_nenhum() -> None:
+    workflows = sorted(_WORKFLOWS.glob("*.yml"))
+    entrada = (_HOSPEDAGEM / "reserva" / "reserva.js").read_text(encoding="utf-8")
+
+    # Controle: o nome procurado é o que a entrada lê, e há workflows onde procurar.
+    assert f"ambiente.{_SEGREDO}" in entrada
+    assert len(workflows) >= 3
+    assert [x.name for x in workflows if _SEGREDO in x.read_text(encoding="utf-8")] == []
