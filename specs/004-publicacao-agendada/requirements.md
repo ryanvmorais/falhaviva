@@ -1,6 +1,6 @@
 ---
 feature: Publicação agendada, com cabeçalhos, conferência no ar e aviso de dado velho
-status: em andamento
+status: concluído
 date: 2026-12-01
 related:
   - 001-coleta-e-classificacao/requirements.md

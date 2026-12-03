@@ -1,6 +1,6 @@
 ---
 feature: Publicação agendada, com cabeçalhos, conferência no ar e aviso de dado velho
-status: em andamento
+status: concluído
 date: 2026-12-01
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -317,3 +317,6 @@ Cada guarda é vista falhando: quebra-se a linha, roda-se o teste, desfaz-se.
 - **Página que ainda não chegou:** duas sabotagens, vistas falhando. Com a regra anterior, só o erro do servidor pedido de novo, falham os 30 casos novos ou mudados; com todo código a partir de 400 pedido de novo, falham 63 casos do 410, do 499 e dos endereços que esperam 404.
 - **Medição no ar:** Lighthouse 13.6.0 no runner, três vezes por página e aparelho: desempenho, acessibilidade, boas práticas e SEO em 1 nas 24, deslocamento 0, e a maior página com 116.836 bytes. O limite do peso, só de aviso, desceu de 512.000 para 204.800 bytes.
 - **Navegador no ar:** as quatro páginas e a de erro, a 390 e a 1280 px e nos dois temas, sem violação da política, sem nada do axe, sem rolagem para o lado e sem nenhum pedido para fora nem cookie antes da resposta. A recusa grava só o `cookies-accepted`, no domínio-pai, e outro site do mesmo domínio o lê; nada sai para fora. Depois do aceite, saem só o `gtag.js` e a coleta, com anúncio negado, e a política não barra nenhum dos dois.
+- **Publicação sem a comparação (02/12/2026):** com o erro do servidor pedido de novo, passou inteira, com as 24 verificações certas. Do começo ao fim, com a medição, levou cinco minutos. A segunda medição no ar repetiu a primeira: as quatro notas em 1 e deslocamento 0 nas 24 medições, e a maior página com 115 KiB.
+- **Volta atrás pelo painel (02/12/2026):** a reversão para a versão anterior, como descreve `docs/publicacao.md`, chegou ao endereço real antes da primeira visita, que já trazia o momento da coleta anterior, com as páginas em 200. A promoção da versão nova de volta apareceu em menos de 10 segundos.
+- **Execuções agendadas (03/12/2026):** o agendamento entrou na `main` em 01/12, às 21h03 UTC. Das três janelas seguintes, o agendador do GitHub não iniciou as duas de 02/12, a segunda durante um incidente do GitHub Actions (das 16h26 às 20h51 UTC), e iniciou a das 8h17 UTC de 03/12 às 10h20, com 2 horas e 3 minutos de atraso. Essa execução passou inteira: 202 páginas de falha no mapa no ar, nenhuma a menos, as 31 verificações certas e a medição nos dois aparelhos, em 7 minutos e 42 segundos do começo ao fim.
