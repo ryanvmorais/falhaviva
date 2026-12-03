@@ -1,10 +1,11 @@
 /**
- * @file Testes do disparo de reserva: a decisão, os pedidos e as recusas.
+ * @file Testes do disparo de reserva: a decisão, os pedidos, as recusas e a entrada do Worker.
  *
  * O relógio é um número fixo, e a rede é um dublê que guarda cada pedido e devolve respostas
  * montadas, em ordem; um pedido a mais reprova. Toda resposta traz um texto marcado no corpo e num
  * cabeçalho, e o token é um valor marcado: nenhum dos três pode chegar a uma mensagem. O prazo é
- * uma rejeição imediata. Nada usa a rede nem espera.
+ * uma rejeição imediata. Na entrada, o `fetch`, o `Date.now` e o `console` do global são trocados
+ * pelos mesmos dublês, só durante cada teste. Nada usa a rede nem espera.
  */
 
 // @ts-check
@@ -25,6 +26,7 @@ import {
   TETO_DA_LISTA,
   TETO_DO_HEAD,
 } from "../../hospedagem/reserva/decisao.js";
+import trabalhador from "../../hospedagem/reserva/reserva.js";
 
 const MINUTO = 60 * 1000;
 const HORA = 60 * MINUTO;
@@ -672,5 +674,119 @@ describe("recusas do GitHub", () => {
     const ultima = execucao("completed", criada);
     const { conferencia } = await rodar(VELHA, [pagina(), lista(ultima), aceito()]);
     assert.equal((await conferencia).resultado, "pedida");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// ENTRADA
+// O tratador do relógio, com o global trocado: cada resultado escreve uma linha, e uma falha é
+// escrita como erro e lançada de novo.
+// ---------------------------------------------------------------------------
+
+/**
+ * Roda o tratador do relógio com a rede, o relógio e o registro trocados.
+ *
+ * @param {import("node:test").TestContext} t - O contexto do teste, que desfaz as trocas no fim.
+ * @param {number | (() => number)} agora - O relógio, ou o que o `Date.now` faz no lugar dele.
+ * @param {Resposta[]} respostas - As respostas, na ordem dos pedidos.
+ * @param {Record<string, unknown>} [ambiente] - Os segredos do Worker.
+ * @returns {Promise<{ invocacao: Promise<void>, pedidos: Pedido[], registro: unknown[][],
+ *   erros: unknown[][] }>} A invocação, os pedidos e as linhas escritas, por saída.
+ */
+const disparar = async (t, agora, respostas, ambiente = { TOKEN_DO_DISPARO: TOKEN }) => {
+  const { buscar, pedidos } = rede(...respostas);
+  t.mock.method(globalThis, "fetch", buscar);
+  t.mock.method(Date, "now", typeof agora === "function" ? agora : () => agora);
+  const log = t.mock.method(console, "log", () => undefined);
+  const error = t.mock.method(console, "error", () => undefined);
+  const invocacao = trabalhador.scheduled({ cron: "47 * * * *" }, ambiente);
+  await invocacao.catch(() => undefined);
+  return {
+    invocacao,
+    pedidos,
+    registro: log.mock.calls.map((chamada) => chamada.arguments),
+    erros: error.mock.calls.map((chamada) => chamada.arguments),
+  };
+};
+
+describe("entrada", () => {
+  it("só o tratador do relógio: nenhum pedido roda a conferência", () => {
+    assert.deepEqual(Object.keys(trabalhador), ["scheduled"]);
+  });
+
+  it("em dia: a linha no registro, sem consultar o GitHub", async (t) => {
+    const { invocacao, pedidos, registro, erros } = await disparar(t, NO_LIMITE, [pagina()]);
+    assert.equal(await invocacao, undefined);
+    assert.deepEqual(registro, [[`em dia: coleta de ${COLETADO_EM}, com 13 h 0 min`]]);
+    assert.deepEqual(erros, []);
+    assert.deepEqual(
+      pedidos.map((pedido) => pedido.endereco),
+      [PAGINA],
+    );
+  });
+
+  it("pedida: o segredo do Worker vai nos pedidos ao GitHub", async (t) => {
+    const respostas = [pagina(), lista(), aceito()];
+    const { invocacao, pedidos, registro, erros } = await disparar(t, VELHA, respostas);
+    assert.equal(await invocacao, undefined);
+    assert.deepEqual(registro, [[`publicação pedida: coleta de ${COLETADO_EM}, com 13 h 0 min`]]);
+    assert.deepEqual(erros, []);
+    assert.deepEqual(
+      pedidos.map((pedido) => pedido.opcoes.headers),
+      [undefined, AO_GITHUB, { ...AO_GITHUB, "Content-Type": "application/json" }],
+    );
+  });
+
+  it("dispensada, com a publicação em andamento", async (t) => {
+    const respostas = [pagina(), lista(execucao("in_progress", VELHA - HORA))];
+    const { invocacao, registro, erros } = await disparar(t, VELHA, respostas);
+    assert.equal(await invocacao, undefined);
+    assert.deepEqual(registro, [
+      [
+        `pedido dispensado: coleta de ${COLETADO_EM}, com 13 h 0 min; ` +
+          "publicação na fila ou em andamento",
+      ],
+    ]);
+    assert.deepEqual(erros, []);
+  });
+
+  it("dispensada, com a publicação recente", async (t) => {
+    const respostas = [pagina(), lista(execucao("completed", VELHA - HORA))];
+    const { invocacao, registro, erros } = await disparar(t, VELHA, respostas);
+    assert.equal(await invocacao, undefined);
+    assert.deepEqual(registro, [
+      [
+        `pedido dispensado: coleta de ${COLETADO_EM}, com 13 h 0 min; ` +
+          "última publicação há 1 h 0 min",
+      ],
+    ]);
+    assert.deepEqual(erros, []);
+  });
+
+  it("a falha é escrita como erro e lançada de novo", async (t) => {
+    const { invocacao, registro, erros } = await disparar(t, VELHA, [responder(NO_CORPO, 503)]);
+    assert.equal(await motivo(invocacao), "a página respondeu 503");
+    assert.deepEqual(erros, [["falha: a página respondeu 503"]]);
+    assert.deepEqual(registro, []);
+  });
+
+  it("sem o segredo, a coleta velha falha", async (t) => {
+    const { invocacao, pedidos, erros } = await disparar(t, VELHA, [pagina()], {});
+    assert.equal(await motivo(invocacao), "falta o segredo TOKEN_DO_DISPARO");
+    assert.deepEqual(erros, [["falha: falta o segredo TOKEN_DO_DISPARO"]]);
+    assert.equal(pedidos.length, 1);
+  });
+
+  it("uma exceção qualquer vira erro inesperado, sem a mensagem original", async (t) => {
+    const original = new TypeError(`${NO_CORPO} ${NO_CABECALHO} ${TOKEN}`);
+    const quebrado = () => {
+      throw original;
+    };
+    const { invocacao, pedidos, registro, erros } = await disparar(t, quebrado, [pagina()]);
+    assert.equal(await motivo(invocacao), "erro inesperado");
+    assert.deepEqual(erros, [["falha: erro inesperado"]]);
+    assert.deepEqual(registro, []);
+    // A exceção nasceu depois da página, dentro da conferência.
+    assert.equal(pedidos.length, 1);
   });
 });

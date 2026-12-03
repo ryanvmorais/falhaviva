@@ -4,6 +4,7 @@
   "private": true,
   "description": "A ferramenta que envia o site gerado à hospedagem, com a árvore travada.",
   "license": "Apache-2.0",
+  "type": "module",
   "engines": {
     "node": ">=22.12.0"
   },
