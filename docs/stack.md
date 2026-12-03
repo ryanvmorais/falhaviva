@@ -14,6 +14,7 @@ Estáticos (CSS, JavaScript e fontes) ──────────────
                                                                         │
 publicar.yml (duas vezes por dia e a cada push) ─► wrangler ─► Cloudflare ─► conferência no ar
                                                                                   └─► Lighthouse CI
+Disparo de reserva (Worker, de hora em hora) ─► coleta no ar com mais de 13 h? ─► publicar.yml
 
 Código (falhaviva/ + tests/)
   └─► portão local (.githooks/pre-commit): ruff · black · mypy · pytest · node --test
@@ -182,9 +183,19 @@ A hospedagem: serve a pasta gerada no domínio do projeto, com os cabeçalhos do
 
 **Docs:** <https://developers.cloudflare.com/workers/static-assets/>
 
+### Cloudflare Workers Cron Triggers
+
+O relógio do disparo de reserva: um segundo Worker, sem endereço, que roda de hora em hora, lê o momento da coleta no site e, quando ele passou de 13 horas, pede uma publicação pela API de Actions do GitHub. O código fica em `hospedagem/reserva/`, em JavaScript sem pacote, e o token do GitHub é um segredo gravado no Worker.
+
+**Por que este:** o disparo não pode depender do agendador que ele cobre, e a conta da hospedagem já existe; um Worker sem endereço guarda o token onde nenhum pedido chega. Outra janela no agendamento do GitHub falharia junto, e um serviço de agendamento de terceiros seria mais uma conta com o token (ADR-1 da spec 006).
+
+**Estudar:** o tratador `scheduled`, a sintaxe do cron (em UTC), os segredos de um Worker, o registro da hospedagem (Workers Logs) e o `workflow_dispatch` pela API.
+
+**Docs:** <https://developers.cloudflare.com/workers/configuration/cron-triggers/>
+
 ### wrangler
 
-A ferramenta de linha de comando da Cloudflare que envia a pasta. Fica em `hospedagem/`, com versão exata, lock próprio e instalação sem script, e só o passo que envia recebe a credencial.
+A ferramenta de linha de comando da Cloudflare que envia a pasta e o disparo de reserva. Fica em `hospedagem/`, com versão exata, lock próprio e instalação sem script, e só os dois passos que enviam recebem a credencial.
 
 **Por que este:** a API de envio tem sessões e lotes, e seria código a manter; a Action oficial instala o wrangler por conta própria, fora do lock (ADR-3 da spec 004).
 

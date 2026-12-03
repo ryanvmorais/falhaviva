@@ -52,12 +52,12 @@ As etapas 1 e 2 vão num pull request só: código e teste, sem nada do disparo 
 
 ## Etapa 3 — O envio e a documentação
 
-- [ ] `.github/workflows/publicar.yml`: o passo "Envia o disparo de reserva", o último do job `publicar`, com a condição da ponta e a credencial só nele e no envio do site; o cabeçalho do arquivo cita o disparo. — RF-08, RNF-06, ADR-5
-- [ ] `tests/test_workflows.py`: o passo novo, linha a linha, e a ordem; `secrets.` só nos dois passos que enviam; a lista de citações de token com a segunda linha da credencial; os gatilhos, as permissões e a trava como estavam. — RF-08, RF-11, RNF-06
-- [ ] `docs/publicacao.md`: o disparo de reserva entre os gatilhos (quando age e o que lê), o segredo `TOKEN_DO_DISPARO` com o alcance e a validade do token, o que acontece quando ele vence, a simulação do envio do disparo e as linhas do fork. — RF-09, RF-10
-- [ ] `docs/referencia/arquitetura.md`, `docs/stack.md` e `CLAUDE.md`: a pasta `hospedagem/reserva/`, o gatilho de relógio da hospedagem, e os itens de "Não regredir" (a leitura só do `<head>`, o token fora dos workflows e o pedido sem `inputs`). — RF-10
-- [ ] `README.md` e `README.en.md`: a frase do status cita o disparo de reserva, nos dois idiomas. — RF-10
-- [ ] Portão de qualidade e zizmor.
+- [x] `.github/workflows/publicar.yml`: o passo "Envia o disparo de reserva", o último do job `publicar`, com a condição da ponta e a credencial só nele e no envio do site; o cabeçalho do arquivo cita o disparo. — RF-08, RNF-06, ADR-5
+- [x] `tests/test_workflows.py`: o passo novo, linha a linha, e a ordem; `secrets.` só nos dois passos que enviam; a lista de citações de token com a segunda linha da credencial; os gatilhos, as permissões e a trava como estavam. — RF-08, RF-11, RNF-06
+- [x] `docs/publicacao.md`: o disparo de reserva entre os gatilhos (quando age e o que lê), o segredo `TOKEN_DO_DISPARO` com o alcance e a validade do token, o que acontece quando ele vence, a simulação do envio do disparo e as linhas do fork. — RF-09, RF-10
+- [x] `docs/referencia/arquitetura.md`, `docs/stack.md` e `CLAUDE.md`: a pasta `hospedagem/reserva/`, o gatilho de relógio da hospedagem, e os itens de "Não regredir" (a leitura só do `<head>`, o token fora dos workflows e o pedido sem `inputs`). — RF-10
+- [x] `README.md` e `README.en.md`: a frase do status cita o disparo de reserva, nos dois idiomas. — RF-10
+- [x] Portão de qualidade e zizmor. — 3725 passed, cobertura de 100%; 226 no `node --test`; ruff, black, mypy e zizmor verdes.
 
 ## Etapa 4 — No ar e fechamento
 

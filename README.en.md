@@ -25,7 +25,7 @@ CISA's catalog of known exploited vulnerabilities (KEV) is the most cited list o
 
 It is made for people who write and maintain systems: a Drupal or TYPO3 site, an API in Python, Java or .NET, a Linux server, the team's CI. You do not need to know security: each type of flaw has a glossary entry with what it is, what it allows an attacker to do and how to avoid it in code.
 
-> **Status:** live. The data is collected and the site is published twice a day, at 5:17 and 17:17 Brasília time, and on every change to what goes online. If the updates stop, every page warns the reader 48 hours after the last collection.
+> **Status:** live. The data is collected and the site is published twice a day, at 5:17 and 17:17 Brasília time, and on every change to what goes online. If the data online gets older than 13 hours, a backup trigger outside GitHub requests the publication. If the updates stop, every page warns the reader 48 hours after the last collection.
 
 ## What it shows
 

@@ -25,7 +25,7 @@ O catálogo de vulnerabilidades exploradas da CISA (KEV) é a lista mais citada 
 
 Ele é feito para quem programa e mantém sistemas: um site em Drupal ou TYPO3, uma API em Python, Java ou .NET, um servidor Linux, o CI do time. Não é preciso saber segurança: cada tipo de falha tem um verbete com o que é, o que permite a quem ataca e como evitar no código.
 
-> **Status:** no ar. Os dados são coletados e o site é publicado duas vezes por dia, às 5h17 e às 17h17 de Brasília, e a cada mudança no que vai ao ar. Se a atualização parar, cada página avisa o leitor 48 horas depois da última coleta.
+> **Status:** no ar. Os dados são coletados e o site é publicado duas vezes por dia, às 5h17 e às 17h17 de Brasília, e a cada mudança no que vai ao ar. Se a coleta no ar passar de 13 horas, um disparo de reserva, fora do GitHub, pede a publicação. Se a atualização parar, cada página avisa o leitor 48 horas depois da última coleta.
 
 ## O que ele mostra
 

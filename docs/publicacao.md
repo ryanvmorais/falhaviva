@@ -9,6 +9,7 @@ O site é uma pasta de arquivos prontos, sem servidor, enviada à Cloudflare (Wo
 | Agendamento  | 5h17 e 17h17 de Brasília; o agendador do GitHub pode atrasar                                      |
 | Push na main | quando muda o que vai ao ar: `falhaviva/`, `hospedagem/`, `.python-version` ou o próprio workflow |
 | À mão        | na `main`, com a opção `sem-comparacao` (desmarcada, por padrão)                                  |
+| Reserva      | quando a coleta no ar passou de 13 horas; pedido pelo [disparo de reserva](#o-disparo-de-reserva) |
 
 Só há uma publicação por vez, e nenhuma é interrompida. Das que esperam, o GitHub guarda a mais nova. Pull request, fork e outra branch não publicam.
 
@@ -26,6 +27,7 @@ O GitHub desliga o agendamento de um repositório público depois de 60 dias sem
 | Confere a ponta da main            | que a `main` não mudou o que vai ao ar desde o começo da execução                               | não é falha: a execução mais nova cuida dele |
 | Envia o site                       | o lock da ferramenta que envia, por hash                                                        | execução vermelha                            |
 | Confere o que está no ar           | corpo, código e cabeçalhos no domínio real, pelos bytes gerados                                 | execução vermelha, e o envio fica            |
+| Envia o disparo de reserva         | o lock da ferramenta que envia, por hash                                                        | execução vermelha, e o site enviado fica     |
 | Medição (celular e computador)     | os limites de `.github/lighthouse/`, no endereço real                                           | execução vermelha, e o envio fica            |
 
 A nota de desempenho e o peso só avisam: variam com a máquina da execução. O relatório de cada medição fica guardado na execução por 14 dias.
@@ -46,7 +48,32 @@ O token alcança uma conta e uma zona só, com permissão para editar Workers na
 
 O ambiente precisa existir antes da primeira execução: o GitHub cria, sem nenhuma restrição de branch, o que um workflow cita e não existe.
 
-A coleta usa o token que o GitHub dá à própria execução, só de leitura. A credencial da hospedagem só existe no passo que envia.
+A coleta usa o token que o GitHub dá à própria execução, só de leitura. A credencial da hospedagem só existe nos dois passos que enviam: o do site e o do disparo de reserva.
+
+## O disparo de reserva
+
+O agendador do GitHub atrasa e às vezes pula uma janela. O disparo de reserva é um segundo Worker na conta da hospedagem, `falhaviva-reserva`, em `hospedagem/reserva/`, que pede uma publicação quando o agendamento falha. Ele não tem endereço nem arquivos: só roda pelo relógio da hospedagem, aos 47 minutos de toda hora, em UTC.
+
+A cada vez, ele:
+
+1. Lê a página inicial do site, só até o fim do `<head>`, e dela o momento da coleta (`data-coleta`), o mesmo que o aviso de dado parado usa.
+2. Com a coleta de 13 horas ou menos, registra "em dia" e termina, sem falar com o GitHub.
+3. Senão, lê a execução mais recente deste workflow. Se ela ainda não terminou, ou foi criada há menos de 3 horas, não pede nada.
+4. Senão, pede uma execução pelo disparo à mão, na `main` e sem opção nenhuma: a comparação com o que está no ar nunca é pulada por ele.
+
+A execução pedida passa pelos mesmos portões das outras e aparece em nome de quem criou o token. O Worker registra uma linha por vez, com o resultado ou o motivo da falha; a hospedagem guarda esse registro por 7 dias, no plano gratuito. Uma falha marca a invocação como erro, sem alerta nenhum.
+
+O workflow envia o Worker a cada publicação, depois de conferir o site no ar. O código que ele roda é o da `main`.
+
+### O segredo do disparo
+
+O Worker lê o token do GitHub do segredo `TOKEN_DO_DISPARO`, gravado nas configurações dele na hospedagem, e não no GitHub: o nome não aparece em workflow nenhum, e um teste confere. Gravado uma vez, o segredo continua depois de cada envio.
+
+O token é de granularidade fina, só deste repositório, com a permissão de repositório **Actions** em leitura e escrita, e validade de até um ano. É a menor permissão com que a API dispara um workflow; ela também cancela execuções e desliga workflows.
+
+Enquanto a coleta está em dia, o disparo não usa o token. Por isso um token vencido, apagado ou sem a permissão certa só aparece quando a coleta passa de 13 horas: a conferência falha com o código que o GitHub respondeu, e nada é pedido. Neste repositório público, um token sem permissão nenhuma ainda lê a lista de execuções, e a falha só vem no pedido. Sem o segredo, a falha diz que ele falta.
+
+Para trocar o token, crie outro com o mesmo alcance e grave-o no mesmo segredo, antes do vencimento do anterior. O envio seguinte não muda nada.
 
 ## A primeira publicação
 
@@ -76,6 +103,9 @@ cd hospedagem
 npm ci --ignore-scripts
 npx wrangler deploy --dry-run
 
+# Simula o envio do disparo de reserva, também sem credencial
+npx wrangler deploy --dry-run --config reserva/wrangler.json
+
 # Serve o site como a hospedagem, com os cabeçalhos
 npx wrangler dev
 ```
@@ -88,9 +118,13 @@ O fork não publica enquanto a condição dos jobs citar este repositório. Para
 | ----------------------------------------------------- | ------------------------------------------------------------------------- |
 | `.github/workflows/publicar.yml`                      | o repositório, na condição dos três jobs                                  |
 | `hospedagem/wrangler.json`                            | o nome do projeto e o domínio                                             |
+| `hospedagem/reserva/wrangler.json`                    | o nome do disparo de reserva                                              |
+| `hospedagem/reserva/decisao.js`                       | o endereço do site e o repositório (`SITE` e `REPOSITORIO`)               |
 | `falhaviva/paginas/enderecos.py`                      | o endereço do site, o do código, a newsletter e a política de privacidade |
 | `falhaviva/paginas/estaticos/consentimento.js`        | o domínio do cookie do consentimento                                      |
 | `.github/lighthouse/celular.json` e `computador.json` | o endereço das páginas medidas                                            |
 | `tests/`                                              | os mesmos endereços, que os testes conferem                               |
 
-Depois, crie o ambiente `producao` com uma conta, uma zona e uma propriedade de medição próprias, e ligue os workflows na aba **Actions**: num fork, eles começam desligados.
+Depois, crie o ambiente `producao` com uma conta, uma zona e uma propriedade de medição próprias, e ligue os workflows na aba **Actions**: num fork, eles começam desligados. Depois da primeira publicação, grave no disparo de reserva o segredo `TOKEN_DO_DISPARO`, com um token do fork.
+
+Um fork que não foi adaptado não envia nada à hospedagem, e o disparo de reserva só existe onde foi enviado.

@@ -4,7 +4,7 @@ Orientação para o Claude Code (claude.ai/code) ao trabalhar neste repositório
 
 ## Visão geral
 
-O FalhaViva é um painel das vulnerabilidades (CVEs) que já estão sendo exploradas e atingem quem programa, em português e em inglês. O pacote `falhaviva/` cuida da coleta, da classificação e da explicação dos dados públicos e produz um modelo de dados independente da página; `falhaviva/paginas/` gera o site estático a partir dele, em português e em inglês. O workflow `publicar.yml` o põe no ar, na Cloudflare, duas vezes por dia e a cada mudança no que vai ao ar; `falhaviva/publicacao/` compara e confere o site no ar. O projeto não escaneia sistemas de ninguém.
+O FalhaViva é um painel das vulnerabilidades (CVEs) que já estão sendo exploradas e atingem quem programa, em português e em inglês. O pacote `falhaviva/` cuida da coleta, da classificação e da explicação dos dados públicos e produz um modelo de dados independente da página; `falhaviva/paginas/` gera o site estático a partir dele, em português e em inglês. O workflow `publicar.yml` o põe no ar, na Cloudflare, duas vezes por dia e a cada mudança no que vai ao ar; `falhaviva/publicacao/` compara e confere o site no ar. O disparo de reserva, um Worker com relógio em `hospedagem/reserva/`, pede uma publicação quando a coleta no ar passa de 13 horas. O projeto não escaneia sistemas de ninguém.
 
 ## Comandos
 
@@ -67,6 +67,7 @@ falhaviva/          coleta, classificação, explicação e o modelo de dados
     estaticos/      estilos, scripts, ícone e fontes
   publicacao/       a comparação com o site no ar e a conferência dele
 hospedagem/         o wrangler, com lock próprio, e a configuração do envio
+  reserva/          o disparo de reserva: um Worker só com relógio, que pede a publicação
 dados/              destino sugerido da coleta, fora do git (gerado)
 site/               destino sugerido da geração, fora do git (gerado)
 tests/              a suíte do pytest; em tests/js/, a do `node --test`
@@ -90,6 +91,7 @@ docs/               a publicação, a stack, a referência da arquitetura e as i
 | um texto das páginas           | a seção "Propondo um texto da interface" do [CONTRIBUTING.md](CONTRIBUTING.md)               |
 | uma página ou um script        | o [design da spec 003](specs/003-paginas/design.md), com os ADRs e os desvios                |
 | o aviso de dado parado         | o [design da spec 004](specs/004-publicacao-agendada/design.md), com os ADRs e os desvios    |
+| o disparo de reserva           | o [design da spec 006](specs/006-disparo-de-reserva/design.md), com os ADRs e os desvios     |
 | as fontes das páginas          | o [LEIAME das fontes](falhaviva/paginas/estaticos/fontes/LEIAME.md)                          |
 
 ### Não regredir
@@ -119,7 +121,10 @@ docs/               a publicação, a stack, a referência da arquitetura e as i
 - ⚠️ Os estáticos ficam em `/estaticos/<impressão>/`: com um endereço fixo, uma página nova usaria um script velho.
 - ⚠️ Mapa do site que não pôde ser lido, cortado ou sem nenhuma falha **para** a publicação: nunca é lido como um site vazio. Dele só sai o endereço conferido por inteiro.
 - ⚠️ A conferência do site no ar nunca repete um corpo nem um cabeçalho recebido, e só um corpo diferente, um erro do servidor (500 ou mais), um 404 onde se esperava outro código (página nova que ainda não chegou) ou uma visita que falha é pedido de novo: outro código errado reprova na hora.
-- ⚠️ A credencial da hospedagem só existe no passo que envia: nunca no `env:` de um job, nem num passo que instala.
+- ⚠️ A credencial da hospedagem só existe nos dois passos que enviam, o site e o disparo: nunca no `env:` de um job, nem num passo que instala.
+- ⚠️ O disparo de reserva lê o momento da coleta só no `<head>`: no corpo há descrições das fontes, e uma com o texto da marca o pararia.
+- ⚠️ O token do disparo (`TOKEN_DO_DISPARO`) é um segredo do Worker e não aparece em workflow nenhum: um teste confere.
+- ⚠️ O pedido do disparo tem o corpo fixo, sem `inputs`: a comparação com o que está no ar nunca é pulada por ele.
 - ⚠️ Os caminhos do filtro de `push` do `publicar.yml` e os do passo da ponta são a mesma lista, e o portão dele é o do CI, passo a passo: um teste confere.
 - ⚠️ A linha `::warning` do `coletar --anotar` só leva textos fixos e contagens: é um comando do GitHub Actions, e um dado de fonte seria parte dele.
 - ⚠️ O `gtag.js` só é pedido depois do aceite, e toda recusa liga a chave `ga-disable-<identificador>`: só com o consentimento negado, o script já carregado ainda envia.
