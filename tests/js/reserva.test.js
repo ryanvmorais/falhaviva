@@ -387,13 +387,16 @@ describe("pedidos", () => {
   });
 
   it("nada do que foi lido entra num pedido", async () => {
-    const ultima = { ...execucao("completed", VELHA - 4 * HORA), url: "https://example.com/" };
+    // Um endereço na resposta, com o texto marcado: nem ele nem o momento lido vão a um pedido.
+    const endereco = `https://${NO_CORPO.toLowerCase()}.example/`;
+    const ultima = { ...execucao("completed", VELHA - 4 * HORA), url: endereco };
     const { conferencia, pedidos } = await rodar(VELHA, [pagina(), lista(ultima), aceito()]);
     await conferencia;
     for (const pedido of pedidos) {
-      const texto = JSON.stringify(semPrazo(pedido));
-      assert.ok(!texto.includes(NO_CORPO) && !texto.includes("example.com"), texto);
-      assert.ok(!texto.includes(COLETADO_EM), texto);
+      const texto = JSON.stringify(semPrazo(pedido)).toLowerCase();
+      for (const lido of [NO_CORPO, COLETADO_EM]) {
+        assert.ok(!texto.includes(lido.toLowerCase()), `${lido} em ${texto}`);
+      }
     }
   });
 });
