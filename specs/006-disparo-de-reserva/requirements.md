@@ -1,6 +1,6 @@
 ---
 feature: Disparo de reserva da publicação, de fora do agendador do GitHub
-status: aprovado
+status: em andamento
 date: 2026-12-03
 related:
   - 004-publicacao-agendada/requirements.md

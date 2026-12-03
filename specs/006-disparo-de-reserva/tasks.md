@@ -1,6 +1,6 @@
 ---
 feature: Disparo de reserva da publicação, de fora do agendador do GitHub
-status: aprovado
+status: em andamento
 date: 2026-12-03
 related:
   - 004-publicacao-agendada/requirements.md
@@ -27,18 +27,18 @@ As etapas 1 e 2 vão num pull request só: código e teste, sem nada do disparo 
 
 ## Etapa 1 — A decisão
 
-- [ ] `design.md`, notas de implementação: a versão da API do GitHub a fixar no cabeçalho e a ordem da lista de execuções, lidas na documentação oficial antes de escrever os pedidos. — ADR-3, ADR-4
-- [ ] `hospedagem/reserva/decisao.js`: as constantes (os dois limites de tempo, os dois tetos, o prazo e os três endereços), a `Falha` com os motivos fixos e sem exceção encadeada, e nenhum `import`. — RF-05, RNF-01, RNF-03
-- [ ] `hospedagem/reserva/decisao.js`: a leitura da página: sem redirecionamento, com prazo, só o código 200, em blocos até o primeiro `</head>` ou o teto, a marca uma vez só, na forma e com data que existe. — RF-01, RF-04, RNF-04, ADR-2
-- [ ] `hospedagem/reserva/decisao.js`: `conferir`: a idade, o "em dia" sem falar com o GitHub, a falta do token, a execução mais recente (só `status` e `created_at`, na forma), a dispensa e o pedido com o corpo fixo. — RF-02, RF-03, RF-04, RF-05, ADR-3, ADR-4
-- [ ] `hospedagem/reserva/decisao.js`: a linha de cada resultado, com o momento já conferido, as idades em horas e minutos e o código da resposta. — RF-07
-- [ ] `tests/js/reserva.test.js`: a decisão, com relógio e rede falsos: 13 horas exatas e um milissegundo depois; execução na fila, em andamento, terminada há 2 h 59 min 59,999 s e há 3 horas exatas; lista vazia; no máximo três pedidos por conferência. — RF-02, RF-03, RF-11, RNF-02
-- [ ] `tests/js/reserva.test.js`: o pedido, byte a byte (método, endereço, corpo e cabeçalhos), e o token só nos pedidos ao GitHub, com o pedido da página como controle. — RF-02, RF-05, RF-11, RNF-03
-- [ ] `tests/js/reserva.test.js`: as recusas da página (503, 301 sem segundo pedido, teto, prazo, marca ausente, duas marcas, forma errada, 31 de fevereiro e momento futuro) e a marca depois do `</head>`, ignorada; cada uma com o mesmo caso na forma aceita. — RF-04, RF-11, RNF-04, ADR-2
-- [ ] `tests/js/reserva.test.js`: as recusas do GitHub (sem token; 401, 403 e 404 na lista e no pedido; JSON quebrado; `status` que não é texto; `created_at` fora da forma), e nenhuma mensagem nem linha com o token, com um trecho de corpo ou com um cabeçalho da resposta; o código aparece. — RF-04, RF-05, RF-07, RF-11
-- [ ] `tests/test_reserva.py`: os dois padrões de `decisao.js`, lidos do arquivo, aplicados à página inicial gerada pelo pacote, nos dois idiomas, e a uma página com uma descrição de fonte que repete a marca. — RF-11, ADR-2
-- [ ] `tests/test_reserva.py`: o endereço do site é o de `enderecos.SITE`, o repositório é o da condição dos jobs do `publicar.yml`, e o arquivo do workflow existe. — RF-09, RF-11, RNF-03
-- [ ] Portão de qualidade.
+- [x] `design.md`, notas de implementação: a versão da API do GitHub a fixar no cabeçalho e a ordem da lista de execuções, lidas na documentação oficial antes de escrever os pedidos. — ADR-3, ADR-4
+- [x] `hospedagem/reserva/decisao.js`: as constantes (os dois limites de tempo, os dois tetos, o prazo e os três endereços), a `Falha` com os motivos fixos e sem exceção encadeada, e nenhum `import`. — RF-05, RNF-01, RNF-03
+- [x] `hospedagem/reserva/decisao.js`: a leitura da página: sem redirecionamento, com prazo, só o código 200, em blocos até o primeiro `</head>` ou o teto, a marca uma vez só, na forma e com data que existe. — RF-01, RF-04, RNF-04, ADR-2
+- [x] `hospedagem/reserva/decisao.js`: `conferir`: a idade, o "em dia" sem falar com o GitHub, a falta do token, a execução mais recente (só `status` e `created_at`, na forma), a dispensa e o pedido com o corpo fixo. — RF-02, RF-03, RF-04, RF-05, ADR-3, ADR-4
+- [x] `hospedagem/reserva/decisao.js`: a linha de cada resultado, com o momento já conferido, as idades em horas e minutos e o código da resposta. — RF-07
+- [x] `tests/js/reserva.test.js`: a decisão, com relógio e rede falsos: 13 horas exatas e um milissegundo depois; execução na fila, em andamento, terminada há 2 h 59 min 59,999 s e há 3 horas exatas; lista vazia; no máximo três pedidos por conferência. — RF-02, RF-03, RF-11, RNF-02
+- [x] `tests/js/reserva.test.js`: o pedido, byte a byte (método, endereço, corpo e cabeçalhos), e o token só nos pedidos ao GitHub, com o pedido da página como controle. — RF-02, RF-05, RF-11, RNF-03
+- [x] `tests/js/reserva.test.js`: as recusas da página (503, 301 sem segundo pedido, teto, prazo, marca ausente, duas marcas, forma errada, 31 de fevereiro e momento futuro) e a marca depois do `</head>`, ignorada; cada uma com o mesmo caso na forma aceita. — RF-04, RF-11, RNF-04, ADR-2
+- [x] `tests/js/reserva.test.js`: as recusas do GitHub (sem token; 401, 403 e 404 na lista e no pedido; JSON quebrado; `status` que não é texto; `created_at` fora da forma), e nenhuma mensagem nem linha com o token, com um trecho de corpo ou com um cabeçalho da resposta; o código aparece. — RF-04, RF-05, RF-07, RF-11
+- [x] `tests/test_reserva.py`: os dois padrões de `decisao.js`, lidos do arquivo, aplicados à página inicial gerada pelo pacote, nos dois idiomas, e a uma página com uma descrição de fonte que repete a marca. — RF-11, ADR-2
+- [x] `tests/test_reserva.py`: o endereço do site é o de `enderecos.SITE`, o repositório é o da condição dos jobs do `publicar.yml`, e o arquivo do workflow existe. — RF-09, RF-11, RNF-03
+- [x] Portão de qualidade. — 3722 passed, cobertura de 100%; 218 no `node --test`; ruff, black e mypy verdes.
 
 ## Etapa 2 — O Worker
 
