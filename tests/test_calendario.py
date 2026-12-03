@@ -14,6 +14,7 @@ from falhaviva.paginas.calendario import (
     data_curta,
     data_em_utc,
     data_por_extenso,
+    dia_e_mes,
     mes_curto,
     mes_de,
     mes_por_extenso,
@@ -241,6 +242,18 @@ def test_o_mes_curto_tem_tres_letras_e_nao_se_repete() -> None:
 def test_a_data_por_extenso(data: date, portugues: str, ingles: str) -> None:
     assert data_por_extenso(data, Idioma.PT) == portugues
     assert data_por_extenso(data, Idioma.EN) == ingles
+
+
+@pytest.mark.parametrize(
+    ("data", "portugues", "ingles"),
+    [
+        (date(2026, 11, 18), "18 de novembro", "November 18"),
+        (date(2026, 6, 1), "1º de junho", "June 1"),
+    ],
+)
+def test_o_dia_e_o_mes(data: date, portugues: str, ingles: str) -> None:
+    assert dia_e_mes(data, Idioma.PT) == portugues
+    assert dia_e_mes(data, Idioma.EN) == ingles
 
 
 @pytest.mark.parametrize(

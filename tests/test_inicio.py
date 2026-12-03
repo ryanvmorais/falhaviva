@@ -320,13 +320,23 @@ def test_o_cabecalho_do_registro() -> None:
         ("Marque o que você usa", ["so-com-script"]),
         ("Registro de 26 semanas", ["so-sem-script"]),
     ]
-    data, *_ = [e.texto for e in dentro(elementos, tambor) if e.marca == "p"]
-    assert data == "Dados de 27 de novembro de 2026"
     [eixo] = com_classe(elementos, "eixo")
     assert eixo.atributos["aria-hidden"] == "true"
     assert [e.texto for e in dentro(elementos, eixo) if e.marca == "span"] == ["", "sem."]
     meses = [e.texto for e in dentro(elementos, eixo) if e.marca == "text"]
     assert meses == ["jun", "jul", "ago", "set", "out", "nov"]
+
+
+@pytest.mark.parametrize(
+    ("idioma", "linha"),
+    [(Idioma.PT, "Conferido em 30 de novembro"), (Idioma.EN, "Checked on November 30")],
+)
+def test_o_registro_diz_o_dia_da_coleta_sem_o_ano(idioma: Idioma, linha: str) -> None:
+    """A versão dos dados, que no site de teste é de 27 de novembro, fica no rodapé."""
+    elementos = _ler(_item(1), idioma=idioma)
+    [tambor] = com_classe(elementos, "tambor")
+    data, *_ = [e.texto for e in dentro(elementos, tambor) if e.marca == "p"]
+    assert data == linha
 
 
 def _nota(elementos: list[Elemento]) -> str:

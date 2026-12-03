@@ -203,9 +203,9 @@ def _dia(data: date, idioma: Idioma) -> str:
     return "1º" if idioma is Idioma.PT and data.day == 1 else str(data.day)
 
 
-def _dia_e_mes(data: date, idioma: Idioma) -> str:
+def dia_e_mes(data: date, idioma: Idioma) -> str:
     """
-    Escreve o dia e o mês de uma data.
+    Escreve o dia e o mês de uma data, sem o ano.
 
     Args:
         data (date): A data.
@@ -231,7 +231,7 @@ def data_por_extenso(data: date, idioma: Idioma) -> str:
         str: ``"18 de novembro de 2026"`` ou ``"November 18, 2026"``.
     """
     juncao = " de " if idioma is Idioma.PT else ", "
-    return f"{_dia_e_mes(data, idioma)}{juncao}{data.year}"
+    return f"{dia_e_mes(data, idioma)}{juncao}{data.year}"
 
 
 def data_curta(data: date, idioma: Idioma) -> str:
@@ -299,8 +299,8 @@ def semana_por_extenso(semana: Semana, idioma: Idioma) -> str:
         return f"{data_por_extenso(inicio, idioma)}{juncao}{data_por_extenso(fim, idioma)}"
     juncao = " a " if portugues else " to "
     if inicio.month != fim.month:
-        return f"{_dia_e_mes(inicio, idioma)}{juncao}{_dia_e_mes(fim, idioma)}"
+        return f"{dia_e_mes(inicio, idioma)}{juncao}{dia_e_mes(fim, idioma)}"
     # O mês acompanha o último dia em português e o primeiro em inglês.
     if portugues:
-        return f"{_dia(inicio, idioma)}{juncao}{_dia_e_mes(fim, idioma)}"
-    return f"{_dia_e_mes(inicio, idioma)}{juncao}{_dia(fim, idioma)}"
+        return f"{_dia(inicio, idioma)}{juncao}{dia_e_mes(fim, idioma)}"
+    return f"{dia_e_mes(inicio, idioma)}{juncao}{_dia(fim, idioma)}"

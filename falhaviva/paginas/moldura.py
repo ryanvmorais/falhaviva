@@ -331,6 +331,8 @@ def _ficha(site: Site, interface: Interface) -> Marcado:
         t'<dd><a href="{AVISOS_DO_GITHUB}">GitHub Advisory Database</a> (CC BY 4.0)</dd>'
         t"<dt>{interface.texto('rodape.versao')}</dt>"
         t"<dd>{data_por_extenso(site.dados_de, interface.idioma)}</dd>"
+        t"<dt>{interface.texto('rodape.conferencia')}</dt>"
+        t"<dd>{data_por_extenso(data_em_utc(site.coletado_em), interface.idioma)}</dd>"
         t"<dt>{interface.texto('rodape.vinculo')}</dt>"
         t"<dd>{interface.texto('rodape.nenhum')}</dd></dl>"
     )

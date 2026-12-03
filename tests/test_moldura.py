@@ -357,12 +357,13 @@ def test_o_texto_do_aviso(folha: Folha, negrito: str, resto: str, ligacao: str) 
 
 
 def test_a_data_do_aviso_e_a_da_coleta_em_utc() -> None:
-    """A do rodapé é outra: a da publicação do catálogo."""
+    """A versão dos dados, no rodapé, é outra: a da publicação do catálogo."""
     site = replace(SITE, coletado_em=datetime(2026, 12, 1, 0, 30, tzinfo=UTC))
     pagina = str(emoldurar(site, _FOLHA))
     assert 'data-coleta="2026-12-01T00:30:00.000Z"' in pagina
     assert "<strong>Sem atualização desde 1º de dezembro de 2026.</strong>" in pagina
     assert "<dd>27 de novembro de 2026</dd>" in pagina
+    assert "<dd>1º de dezembro de 2026</dd>" in pagina
 
 
 # ---------------------------------------------------------------------------
@@ -407,11 +408,18 @@ def test_a_ficha_das_fontes() -> None:
         "GitHub Advisory Database (CC BY 4.0)",
         "Versão dos dados",
         "27 de novembro de 2026",
+        "Última conferência",
+        "30 de novembro de 2026",
         "Vínculo",
         "Nenhum com a CISA, o GitHub ou a MITRE",
     ]
-    em_ingles = [e.texto for e in _ler(SITE, _EM_INGLES) if e.marca == "dd"]
-    assert em_ingles[2] == "November 27, 2026"
+    em_ingles = [e.texto for e in _ler(SITE, _EM_INGLES) if e.marca in {"dt", "dd"}]
+    assert em_ingles[4:8] == [
+        "Data version",
+        "November 27, 2026",
+        "Last checked",
+        "November 30, 2026",
+    ]
 
 
 def test_os_textos_do_rodape() -> None:
