@@ -1,6 +1,6 @@
 ---
 feature: Publicação agendada, com cabeçalhos, conferência no ar e aviso de dado velho
-status: em andamento
+status: concluído
 date: 2026-12-01
 related:
   - 001-coleta-e-classificacao/requirements.md
@@ -76,16 +76,16 @@ Cada etapa é um pull request. Até a etapa 5 nada é publicado: são funções 
 
 ## Etapa 7 — Site no ar
 
-- [ ] Conferência no ar verde, com e sem a comparação, e anotada nas notas de implementação. — RF-05, RF-08
+- [x] Conferência no ar verde, com e sem a comparação, e anotada nas notas de implementação. — RF-05, RF-08
 - [x] `falhaviva/publicacao/no_ar.py`: o erro do servidor é pedido de novo, visto na primeira publicação. — RF-08
 - [x] `falhaviva/publicacao/no_ar.py`: o 404 onde se esperava outro código é pedido de novo, visto na primeira publicação com o inglês. — RF-08
 - [x] Conferência em navegador real, anotada nas notas de implementação: nenhum erro da política, nenhum pedido para fora antes do aceite, e o cookie no domínio-pai. — RF-07, RF-17
-- [ ] O atraso das execuções agendadas e a primeira medição do Lighthouse, anotados, com os limites ajustados a ela. — RF-01, RF-15, RNF-04
-- [ ] Portão de qualidade e zizmor.
+- [x] O atraso das execuções agendadas e a primeira medição do Lighthouse, anotados, com os limites ajustados a ela. — RF-01, RF-15, RNF-04
+- [x] Portão de qualidade e zizmor: 3.708 testes do pytest e 151 do `node --test`, todos passando; zizmor sem achado.
 
 ## Etapa 8 — Documentação e fechamento
 
-- [ ] `README.md` e `README.en.md`: o endereço do site e a frequência da coleta. — RF-16
-- [ ] `CLAUDE.md`, `CONTRIBUTING.md` e `docs/stack.md`: os comandos, os módulos, as armadilhas, o wrangler, a Cloudflare e o Lighthouse CI. — RF-16
-- [ ] Notas de implementação e desvios no `design.md`; `specs/README.md` e os três arquivos com o status final. — RF-16
-- [ ] Portão de qualidade e zizmor.
+- [x] `README.md` e `README.en.md`: o endereço do site e a frequência da coleta. — RF-16
+- [x] `CLAUDE.md`, `CONTRIBUTING.md` e `docs/stack.md`: os comandos, os módulos, as armadilhas, o wrangler, a Cloudflare e o Lighthouse CI. — RF-16
+- [x] Notas de implementação e desvios no `design.md`; `specs/README.md` e os três arquivos com o status final. — RF-16
+- [x] Portão de qualidade e zizmor: 3.708 testes do pytest e 151 do `node --test`, todos passando; zizmor sem achado.
