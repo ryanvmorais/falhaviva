@@ -7,8 +7,9 @@ cancelado por outro do mesmo pull request, para nenhum commit da ``main`` ficar 
 e os testes dos scripts rodam no CI e no hook, com algum arquivo a rodar.
 
 Da publicação: só dispara pelos três gatilhos e só na ``main`` da origem, depois do mesmo portão do
-CI; a credencial só existe no passo que envia; nenhum valor é interpolado num comando; e o que envia
-e o que mede têm versão fixa, o mesmo domínio do site e os mesmos limites.
+CI; a credencial só existe nos dois passos que enviam, o do site e o do disparo de reserva; nenhum
+valor é interpolado num comando; e o que envia e o que mede têm versão fixa, o mesmo domínio do site
+e os mesmos limites.
 Isolamento: os workflows e a configuração são lidos como texto (sem biblioteca de YAML); nada é
 executado nem fala com a rede.
 """
@@ -81,6 +82,7 @@ _DEPOIS_DA_PONTA = [
     "Instala o wrangler",
     "Envia o site",
     "Confere o que está no ar",
+    "Envia o disparo de reserva",
 ]
 
 # A espera por uma versão nova, em dias, a mesma em todo lugar.
@@ -479,21 +481,41 @@ def test_a_publicacao_so_le_o_repositorio() -> None:
     assert sum("permissions:" in x for x in linhas) == 1
 
 
-def test_a_credencial_so_existe_no_passo_que_envia() -> None:
-    envio = _passos_da_publicacao()["Envia o site"]
-    assert envio == [
-        "name: Envia o site",
+def _envio(nome: str, configuracao: str) -> list[str]:
+    """
+    Monta as linhas de um passo que envia um Worker com a credencial da hospedagem.
+
+    Args:
+        nome: O nome do passo.
+        configuracao: O arquivo do wrangler, relativo a `hospedagem/`.
+
+    Returns:
+        As linhas do passo, sem a indentação.
+    """
+    return [
+        f"name: {nome}",
         _NA_PONTA,
         "working-directory: hospedagem",
         "env:",
         "CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
         "CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}",
-        'run: node_modules/.bin/wrangler deploy --config wrangler.json --message "$GITHUB_SHA"',
+        f'run: node_modules/.bin/wrangler deploy --config {configuracao} --message "$GITHUB_SHA"',
     ]
+
+
+def test_a_credencial_so_existe_nos_passos_que_enviam() -> None:
+    passos = _passos_da_publicacao()
+    site = _envio("Envia o site", "wrangler.json")
+    disparo = _envio("Envia o disparo de reserva", "reserva/wrangler.json")
+    assert passos["Envia o site"] == site
+    assert passos["Envia o disparo de reserva"] == disparo
+    # O disparo vai depois da conferência: uma falha no envio dele não esconde o resultado dela.
+    assert list(passos)[-2:] == ["Confere o que está no ar", "Envia o disparo de reserva"]
+
     # Em nenhum outro lugar, nem por herança, em nenhum workflow.
     arquivos = sorted(_WORKFLOWS.glob("*.yml"))
     citacoes = [(a.name, x.strip()) for a in arquivos for x in _linhas(a) if "secrets" in x]
-    assert citacoes == [("publicar.yml", x) for x in envio if "secrets" in x]
+    assert citacoes == [("publicar.yml", x) for x in [*site, *disparo] if "secrets" in x]
 
     # Só o job que publica alcança o ambiente onde ela está.
     ambientes = [
@@ -512,6 +534,7 @@ def test_o_token_da_execucao_so_chega_a_coleta() -> None:
     citacoes = [x.strip() for x in _linhas(_PUBLICAR) if re.search(r"token", x, re.IGNORECASE)]
     assert citacoes == [
         "GITHUB_TOKEN: ${{ github.token }}",
+        "CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
         "CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
     ]
     baixas = _passos_que_usam(_PUBLICAR, "actions/checkout")
