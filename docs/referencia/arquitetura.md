@@ -12,7 +12,7 @@ O que faz cada arquivo do repositório. As ferramentas e o porquê de cada uma e
     codeql.yml                CodeQL de actions, python e javascript-typescript
     dependency-review.yml     barra dependência vulnerável que o PR acrescenta
     pip-audit.yml             auditoria semanal do lock inteiro
-    publicar.yml              portão, publicação e medição no ar
+    publicar.yml              portão, publicação, envio do disparo de reserva e medição no ar
 falhaviva/
   __main__.py                 os comandos: ambiente, relatório e código de saída
   campos.py                   confere presença, tipo, tamanho e caracteres de um campo
@@ -67,6 +67,10 @@ falhaviva/
     comparacao.py             as páginas no ar que deixariam de existir
     no_ar.py                  a conferência do site publicado
 hospedagem/                   o wrangler, com lock próprio, e a configuração do envio
+  reserva/
+    wrangler.json             o disparo de reserva: relógio, registro e nenhum endereço
+    reserva.js                a entrada: liga o relógio, a rede e o segredo à decisão
+    decisao.js                a leitura da coleta no ar e a decisão de pedir a publicação
 dados/                        destino sugerido da coleta, fora do git (gerado)
 site/                         destino sugerido da geração, fora do git (gerado)
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
