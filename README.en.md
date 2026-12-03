@@ -34,7 +34,7 @@ It is made for people who write and maintain systems: a Drupal or TYPO3 site, an
   <img alt="Four steps in the &quot;Pick what you use&quot; panel: the record with nothing picked, PHP and CMS picked with its line in pink, Java picked too and the list with only the flaws in those two technologies, each one with what to do" src="docs/imagens/falhaviva-exploited-cve-dashboard-filter-demo-en.gif">
 </picture>
 
-_Real screenshots of the site online, with the data checked on December 3, 2026. The caption bar and the ring on the click were added._
+_Real screenshots of the site online, with the data checked on December 3, 2026._
 
 - **The week:** how many flaws entered the exploited catalog and how many are in a technology developers use.
 - **Pick what you use:** nine groups (PHP and CMS, Python and AI, JavaScript, Java, .NET, Repositories and CI, Linux, Databases and Other languages), each one with the record of the last 26 weeks. Your choice stays in your browser only.

@@ -34,7 +34,7 @@ Ele é feito para quem programa e mantém sistemas: um site em Drupal ou TYPO3, 
   <img alt="Quatro passos no quadro &quot;Marque o que você usa&quot;: o registro sem nada marcado, PHP e CMS marcado com a linha em rosa, Java marcado também e a lista só com as falhas dessas duas tecnologias, cada uma com o que fazer" src="docs/imagens/falhaviva-exploited-cve-dashboard-filter-demo.gif">
 </picture>
 
-_Prints reais do site no ar, com os dados conferidos em 3 de dezembro de 2026. A faixa de legenda e o anel no clique foram compostos._
+_Prints reais do site no ar, com os dados conferidos em 3 de dezembro de 2026._
 
 - **A semana:** quantas falhas entraram no catálogo de exploradas e quantas são de tecnologia de quem programa.
 - **Marque o que você usa:** nove grupos (PHP e CMS, Python e IA, JavaScript, Java, .NET, Repositórios e CI, Linux, Bancos de dados e Outras linguagens), cada um com o registro das últimas 26 semanas. A escolha fica só no seu navegador.
