@@ -15,7 +15,7 @@ from falhaviva.paginas.enderecos import Pagina
 from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.marcacao import html
 from falhaviva.paginas.moldura import Folha, Site, emoldurar
-from tests.paginas import SITE, SO_PORTUGUES, Elemento, ler
+from tests.paginas import SITE, SO_PORTUGUES, Elemento, conferir_nova_aba, ler
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -199,10 +199,15 @@ def test_nada_inline_e_nada_de_fora(site: Site, modulos: list[str], folha: Folha
     assert all(str(c).startswith("/estaticos/abc/") for c in carregados)
 
 
-def test_nenhuma_ligacao_abre_outra_janela() -> None:
-    ligacoes = [e for e in _ler(_COM_MEDICAO) if e.marca == "a"]
-    assert len(ligacoes) == 17
-    assert [e for e in ligacoes if "target" in e.atributos] == []
+@pytest.mark.parametrize(
+    ("folha", "aviso"), [(_FOLHA, "abre em nova aba"), (_EM_INGLES, "opens in a new tab")]
+)
+def test_as_ligacoes_para_outro_site_abrem_outra_aba(folha: Folha, aviso: str) -> None:
+    """A pessoa não sai do FalhaViva, e o leitor de tela diz que a aba muda."""
+    elementos = _ler(_COM_MEDICAO, folha)
+    # Controle: a moldura tem ligações para o próprio site e para outros.
+    assert len([e for e in elementos if e.marca == "a"]) == 17
+    assert conferir_nova_aba(elementos, aviso) == 8
 
 
 # ---------------------------------------------------------------------------
@@ -332,15 +337,15 @@ def test_a_faixa_do_aviso() -> None:
             _FOLHA,
             "Sem atualização desde 30 de novembro de 2026.",
             "A coleta automática não está funcionando, e falhas mais novas podem não aparecer "
-            "aqui. Consulte também o catálogo KEV, da CISA.",
-            "catálogo KEV",
+            "aqui. Consulte também o catálogo KEV\xa0(abre em nova aba), da CISA.",
+            "catálogo KEV\xa0(abre em nova aba)",
         ),
         (
             _EM_INGLES,
             "Not updated since November 30, 2026.",
             "The automatic collection is not running, and newer flaws may be missing here. Check "
-            "the CISA KEV catalog as well.",
-            "CISA KEV catalog",
+            "the CISA KEV catalog\xa0(opens in a new tab) as well.",
+            "CISA KEV catalog\xa0(opens in a new tab)",
         ),
     ],
     ids=["pt", "en"],
@@ -351,9 +356,10 @@ def test_o_texto_do_aviso(folha: Folha, negrito: str, resto: str, ligacao: str) 
         ("p", f"{negrito} {resto}"),
         ("strong", negrito),
         ("a", ligacao),
+        ("span", ligacao[ligacao.index("\xa0(") :]),
     ]
     kev = "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
-    assert no_aviso[-1].atributos == {"href": kev}
+    assert no_aviso[-2].atributos == {"href": kev, "target": "_blank", "rel": "noopener"}
 
 
 def test_a_data_do_aviso_e_a_da_coleta_em_utc() -> None:
@@ -373,29 +379,41 @@ def test_a_data_do_aviso_e_a_da_coleta_em_utc() -> None:
 
 def test_o_rodape_em_portugues() -> None:
     assert _ligacoes(SITE, _FOLHA, "footer") == [
-        ("Catálogo KEV, da CISA", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"),
-        ("GitHub Advisory Database", "https://github.com/advisories"),
+        (
+            "Catálogo KEV, da CISA\xa0(abre em nova aba)",
+            "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+        ),
+        ("GitHub Advisory Database\xa0(abre em nova aba)", "https://github.com/advisories"),
         ("Semana", "/"),
-        ("Código aberto", "https://github.com/ryanvmorais/falhaviva"),
+        ("Código aberto\xa0(abre em nova aba)", "https://github.com/ryanvmorais/falhaviva"),
         ("Glossário", "/glossario/"),
         ("RSS", "/rss.xml"),
-        ("Newsletter", "https://ryanmorais.com.br/newsletter/"),
-        ("termos de uso", "https://www.cve.org/Legal/TermsOfUse"),
-        ("Política de Privacidade", "https://ryanmorais.com.br/politica-de-privacidade/"),
+        ("Newsletter\xa0(abre em nova aba)", "https://ryanmorais.com.br/newsletter/"),
+        ("termos de uso\xa0(abre em nova aba)", "https://www.cve.org/Legal/TermsOfUse"),
+        (
+            "Política de Privacidade\xa0(abre em nova aba)",
+            "https://ryanmorais.com.br/politica-de-privacidade/",
+        ),
     ]
 
 
 def test_o_rodape_em_ingles() -> None:
     assert _ligacoes(SITE, _EM_INGLES, "footer") == [
-        ("KEV catalog, by CISA", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"),
-        ("GitHub Advisory Database", "https://github.com/advisories"),
+        (
+            "KEV catalog, by CISA\xa0(opens in a new tab)",
+            "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+        ),
+        ("GitHub Advisory Database\xa0(opens in a new tab)", "https://github.com/advisories"),
         ("Week", "/en/"),
-        ("Open source", "https://github.com/ryanvmorais/falhaviva"),
+        ("Open source\xa0(opens in a new tab)", "https://github.com/ryanvmorais/falhaviva"),
         ("Glossary", "/en/glossary/"),
         ("RSS", "/en/rss.xml"),
-        ("Newsletter (Portuguese)", "https://ryanmorais.com.br/newsletter/"),
-        ("terms of use", "https://www.cve.org/Legal/TermsOfUse"),
-        ("Privacy Policy", "https://ryanmorais.com.br/en/privacy-policy/"),
+        (
+            "Newsletter (Portuguese)\xa0(opens in a new tab)",
+            "https://ryanmorais.com.br/newsletter/",
+        ),
+        ("terms of use\xa0(opens in a new tab)", "https://www.cve.org/Legal/TermsOfUse"),
+        ("Privacy Policy\xa0(opens in a new tab)", "https://ryanmorais.com.br/en/privacy-policy/"),
     ]
 
 
@@ -403,9 +421,9 @@ def test_a_ficha_das_fontes() -> None:
     ficha = [e.texto for e in _ler(SITE) if e.marca in {"dt", "dd"}]
     assert ficha == [
         "Falhas exploradas",
-        "Catálogo KEV, da CISA (CC0)",
+        "Catálogo KEV, da CISA\xa0(abre em nova aba) (CC0)",
         "Pacotes atingidos",
-        "GitHub Advisory Database (CC BY 4.0)",
+        "GitHub Advisory Database\xa0(abre em nova aba) (CC BY 4.0)",
         "Versão dos dados",
         "27 de novembro de 2026",
         "Última conferência",
@@ -429,7 +447,7 @@ def test_os_textos_do_rodape() -> None:
         "O FalhaViva reúne as falhas de segurança (CVEs) que já estão sendo exploradas, separa as "
         "que atingem quem programa e explica cada uma delas em português e em inglês. Usa apenas "
         "dados públicos e não escaneia sistemas de ninguém.",
-        "CVE é marca da MITRE (termos de uso).",
+        "CVE é marca da MITRE (termos de uso\xa0(abre em nova aba)).",
         "FalhaViva · Apache-2.0",
     ]
 
@@ -468,8 +486,9 @@ def test_sem_medicao_nao_ha_banner_nem_gerenciar() -> None:
         "button",
         "button",
     ]
-    assert [e.texto for e in sem if e.marca == "a"].count("Política de Privacidade") == 1
-    assert [e.texto for e in com if e.marca == "a"].count("Política de Privacidade") == 2
+    politica = "Política de Privacidade\xa0(abre em nova aba)"
+    assert [e.texto for e in sem if e.marca == "a"].count(politica) == 1
+    assert [e.texto for e in com if e.marca == "a"].count(politica) == 2
 
 
 def test_o_banner_comeca_escondido_e_traz_o_identificador() -> None:
@@ -492,13 +511,17 @@ def test_os_textos_do_banner() -> None:
     [aviso] = [e.texto for e in _ler(_COM_MEDICAO) if e.marca == "p" and "section" in e.dentro_de]
     assert aviso == (
         "Utilizo cookies para entender quais conteúdos são mais acessados e melhorar o site. Eles "
-        "só são ativados se você aceitar. Saiba mais na Política de Privacidade."
+        "só são ativados se você aceitar. Saiba mais na "
+        "Política de Privacidade\xa0(abre em nova aba)."
     )
     assert _ligacoes(_COM_MEDICAO, _FOLHA, "section") == [
-        ("Política de Privacidade", "https://ryanmorais.com.br/politica-de-privacidade/")
+        (
+            "Política de Privacidade\xa0(abre em nova aba)",
+            "https://ryanmorais.com.br/politica-de-privacidade/",
+        )
     ]
     assert _ligacoes(_COM_MEDICAO, _EM_INGLES, "section") == [
-        ("Privacy Policy", "https://ryanmorais.com.br/en/privacy-policy/")
+        ("Privacy Policy\xa0(opens in a new tab)", "https://ryanmorais.com.br/en/privacy-policy/")
     ]
 
 

@@ -57,6 +57,26 @@ _COOKIE = (
 # leitor de tela junta a última palavra de uma com a primeira da outra.
 ESPACO = html(t'<span class="so-para-leitor">{"\xa0"}</span>')
 
+
+def nova_aba(interface: Interface) -> Marcado:
+    """
+    Monta o aviso do fim de uma ligação para outro site, que abre outra aba.
+
+    A ligação leva ``target="_blank" rel="noopener"``, e a conferência das páginas exige os dois. O
+    aviso não aparece na tela: só o leitor de tela o lê, para a pessoa saber que mudou de aba. O
+    espaço antes do parêntese é o sem quebra, como o de ``ESPACO``: o comum, no começo de um texto
+    fora do desenho, some, e o NVDA lia "Código aberto(abre em nova aba)".
+
+    Args:
+        interface (Interface): Os textos do idioma.
+
+    Returns:
+        Marcado: O ``<span>``, para entrar antes do ``</a>``.
+    """
+    aviso = interface.texto("ligacao.nova-aba")
+    return html(t'<span class="so-para-leitor">{"\xa0"}({aviso})</span>')
+
+
 # ---------------------------------------------------------------------------
 # Entradas
 # ---------------------------------------------------------------------------
@@ -304,7 +324,8 @@ def _aviso(site: Site, interface: Interface) -> Marcado:
         t'<div class="dado-parado" role="status" data-nosnippet><p class="coluna">'
         t"<strong>{interface.texto('parado.desde', data=coleta)}</strong> "
         t"{interface.texto('parado.motivo')} {antes}"
-        t'<a href="{CATALOGO_KEV}">{interface.texto("parado.kev")}</a>{depois}</p></div>'
+        t'<a href="{CATALOGO_KEV}" target="_blank" rel="noopener">'
+        t'{interface.texto("parado.kev")}{nova_aba(interface)}</a>{depois}</p></div>'
     )
 
 
@@ -326,9 +347,11 @@ def _ficha(site: Site, interface: Interface) -> Marcado:
     """
     return html(
         t'<dl class="ficha"><dt>{interface.texto("rodape.exploradas")}</dt>'
-        t'<dd><a href="{CATALOGO_KEV}">{interface.texto("rodape.kev")}</a> (CC0)</dd>'
+        t'<dd><a href="{CATALOGO_KEV}" target="_blank" rel="noopener">'
+        t'{interface.texto("rodape.kev")}{nova_aba(interface)}</a> (CC0)</dd>'
         t"<dt>{interface.texto('rodape.pacotes')}</dt>"
-        t'<dd><a href="{AVISOS_DO_GITHUB}">GitHub Advisory Database</a> (CC BY 4.0)</dd>'
+        t'<dd><a href="{AVISOS_DO_GITHUB}" target="_blank" rel="noopener">'
+        t"GitHub Advisory Database{nova_aba(interface)}</a> (CC BY 4.0)</dd>"
         t"<dt>{interface.texto('rodape.versao')}</dt>"
         t"<dd>{data_por_extenso(site.dados_de, interface.idioma)}</dd>"
         t"<dt>{interface.texto('rodape.conferencia')}</dt>"
@@ -362,12 +385,13 @@ def _menu_do_rodape(site: Site, interface: Interface) -> Marcado:
         t'<nav class="menu-do-rodape" aria-label="{interface.texto("menu.rodape")}">'
         t'<a class="alvo" href="{caminho(Pagina.INICIAL, idioma)}">'
         t"{interface.texto('menu.semana')}</a>"
-        t'<a class="alvo" href="{CODIGO}">{interface.texto("rodape.codigo")}</a>'
+        t'<a class="alvo" href="{CODIGO}" target="_blank" rel="noopener">'
+        t'{interface.texto("rodape.codigo")}{nova_aba(interface)}</a>'
         t'<a class="alvo" href="{caminho(Pagina.GLOSSARIO, idioma)}">'
         t"{interface.texto('menu.glossario')}</a>{gerenciar}"
         t'<a class="alvo" href="{caminho(Pagina.RSS, idioma)}">RSS</a>'
-        t'<a class="alvo" href="{NEWSLETTER}" hreflang="{ETIQUETAS[Idioma.PT]}">'
-        t"{interface.texto('rodape.newsletter')}</a></nav>"
+        t'<a class="alvo" href="{NEWSLETTER}" hreflang="{ETIQUETAS[Idioma.PT]}" target="_blank" '
+        t'rel="noopener">{interface.texto("rodape.newsletter")}{nova_aba(interface)}</a></nav>'
     )
 
 
@@ -390,9 +414,10 @@ def _rodape(site: Site, interface: Interface) -> Marcado:
         t'<div class="sobre"><p class="marca">FalhaViva</p><p>{sobre}</p></div>'
         t'<div class="ficha-e-menu">{_ficha(site, interface)}{_menu_do_rodape(site, interface)}'
         t'</div><div class="legal"><p>{interface.texto("rodape.marca")} '
-        t'(<a href="{TERMOS_DA_CVE}">{interface.texto("rodape.termos")}</a>).</p>'
-        t'<a class="alvo" href="{POLITICA_DE_PRIVACIDADE[interface.idioma]}">'
-        t"{interface.texto('privacidade.politica')}</a>"
+        t'(<a href="{TERMOS_DA_CVE}" target="_blank" rel="noopener">'
+        t'{interface.texto("rodape.termos")}{nova_aba(interface)}</a>).</p>'
+        t'<a class="alvo" href="{POLITICA_DE_PRIVACIDADE[interface.idioma]}" target="_blank" '
+        t'rel="noopener">{interface.texto("privacidade.politica")}{nova_aba(interface)}</a>'
         t"<p>{interface.texto('rodape.licenca')}</p></div></div></footer>"
     )
 
@@ -419,8 +444,8 @@ def _banner(medicao: str, interface: Interface) -> Marcado:
         t'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">'
         t'<path d="{_COOKIE}"/></svg>{interface.texto("privacidade.titulo")}</h2>'
         t"<p>{interface.texto('privacidade.texto')} {interface.texto('privacidade.saiba')} "
-        t'<a href="{POLITICA_DE_PRIVACIDADE[interface.idioma]}">'
-        t"{interface.texto('privacidade.politica')}</a>.</p></div>"
+        t'<a href="{POLITICA_DE_PRIVACIDADE[interface.idioma]}" target="_blank" rel="noopener">'
+        t'{interface.texto("privacidade.politica")}{nova_aba(interface)}</a>.</p></div>'
         t'<div class="respostas"><button type="button" data-resposta="recusar">'
         t"{interface.texto('privacidade.recusar')}</button>"
         t'<button type="button" data-resposta="aceitar">'

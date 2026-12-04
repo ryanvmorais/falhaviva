@@ -239,3 +239,36 @@ def dentro(elementos: list[Elemento], de: Elemento) -> list[Elemento]:
         list[Elemento]: Os de dentro, na ordem.
     """
     return [elemento for elemento in elementos if de in elemento.em_volta]
+
+
+def conferir_nova_aba(elementos: list[Elemento], aviso: str) -> int:
+    """
+    Confere que cada ligação para outro site abre outra aba e avisa o leitor de tela.
+
+    As do próprio site abrem na mesma aba.
+
+    Args:
+        elementos (list[Elemento]): Os elementos de uma página ou de um trecho.
+        aviso (str): O aviso do idioma, sem os parênteses.
+
+    Returns:
+        int: Quantas ligações vão para outro site.
+    """
+    de_fora = 0
+    for ligacao in (e for e in elementos if e.marca == "a"):
+        atributos = ligacao.atributos
+        aba = (atributos.get("target"), atributos.get("rel"))
+        if not str(atributos.get("href")).startswith("https://"):
+            assert aba == (None, None)
+            continue
+        de_fora += 1
+        assert aba == ("_blank", "noopener")
+        # O aviso é o fim do nome da ligação, e só o leitor de tela o lê.
+        ultimo = dentro(elementos, ligacao)[-1]
+        assert (ultimo.marca, ultimo.classes, ultimo.texto) == (
+            "span",
+            frozenset({"so-para-leitor"}),
+            f"\xa0({aviso})",
+        )
+        assert ligacao.texto.endswith(ultimo.texto)
+    return de_fora

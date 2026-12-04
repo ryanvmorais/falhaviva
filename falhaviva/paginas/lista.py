@@ -28,7 +28,7 @@ from falhaviva.paginas.frases import (
 from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.interface import POR_PREENCHER, Interface, textos_dos_verbetes
 from falhaviva.paginas.marcacao import Marcado, html
-from falhaviva.paginas.moldura import ESPACO, Folha, Site
+from falhaviva.paginas.moldura import ESPACO, Folha, Site, nova_aba
 from falhaviva.paginas.registro import TECNOLOGIAS_POR_PREENCHER
 from falhaviva.textos import TextosDoVerbete
 
@@ -152,7 +152,8 @@ def _demais(mes: Mes, itens: Sequence[Item], interface: Interface) -> list[Marca
     titulo = interface.texto("lista.demais", mes=mes_por_extenso(mes, idioma), n=len(itens))
     linhas = [
         html(
-            t'<tr><td><a class="alvo codigo" href="{registro_no_nvd(item.cve)}">{item.cve}</a></td>'
+            t'<tr><td><a class="alvo codigo" href="{registro_no_nvd(item.cve)}" target="_blank" '
+            t'rel="noopener">{item.cve}{nova_aba(interface)}</a></td>'
             t'<td>{item.produto}<span class="so-no-celular apoio"><br>'
             t"{item.fabricante}, {data_curta(item.entrada, idioma)}</span></td>"
             t'<td class="so-no-largo">{item.fabricante}</td>'

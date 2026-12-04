@@ -78,7 +78,8 @@ def _pagina(idioma: Idioma, titulo: str, marcas: str) -> bytes:
         f'<link rel="preload" href="{_FONTE}" as="font" crossorigin>'
         f'<link rel="stylesheet" href="{_FOLHA}"></head>'
         '<body><section><h2 id="aviso">Aviso</h2></section>'
-        '<header><a href="/">Início</a><a href="https://example.com/">Fora</a></header>'
+        '<header><a href="/">Início</a>'
+        '<a href="https://example.com/" target="_blank" rel="noopener">Fora</a></header>'
         '<main><h1 id="topo">Título</h1><h2>Seção</h2><h3>Parte</h3><h2>Outra</h2>'
         "<p>Texto</p></main><footer><p>Fim</p></footer></body></html>"
     ).encode()
@@ -267,7 +268,6 @@ def test_a_marca_que_a_politica_nao_permite_e_recusada(marca: str) -> None:
         ("p", "ONCLICK"),
         ("p", "srcdoc"),
         ("meta", "http-equiv"),
-        ("a", "target"),
         ("a", "ping"),
         ("a", "referrerpolicy"),
         ("p", "href"),
@@ -464,11 +464,42 @@ def test_a_folha_que_importa_outra_e_recusada(regra: str) -> None:
         "#topo",
         "/falhas/#topo",
         "/en/404.html#aviso",
-        "https://example.com/#qualquer",
     ],
 )
 def test_a_ligacao_que_existe_e_aceita(destino: str) -> None:
     conferir(_com(f'<a href="{destino}">Aqui</a>'))
+
+
+@pytest.mark.parametrize("rel", ["noopener", "noopener noreferrer"])
+def test_a_ligacao_para_outro_site_abre_outra_aba(rel: str) -> None:
+    conferir(_com(f'<a href="https://example.com/#qualquer" target="_blank" rel="{rel}">Fora</a>'))
+
+
+@pytest.mark.parametrize(
+    "atributos",
+    [
+        "",
+        'target="_blank"',
+        'rel="noopener"',
+        'target="_blank" rel="noreferrer"',
+        'target="_self" rel="noopener"',
+        'target="outra" rel="noopener"',
+    ],
+)
+def test_a_ligacao_para_outro_site_sem_outra_aba_e_recusada(atributos: str) -> None:
+    """Sem o ``noopener``, a página aberta teria acesso à janela de origem."""
+    assert (
+        _mensagem(_com(f'<a href="https://example.com/" {atributos}>Fora</a>'))
+        == f"{_LISTA}: tem uma ligação para outro site que não abre outra aba com noopener"
+    )
+
+
+@pytest.mark.parametrize("destino", ["/", "#topo"])
+def test_a_ligacao_do_proprio_site_nao_abre_outra_aba(destino: str) -> None:
+    assert (
+        _mensagem(_com(f'<a href="{destino}" target="_blank" rel="noopener">Aqui</a>'))
+        == f"{_LISTA}: tem target numa ligação do próprio site"
+    )
 
 
 def test_a_ancora_sem_caminho_e_da_propria_pagina() -> None:

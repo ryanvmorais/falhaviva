@@ -9,7 +9,15 @@ import pytest
 from falhaviva.paginas.erro import montar_erro
 from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.moldura import Folha, emoldurar
-from tests.paginas import SITE, SO_PORTUGUES, Elemento, com_classe, ler, montar_modelo
+from tests.paginas import (
+    SITE,
+    SO_PORTUGUES,
+    Elemento,
+    com_classe,
+    conferir_nova_aba,
+    ler,
+    montar_modelo,
+)
 
 # ---------------------------------------------------------------------------
 # Auxiliares
@@ -95,7 +103,7 @@ def test_os_textos_em_portugues() -> None:
             " do fabricante.",
         ),
         ("a", "Ver as falhas da semana"),
-        ("a", "Procurar no catálogo KEV"),
+        ("a", "Procurar no catálogo KEV\xa0(abre em nova aba)"),
     ]
 
 
@@ -111,7 +119,7 @@ def test_os_textos_em_ingles() -> None:
             " vendor\N{RIGHT SINGLE QUOTATION MARK}s advisory.",
         ),
         ("a", "See the week\N{RIGHT SINGLE QUOTATION MARK}s flaws"),
-        ("a", "Search the KEV catalog"),
+        ("a", "Search the KEV catalog\xa0(opens in a new tab)"),
     ]
 
 
@@ -128,6 +136,8 @@ def test_leva_a_inicial_do_idioma_e_ao_catalogo(idioma: Idioma, inicial: str) ->
         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
     ]
     assert ["vazado" in e.classes for e in ligacoes] == [False, True]
+    aviso = "abre em nova aba" if idioma is Idioma.PT else "opens in a new tab"
+    assert conferir_nova_aba(ler(_folha(idioma).conteudo), aviso) == 1
 
 
 def test_o_registro_sem_sinal_por_inteiro() -> None:
