@@ -405,14 +405,14 @@ def test_o_rodape_em_ingles() -> None:
         ),
         ("GitHub Advisory Database\xa0(opens in a new tab)", "https://github.com/advisories"),
         ("Week", "/en/"),
-        ("Open source\xa0(opens in a new tab)", "https://github.com/ryanvmorais/falhaviva"),
+        ("Open Source\xa0(opens in a new tab)", "https://github.com/ryanvmorais/falhaviva"),
         ("Glossary", "/en/glossary/"),
         ("RSS", "/en/rss.xml"),
         (
             "Newsletter (Portuguese)\xa0(opens in a new tab)",
             "https://ryanmorais.com.br/newsletter/",
         ),
-        ("terms of use\xa0(opens in a new tab)", "https://www.cve.org/Legal/TermsOfUse"),
+        ("Terms of Use\xa0(opens in a new tab)", "https://www.cve.org/Legal/TermsOfUse"),
         ("Privacy Policy\xa0(opens in a new tab)", "https://ryanmorais.com.br/en/privacy-policy/"),
     ]
 
