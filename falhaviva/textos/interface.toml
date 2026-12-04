@@ -681,7 +681,7 @@ pt = "Nenhum com a CISA, o GitHub ou a MITRE"
 en = "None with CISA, GitHub or MITRE"
 
 [rodape.codigo]
-pt = "Código aberto"
+pt = "Código Aberto"
 en = "Open source"
 
 # Ela só existe em português.
@@ -694,7 +694,7 @@ pt = "CVE é marca da MITRE"
 en = "CVE is a trademark of MITRE"
 
 [rodape.termos]
-pt = "termos de uso"
+pt = "Termos de Uso"
 en = "terms of use"
 
 [rodape.licenca]

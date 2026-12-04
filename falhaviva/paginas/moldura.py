@@ -65,7 +65,7 @@ def nova_aba(interface: Interface) -> Marcado:
     A ligação leva ``target="_blank" rel="noopener"``, e a conferência das páginas exige os dois. O
     aviso não aparece na tela: só o leitor de tela o lê, para a pessoa saber que mudou de aba. O
     espaço antes do parêntese é o sem quebra, como o de ``ESPACO``: o comum, no começo de um texto
-    fora do desenho, some, e o NVDA lia "Código aberto(abre em nova aba)".
+    fora do desenho, some, e o NVDA lia "Código Aberto(abre em nova aba)".
 
     Args:
         interface (Interface): Os textos do idioma.
