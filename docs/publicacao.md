@@ -13,7 +13,7 @@ O site é uma pasta de arquivos prontos, sem servidor, enviada à Cloudflare (Wo
 
 Só há uma publicação por vez, e nenhuma é interrompida. Das que esperam, o GitHub guarda a mais nova. Pull request, fork e outra branch não publicam.
 
-O GitHub desliga o agendamento de um repositório público depois de 60 dias sem atividade. Quando a atualização para, cada página passa a avisar o leitor, 48 horas depois da última coleta.
+O GitHub desliga o agendamento de um repositório público depois de 60 dias sem atividade. Quando a atualização para, cada página passa a avisar o leitor, 48 horas depois da última coleta. Com o Actions fora do ar, o site pode ser [publicado pela máquina](#publicar-pela-máquina).
 
 ## O que cada passo confere
 
@@ -83,6 +83,70 @@ Sem um site no ar, não há mapa a comparar, e a execução para. A opção `sem
 
 - **Pelo repositório:** reverter o commit por pull request. O merge dispara uma publicação, com uma coleta nova. É o caminho que dura. Se a volta tirar mais de 5 páginas do ar, ela para na comparação, e o disparo à mão com `sem-comparacao` a conclui.
 - **Pela hospedagem:** voltar à versão anterior, no painel da Cloudflare ou com `wrangler rollback`. É o mais rápido, mas a próxima publicação, agendada ou por push, põe no ar a da `main` de novo. Desativar o workflow segura a versão anterior até o commit ser revertido.
+
+## Publicar pela máquina
+
+Quando o Actions está fora do ar, nenhum gatilho publica, nem o disparo de reserva, que só pede uma execução. O site pode então ser publicado de uma máquina, com os passos do workflow, na mesma ordem, num terminal com Bash (no Windows, o Git Bash). A coleta consulta a API do GitHub: com ela fora do ar, não há como publicar.
+
+Antes de começar, confira na aba **Actions** que nenhuma publicação está em andamento. A fila do workflow não vale para a máquina, e de duas publicações ao mesmo tempo fica no ar a que enviar por último.
+
+1. **A árvore igual à `main`.** O `git status` não mostra nada, e os dois commits do `rev-parse` são o mesmo:
+
+   ```bash
+   git switch main
+   git pull --ff-only
+   git status --porcelain
+   git rev-parse HEAD origin/main
+   ```
+
+2. **O portão de qualidade**, o mesmo do CI. Uma falha para aqui:
+
+   ```bash
+   uv sync --locked
+   uv run ruff check .
+   uv run black --check .
+   uv run mypy
+   uv run pytest --cov
+   node --test "tests/js/*.test.js"
+   ```
+
+3. **Coleta, geração e comparação.** A coleta pede um token de leitura do GitHub, como no [README](../README.md); a geração, o identificador da medição do ambiente `producao`, que vazio deixaria o site sem medição. A comparação nunca é pulada aqui:
+
+   ```bash
+   read -rs GITHUB_TOKEN && export GITHUB_TOKEN
+   mkdir -p dados
+   uv run python -m falhaviva coletar --saida dados/modelo.json
+   unset GITHUB_TOKEN
+   GA_MEASUREMENT_ID=G-XXXXXXXXXX uv run python -m falhaviva gerar --modelo dados/modelo.json --saida site
+   uv run python -m falhaviva comparar --site site
+   ```
+
+4. **A credencial, criada na hora.** Na Cloudflare, crie um token de API com o mesmo alcance do token do workflow (veja [O que o ambiente precisa ter](#o-que-o-ambiente-precisa-ter)) e com a validade terminando no mesmo dia. Ele não vai para arquivo nenhum.
+
+5. **A ponta e o envio.** Logo antes de enviar, confira de novo que a `main` não mudou o que vai ao ar; se mudou, recomece do primeiro passo. A credencial só existe no comando que envia:
+
+   ```bash
+   git fetch origin main
+   git diff --quiet HEAD origin/main -- falhaviva hospedagem .python-version .github/workflows/publicar.yml && echo "em dia"
+
+   cd hospedagem
+   npm ci --ignore-scripts
+   read -rs token
+   read -r conta
+   CLOUDFLARE_API_TOKEN="$token" CLOUDFLARE_ACCOUNT_ID="$conta" node_modules/.bin/wrangler deploy --config wrangler.json --message "$(git rev-parse HEAD)"
+   unset token conta
+   cd ..
+   ```
+
+   O disparo de reserva só precisa ir junto se `hospedagem/reserva/` mudou na `main` desde a última publicação do workflow: no mesmo comando, com `--config reserva/wrangler.json`.
+
+6. **A conferência do que está no ar.** Uma falha aqui deixa o envio no ar, como no workflow; [Como voltar atrás](#como-voltar-atrás) vale igual:
+
+   ```bash
+   uv run python -m falhaviva conferir --site site
+   ```
+
+7. **Depois.** Apague o token na Cloudflare, sem esperar o vencimento. A medição fica para a próxima execução do workflow. Com a coleta nova no ar, o disparo de reserva volta a registrar "em dia", e quando o Actions voltar a próxima publicação segue o caminho de sempre.
 
 ## A ferramenta que envia
 
