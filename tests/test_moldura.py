@@ -385,11 +385,11 @@ def test_o_rodape_em_portugues() -> None:
         ),
         ("GitHub Advisory Database\xa0(abre em nova aba)", "https://github.com/advisories"),
         ("Semana", "/"),
-        ("Código aberto\xa0(abre em nova aba)", "https://github.com/ryanvmorais/falhaviva"),
+        ("Código Aberto\xa0(abre em nova aba)", "https://github.com/ryanvmorais/falhaviva"),
         ("Glossário", "/glossario/"),
         ("RSS", "/rss.xml"),
         ("Newsletter\xa0(abre em nova aba)", "https://ryanmorais.com.br/newsletter/"),
-        ("termos de uso\xa0(abre em nova aba)", "https://www.cve.org/Legal/TermsOfUse"),
+        ("Termos de Uso\xa0(abre em nova aba)", "https://www.cve.org/Legal/TermsOfUse"),
         (
             "Política de Privacidade\xa0(abre em nova aba)",
             "https://ryanmorais.com.br/politica-de-privacidade/",
@@ -405,14 +405,14 @@ def test_o_rodape_em_ingles() -> None:
         ),
         ("GitHub Advisory Database\xa0(opens in a new tab)", "https://github.com/advisories"),
         ("Week", "/en/"),
-        ("Open source\xa0(opens in a new tab)", "https://github.com/ryanvmorais/falhaviva"),
+        ("Open Source\xa0(opens in a new tab)", "https://github.com/ryanvmorais/falhaviva"),
         ("Glossary", "/en/glossary/"),
         ("RSS", "/en/rss.xml"),
         (
             "Newsletter (Portuguese)\xa0(opens in a new tab)",
             "https://ryanmorais.com.br/newsletter/",
         ),
-        ("terms of use\xa0(opens in a new tab)", "https://www.cve.org/Legal/TermsOfUse"),
+        ("Terms of Use\xa0(opens in a new tab)", "https://www.cve.org/Legal/TermsOfUse"),
         ("Privacy Policy\xa0(opens in a new tab)", "https://ryanmorais.com.br/en/privacy-policy/"),
     ]
 
@@ -447,7 +447,7 @@ def test_os_textos_do_rodape() -> None:
         "O FalhaViva reúne as falhas de segurança (CVEs) que já estão sendo exploradas, separa as "
         "que atingem quem programa e explica cada uma delas em português e em inglês. Usa apenas "
         "dados públicos e não escaneia sistemas de ninguém.",
-        "CVE é marca da MITRE (termos de uso\xa0(abre em nova aba)).",
+        "CVE é marca da MITRE (Termos de Uso\xa0(abre em nova aba)).",
         "FalhaViva · Apache-2.0",
     ]
 
