@@ -376,7 +376,7 @@ def test_o_rodape_em_portugues() -> None:
         ("Catálogo KEV, da CISA", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"),
         ("GitHub Advisory Database", "https://github.com/advisories"),
         ("Semana", "/"),
-        ("Código", "https://github.com/ryanvmorais/falhaviva"),
+        ("Código aberto", "https://github.com/ryanvmorais/falhaviva"),
         ("Glossário", "/glossario/"),
         ("RSS", "/rss.xml"),
         ("Newsletter", "https://ryanmorais.com.br/newsletter/"),
@@ -390,7 +390,7 @@ def test_o_rodape_em_ingles() -> None:
         ("KEV catalog, by CISA", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"),
         ("GitHub Advisory Database", "https://github.com/advisories"),
         ("Week", "/en/"),
-        ("Source code", "https://github.com/ryanvmorais/falhaviva"),
+        ("Open source", "https://github.com/ryanvmorais/falhaviva"),
         ("Glossary", "/en/glossary/"),
         ("RSS", "/en/rss.xml"),
         ("Newsletter (Portuguese)", "https://ryanmorais.com.br/newsletter/"),
@@ -430,7 +430,7 @@ def test_os_textos_do_rodape() -> None:
         "que atingem quem programa e explica cada uma delas em português e em inglês. Usa apenas "
         "dados públicos e não escaneia sistemas de ninguém.",
         "CVE é marca da MITRE (termos de uso).",
-        "Código aberto, licença Apache 2.0.",
+        "FalhaViva · Apache-2.0",
     ]
 
 

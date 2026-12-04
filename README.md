@@ -12,7 +12,7 @@
 
 ![O FalhaViva no desktop e no celular: no desktop, o título "As vulnerabilidades que já estão sendo exploradas e atingem quem programa" e o quadro "Marque o que você usa", com PHP e CMS e Java marcados e as linhas deles em rosa; no celular, a página de uma falha do Drupal Core, com o que ela permite e o registro de PHP e CMS](docs/imagens/falhaviva-exploited-cve-dashboard-hero.webp)
 
-_O FalhaViva no ar, com os dados conferidos em 3 de dezembro de 2026: no desktop, a página inicial com PHP e CMS e Java marcados; no celular, a página de uma falha do Drupal._
+_O FalhaViva no ar, com os dados conferidos em 4 de dezembro de 2026: no desktop, a página inicial com PHP e CMS e Java marcados; no celular, a página de uma falha do Drupal._
 
 <details>
 <summary>Ver a página inteira</summary>
@@ -34,7 +34,7 @@ Ele é feito para quem programa e mantém sistemas: um site em Drupal ou TYPO3, 
   <img alt="Quatro passos no quadro &quot;Marque o que você usa&quot;: o registro sem nada marcado, PHP e CMS marcado com a linha em rosa, Java marcado também e a lista só com as falhas dessas duas tecnologias, cada uma com o que fazer" src="docs/imagens/falhaviva-exploited-cve-dashboard-filter-demo.gif">
 </picture>
 
-_Prints reais do site no ar, com os dados conferidos em 3 de dezembro de 2026._
+_Prints reais do site no ar, com os dados conferidos em 4 de dezembro de 2026._
 
 - **A semana:** quantas falhas entraram no catálogo de exploradas e quantas são de tecnologia de quem programa.
 - **Marque o que você usa:** nove grupos (PHP e CMS, Python e IA, JavaScript, Java, .NET, Repositórios e CI, Linux, Bancos de dados e Outras linguagens), cada um com o registro das últimas 26 semanas. A escolha fica só no seu navegador.

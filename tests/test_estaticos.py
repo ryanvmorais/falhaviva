@@ -349,6 +349,14 @@ def test_o_foco_e_visivel() -> None:
     assert not re.search(r"outline: (?:none|0)", _FOLHA)
 
 
+def test_o_cabecalho_e_o_rodape_fecham_o_conteudo_com_a_mesma_linha() -> None:
+    """A linha embaixo do cabeçalho e a de cima do rodapé têm a mesma espessura e a mesma cor."""
+    cabecalho = re.search(r"\n  \.cabecalho \{[^}]*?border-bottom: ([^;]+);", _FOLHA)
+    rodape = re.search(r"\n  \.rodape \{[^}]*?border-top: ([^;]+);", _FOLHA)
+    assert cabecalho and rodape
+    assert rodape[1] == cabecalho[1]
+
+
 def test_o_banner_aberto_nao_encobre_o_foco() -> None:
     """
     O cartão fixo cobre o pé da janela, e o Tab só rola até o elemento entrar nela.

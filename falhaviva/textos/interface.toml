@@ -681,8 +681,8 @@ pt = "Nenhum com a CISA, o GitHub ou a MITRE"
 en = "None with CISA, GitHub or MITRE"
 
 [rodape.codigo]
-pt = "Código"
-en = "Source code"
+pt = "Código aberto"
+en = "Open source"
 
 # Ela só existe em português.
 [rodape.newsletter]
@@ -698,8 +698,8 @@ pt = "termos de uso"
 en = "terms of use"
 
 [rodape.licenca]
-pt = "Código aberto, licença Apache 2.0."
-en = "Open source, Apache 2.0 license."
+pt = "FalhaViva · Apache-2.0"
+en = "FalhaViva · Apache-2.0"
 
 # --- Privacidade -------------------------------------------------------------
 

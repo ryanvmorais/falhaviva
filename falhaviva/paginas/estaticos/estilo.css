@@ -243,10 +243,11 @@
     text-wrap: pretty;
   }
 
-  /* 4. Rodapé */
+  /* 4. Rodapé
+     A linha de cima é a mesma de baixo do cabeçalho: as duas fecham o conteúdo com o mesmo peso. */
   .rodape {
     padding: 36px var(--margem) 32px;
-    border-top: 2px solid var(--tinta);
+    border-top: 1px solid var(--linha);
   }
 
   .rodape > .coluna {
