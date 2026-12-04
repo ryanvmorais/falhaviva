@@ -10,7 +10,7 @@ from falhaviva.paginas.calendario import mes_de, mes_por_extenso
 from falhaviva.paginas.enderecos import CATALOGO_KEV, Pagina, caminho
 from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.marcacao import html
-from falhaviva.paginas.moldura import Folha, Site
+from falhaviva.paginas.moldura import Folha, Site, nova_aba
 
 # ---------------------------------------------------------------------------
 # Página
@@ -52,7 +52,8 @@ def montar_erro(modelo: Modelo, site: Site, idioma: Idioma) -> Folha:
             t"<p>{interface.texto('erro.quais', mes=mes)}</p>"
             t'<div class="botoes"><a class="botao" href="{caminho(Pagina.INICIAL, idioma)}">'
             t"{interface.texto('erro.semana')}</a>"
-            t'<a class="botao vazado" href="{CATALOGO_KEV}">{interface.texto("erro.kev")}</a>'
+            t'<a class="botao vazado" href="{CATALOGO_KEV}" target="_blank" rel="noopener">'
+            t'{interface.texto("erro.kev")}{nova_aba(interface)}</a>'
             t"</div></div></div></main>"
         ),
         indexar=False,

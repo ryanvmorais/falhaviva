@@ -26,6 +26,7 @@ from tests.paginas import (
     SO_PORTUGUES,
     Elemento,
     com_classe,
+    conferir_nova_aba,
     dentro,
     item_da_cve,
     ler,
@@ -473,7 +474,7 @@ def test_cada_acao(
     assert _textos(secao, "li") == passos
     assert _textos(secao, "p") == [
         *apoio,
-        "Abrir o aviso (example.com)",
+        "Abrir o aviso (example.com)\xa0(abre em nova aba)",
         "O FalhaViva não verifica a versão que você instalou: "
         "confira sempre o aviso do fabricante.",
     ]
@@ -481,8 +482,13 @@ def test_cada_acao(
 
 def test_a_acao_leva_ao_aviso() -> None:
     [botao] = com_classe(_ler(), "botao")
-    assert botao.texto == "Abrir o aviso (example.com)"
-    assert botao.atributos == {"class": "botao", "href": "https://example.com/aviso"}
+    assert botao.texto == "Abrir o aviso (example.com)\xa0(abre em nova aba)"
+    assert botao.atributos == {
+        "class": "botao",
+        "href": "https://example.com/aviso",
+        "target": "_blank",
+        "rel": "noopener",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -668,7 +674,20 @@ def test_as_fontes_na_ordem_do_modelo() -> None:
 
 def test_o_leitor_de_tela_separa_a_fonte_do_endereco() -> None:
     [ligacao] = [e for e in _secao(_ler(links=[_NVD]), "Fontes") if e.atributos.get("href") == _NVD]
-    assert ligacao.texto == "Registro no NVD\xa0nvd.nist.gov/vuln/detail/CVE-2026-10001"
+    assert ligacao.texto == (
+        "Registro no NVD\xa0nvd.nist.gov/vuln/detail/CVE-2026-10001\xa0(abre em nova aba)"
+    )
+
+
+@pytest.mark.parametrize(
+    ("idioma", "aviso"), [(Idioma.PT, "abre em nova aba"), (Idioma.EN, "opens in a new tab")]
+)
+def test_as_ligacoes_para_outro_site_abrem_outra_aba(idioma: Idioma, aviso: str) -> None:
+    """O aviso e as fontes abrem outra aba; as ligações do próprio site, a mesma."""
+    elementos = _ler(links=[_NVD], idioma=idioma)
+    # Controle: a página tem ligações do próprio site.
+    assert [e for e in elementos if str(e.atributos.get("href")).startswith("/")]
+    assert conferir_nova_aba(elementos, aviso) == 3
 
 
 def test_a_fonte_repetida_aparece_uma_vez() -> None:

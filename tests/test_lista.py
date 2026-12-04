@@ -14,7 +14,16 @@ from falhaviva.paginas.idiomas import Idioma
 from falhaviva.paginas.lista import montar_lista
 from falhaviva.paginas.moldura import Folha
 from tests.construtores import item_do_modelo, item_que_nao_atinge, verbete
-from tests.paginas import SITE, SO_PORTUGUES, Elemento, com_classe, dentro, ler, montar_modelo
+from tests.paginas import (
+    SITE,
+    SO_PORTUGUES,
+    Elemento,
+    com_classe,
+    conferir_nova_aba,
+    dentro,
+    ler,
+    montar_modelo,
+)
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -320,8 +329,8 @@ def test_cada_item_fica_no_mes_dele() -> None:
     )
     codigos = [[e.texto for e in com_classe(mes, "codigo")] for mes in (novembro, outubro)]
     assert codigos == [
-        ["CVE-2026-20001", "CVE-2026-30001"],
-        ["CVE-2026-20002", "CVE-2026-30002"],
+        ["CVE-2026-20001", "CVE-2026-30001\xa0(abre em nova aba)"],
+        ["CVE-2026-20002", "CVE-2026-30002\xa0(abre em nova aba)"],
     ]
 
 
@@ -534,23 +543,27 @@ def test_o_mes_so_com_os_que_nao_atingem(idioma: Idioma, texto: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("idioma", "titulo", "cabecas", "data"),
+    ("idioma", "titulo", "cabecas", "data", "aviso"),
     [
         (
             Idioma.PT,
             "Demais itens do catálogo em novembro de 2026: 1",
             ["CVE", "ProdutoProduto, fabricante e entrada", "Fabricante", "Entrou em"],
             "27/11",
+            "abre em nova aba",
         ),
         (
             Idioma.EN,
             "Other catalog items in November 2026: 1",
             ["CVE", "ProductProduct, vendor and date added", "Vendor", "Added on"],
             "Nov 27",
+            "opens in a new tab",
         ),
     ],
 )
-def test_a_tabela_dos_demais(idioma: Idioma, titulo: str, cabecas: list[str], data: str) -> None:
+def test_a_tabela_dos_demais(
+    idioma: Idioma, titulo: str, cabecas: list[str], data: str, aviso: str
+) -> None:
     mes = _meses(_ler(_item(1), _de_fora(1), idioma=idioma))[0]
     assert _textos(mes, "h3")[1] == titulo
     [tabela] = com_classe(mes, "demais")
@@ -559,13 +572,14 @@ def test_a_tabela_dos_demais(idioma: Idioma, titulo: str, cabecas: list[str], da
     assert _textos(de_dentro, "th") == cabecas
     assert {e.atributos["scope"] for e in de_dentro if e.marca == "th"} == {"col"}
     assert _textos(de_dentro, "td") == [
-        "CVE-2026-30001",
+        f"CVE-2026-30001\xa0({aviso})",
         f"ServidorExemplo, {data}",
         "Exemplo",
         data,
     ]
     [ligacao] = [e for e in de_dentro if e.marca == "a"]
     assert ligacao.atributos["href"] == "https://nvd.nist.gov/vuln/detail/CVE-2026-30001"
+    assert conferir_nova_aba(de_dentro, aviso) == 1
 
 
 def test_no_celular_o_fabricante_e_a_data_ficam_sob_o_produto() -> None:

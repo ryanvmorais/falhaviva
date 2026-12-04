@@ -45,7 +45,7 @@ from falhaviva.paginas.idiomas import ETIQUETAS, Idioma
 from falhaviva.paginas.inicio import semanas_da_inicial
 from falhaviva.paginas.interface import Interface, textos_dos_verbetes
 from falhaviva.paginas.marcacao import Marcado, html
-from falhaviva.paginas.moldura import ESPACO, Folha, Site
+from falhaviva.paginas.moldura import ESPACO, Folha, Site, nova_aba
 from falhaviva.paginas.registro import (
     QUADRO_DA_FALHA,
     SEMANAS,
@@ -204,8 +204,9 @@ def _acao(item: Item, interface: Interface) -> Marcado:
     apoio = [] if texto_de_apoio is None else [html(t"<p>{texto_de_apoio}</p>")]
     return html(
         t'<section class="acao"><h2 class="{destaque}">{frase_da_acao(item, interface)}</h2>'
-        t'{lista}{apoio}<p class="do-aviso"><a class="botao" href="{endereco_do_aviso(item)}">'
-        t"{texto_do_aviso(item, interface)}</a></p>"
+        t'{lista}{apoio}<p class="do-aviso"><a class="botao" href="{endereco_do_aviso(item)}" '
+        t'target="_blank" rel="noopener">{texto_do_aviso(item, interface)}{nova_aba(interface)}'
+        t"</a></p>"
         t'<p class="confira">{interface.texto("falha.confira")}</p></section>'
     )
 
@@ -353,20 +354,23 @@ def _tipos(
 # ---------------------------------------------------------------------------
 
 
-def _fonte(endereco: str, nome: str) -> Marcado:
+def _fonte(endereco: str, nome: str, interface: Interface) -> Marcado:
     """
     Monta a ligação para uma fonte.
 
     Args:
         endereco (str): O endereço, já conferido na leitura.
         nome (str): O que ela é.
+        interface (Interface): Os textos do idioma.
 
     Returns:
         Marcado: O ``<li>``, com o endereço à vista.
     """
     return html(
-        t'<li><a href="{endereco}"><span class="nome">{nome}</span>{ESPACO}'
-        t'<span class="apoio">{endereco.removeprefix(_ESQUEMA)}</span></a></li>'
+        t'<li><a href="{endereco}" target="_blank" rel="noopener">'
+        t'<span class="nome">{nome}</span>{ESPACO}'
+        t'<span class="apoio">{endereco.removeprefix(_ESQUEMA)}</span>'
+        t"{nova_aba(interface)}</a></li>"
     )
 
 
@@ -387,7 +391,7 @@ def _fontes(item: Item, interface: Interface) -> Marcado:
             "fontes.nvd" if dominio(link) == DOMINIO_DO_NVD else "fontes.aviso"
         )
     enderecos = dict.fromkeys([*item.links, *item.avisos])
-    fontes = [_fonte(endereco, nomes[endereco]) for endereco in enderecos]
+    fontes = [_fonte(endereco, nomes[endereco], interface) for endereco in enderecos]
     lista = [html(t'<ul class="ligacoes">{fontes}</ul>')] if fontes else []
     return html(
         t'<section><h2 class="bloco">{interface.texto("fontes.titulo")}</h2>{lista}'

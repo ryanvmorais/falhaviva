@@ -701,6 +701,13 @@ en = "terms of use"
 pt = "FalhaViva · Apache-2.0"
 en = "FalhaViva · Apache-2.0"
 
+# --- Ligações para outros sites ----------------------------------------------
+
+# Só o leitor de tela lê, no fim de cada ligação para outro site, entre parênteses.
+[ligacao.nova-aba]
+pt = "abre em nova aba"
+en = "opens in a new tab"
+
 # --- Privacidade -------------------------------------------------------------
 
 [privacidade.politica]

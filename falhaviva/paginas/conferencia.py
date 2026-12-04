@@ -32,11 +32,16 @@ _IDIOMA_PADRAO = "x-default"
 # O que a política não permite em nenhuma página, ou o que mudaria o efeito dela.
 _MARCAS_RECUSADAS = frozenset({"style", "base", "form", "iframe", "object", "embed"})
 
-# Além dos de evento. O `target` daria à página aberta o acesso à janela de origem, e o `ping` e o
-# `referrerpolicy` contariam a outro site de onde a pessoa veio.
-_ATRIBUTOS_RECUSADOS = frozenset(
-    {"style", "srcdoc", "http-equiv", "target", "ping", "referrerpolicy"}
-)
+# Além dos de evento. O `ping` e o `referrerpolicy` contariam a outro site de onde a pessoa veio.
+_ATRIBUTOS_RECUSADOS = frozenset({"style", "srcdoc", "http-equiv", "ping", "referrerpolicy"})
+
+# A ligação para outro site abre outra aba, para a pessoa não sair do FalhaViva, e só com o
+# `noopener`, que tira da página aberta o acesso à janela de origem. As do próprio site abrem na
+# mesma aba.
+# Ligação para outro site só em `https`: a conferência das ligações recusa o resto.
+_DE_FORA = "https://"
+_OUTRA_ABA = "_blank"
+_SEM_ACESSO_A_ORIGEM = "noopener"
 _PREFIXO_DE_EVENTO = "on"
 
 # Os atributos que levam um endereço, e as marcas em que são aceitos. Numa marca que não está aqui,
@@ -202,6 +207,7 @@ class _Leitor(HTMLParser):
             case "link":
                 self._ler_link(atributos)
             case "a":
+                self._conferir_aba(atributos)
                 if "href" in atributos:
                     self.ligacoes.append(atributos["href"])
             case "script" | "img":
@@ -247,6 +253,29 @@ class _Leitor(HTMLParser):
                     self.caminho,
                     f"tem {_nome(nome)} em <{_nome(marca)}>, que a política não permite",
                 )
+
+    def _conferir_aba(self, atributos: Mapping[str, str]) -> None:
+        """
+        Confere em que aba uma ligação abre.
+
+        Args:
+            atributos (Mapping[str, str]): Os atributos da ``<a>``.
+
+        Raises:
+            ErroDeColeta: Se uma ligação para outro site não abrir outra aba com o ``noopener``, ou
+                se uma do próprio site tiver ``target``.
+        """
+        if atributos.get("href", "").startswith(_DE_FORA):
+            if (
+                atributos.get("target") != _OUTRA_ABA
+                or _SEM_ACESSO_A_ORIGEM not in atributos.get("rel", "").split()
+            ):
+                _falhar(
+                    self.caminho,
+                    "tem uma ligação para outro site que não abre outra aba com noopener",
+                )
+        elif "target" in atributos:
+            _falhar(self.caminho, "tem target numa ligação do próprio site")
 
     def _ler_meta(self, atributos: Mapping[str, str]) -> None:
         """
