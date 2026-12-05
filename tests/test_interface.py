@@ -28,6 +28,7 @@ from falhaviva.paginas.interface import (
     carregar_interface,
     idiomas_completos,
     ler_interface,
+    sem_palavra_sozinha,
     textos_do_verbete,
     textos_dos_verbetes,
     verbetes_que_faltam,
@@ -555,3 +556,49 @@ def test_recusa_as_formas_com_campos_que_nao_sao_os_do_texto() -> None:
     portugues = carregar_interface()[Idioma.PT]
     with pytest.raises(ValueError, match=r"^resposta\.total\.um: os campos não são os do texto$"):
         portugues.formas("resposta.total", semanas=26)
+
+
+# ---------------------------------------------------------------------------
+# Palavra sozinha
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        (
+            "Marque o que você usa para ver só o que interessa.",
+            "Marque o que você usa para ver só o que\xa0interessa.",
+        ),
+        ("Veja no aviso se há versão corrigida", "Veja no aviso se há versão\xa0corrigida"),
+        ("um dois três quatro cinco ", "um dois três quatro\xa0cinco "),
+    ],
+)
+def test_junta_as_duas_ultimas_palavras_da_frase(texto: str, esperado: str) -> None:
+    assert sem_palavra_sozinha(texto) == esperado
+
+
+@pytest.mark.parametrize(
+    "texto", ["Outras linguagens", "Ver as 89 anteriores", "", "um dois três quatro\xa0cinco"]
+)
+def test_o_rotulo_e_a_frase_ja_junta_ficam_como_vieram(texto: str) -> None:
+    assert sem_palavra_sozinha(texto) == texto
+    # Controle: com a quinta palavra, o rótulo ganha a junção.
+    assert sem_palavra_sozinha("um dois três quatro cinco") == "um dois três quatro\xa0cinco"
+
+
+def test_os_textos_dos_verbetes_nao_deixam_palavra_sozinha() -> None:
+    longos = TextosDoVerbete(
+        "um nome de cinco palavras",
+        "o que é, em cinco palavras",
+        "o que permite a quem ataca",
+        "como evitar no código da aplicação",
+    )
+    verbete = Verbete("longo", ("CWE-1",), longos, _INGLES)
+    textos = textos_dos_verbetes(_modelo("longo", glossario=(verbete,)), Idioma.PT)["longo"]
+    assert textos == TextosDoVerbete(
+        "um nome de cinco palavras",
+        "o que é, em cinco\xa0palavras",
+        "o que permite a quem\xa0ataca",
+        "como evitar no código da\xa0aplicação",
+    )

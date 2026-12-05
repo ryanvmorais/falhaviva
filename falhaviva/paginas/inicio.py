@@ -28,7 +28,12 @@ from falhaviva.paginas.frases import (
     resumo_do_item,
 )
 from falhaviva.paginas.idiomas import ETIQUETAS, Idioma
-from falhaviva.paginas.interface import POR_PREENCHER, Interface, textos_dos_verbetes
+from falhaviva.paginas.interface import (
+    POR_PREENCHER,
+    Interface,
+    sem_palavra_sozinha,
+    textos_dos_verbetes,
+)
 from falhaviva.paginas.marcacao import Marcado, html
 from falhaviva.paginas.moldura import Folha, Site
 from falhaviva.paginas.registro import (
@@ -157,7 +162,10 @@ def _registro(modelo: Modelo, site: Site, semana: Semana, interface: Interface) 
     escala = escala_das_linhas(linhas)
     legenda = legenda_da_cobertura(linhas, modelo.cobertura_desde, interface)
     sem_dados = "" if legenda is None else f" {no_comeco(legenda)}."
-    nota = interface.texto("inicio.nota", semana=semana_por_extenso(semana, idioma))
+    nota = sem_palavra_sozinha(
+        interface.texto("inicio.nota", semana=semana_por_extenso(semana, idioma))
+    )
+    guardada = sem_palavra_sozinha(interface.texto("inicio.guardada"))
     nome = interface.texto("registro.nome", semanas=SEMANAS)
     # Sem o ano: com ele, a linha empurra o botão para baixo do título numa tela de 360 px.
     coleta = dia_e_mes(data_em_utc(site.coletado_em), idioma)
@@ -172,7 +180,7 @@ def _registro(modelo: Modelo, site: Site, semana: Semana, interface: Interface) 
         t'<div class="eixo" aria-hidden="true"><span></span>{eixo_dos_meses(semana, idioma)}'
         t"<span>{interface.texto('inicio.coluna')}</span></div>"
         t'<div class="linhas">{[_linha(linha, escala, interface) for linha in linhas]}</div>'
-        t'<p>{nota}{sem_dados}<span class="so-com-script"> {interface.texto("inicio.guardada")}'
+        t'<p>{nota}{sem_dados}<span class="so-com-script"> {guardada}'
         t"</span></p></div></section>"
     )
 
@@ -240,8 +248,9 @@ def _item(item: Item, verbetes: Mapping[str, TextosDoVerbete], interface: Interf
         t'<article data-tec="{" ".join(item.tecnologias)}"><div>'
         t'<h4><a href="{caminho_da_falha(item.cve, idioma)}">{nome_do_item(item)}</a></h4>'
         t'<p class="dados"><span class="codigo">{item.cve}</span><br>{entrou}</p></div>'
-        t'<div><p class="resumo" lang="{ETIQUETAS[do_resumo]}">{resumo}</p>{tipos}</div>'
-        t'<p class="{acao}">{frase_da_acao(item, interface)}</p></article>'
+        t'<div><p class="resumo" lang="{ETIQUETAS[do_resumo]}">{sem_palavra_sozinha(resumo)}</p>'
+        t"{tipos}</div>"
+        t'<p class="{acao}">{sem_palavra_sozinha(frase_da_acao(item, interface))}</p></article>'
     )
 
 
@@ -266,14 +275,16 @@ def _semana(
     da_semana = [
         _item(item, verbetes, interface) for item in itens if semana_de(item.entrada) == semana
     ]
-    titulo = interface.texto("semana.titulo", semana=semana_por_extenso(semana, interface.idioma))
+    titulo = sem_palavra_sozinha(
+        interface.texto("semana.titulo", semana=semana_por_extenso(semana, interface.idioma))
+    )
     vazia = (
         html(
             t'<p class="vazia" data-vazia hidden>'
-            t"{interface.texto('semana.vazia-nas-marcadas')}</p>"
+            t"{sem_palavra_sozinha(interface.texto('semana.vazia-nas-marcadas'))}</p>"
         )
         if da_semana
-        else html(t'<p class="vazia">{interface.texto("semana.vazia")}</p>')
+        else html(t'<p class="vazia">{sem_palavra_sozinha(interface.texto("semana.vazia"))}</p>')
     )
     return html(t'<div class="da-semana"><h3 class="bloco">{titulo}</h3>{vazia}{da_semana}</div>')
 
@@ -291,7 +302,7 @@ def _resposta(da_semana: int, semana: Semana, interface: Interface) -> Marcado:
         Marcado: O título da lista, que anuncia a mudança, e o apoio dele.
     """
     por_extenso = semana_por_extenso(semana, interface.idioma)
-    todas = (
+    todas = sem_palavra_sozinha(
         interface.plural("resposta.todas", da_semana, semana=por_extenso)
         if da_semana
         else interface.texto("resposta.todas.nenhuma", semana=por_extenso)
@@ -305,7 +316,7 @@ def _resposta(da_semana: int, semana: Semana, interface: Interface) -> Marcado:
         t'<h2 class="destaque" aria-live="polite" data-resposta data-um="{um}" '
         t'data-varios="{varios}" data-nenhuma="{nenhuma}">{todas}</h2>'
         t'<p class="apoio so-com-script" data-apoio data-um="{total_um}" '
-        t'data-varios="{total_varios}">{interface.texto("resposta.marque")}</p>'
+        t'data-varios="{total_varios}">{sem_palavra_sozinha(interface.texto("resposta.marque"))}</p>'
     )
 
 
@@ -354,7 +365,7 @@ def _lista(modelo: Modelo, semanas: Sequence[Semana], interface: Interface) -> M
         t'<section class="lista" id="semana" aria-label="{interface.texto("inicio.lista")}" '
         t'data-contagens="{_contagens(itens, semanas)}"><div class="coluna">'
         t"{_resposta(da_semana, semanas[0], interface)}"
-        t'<p class="confira">{interface.texto("falha.confira")}</p>'
+        t'<p class="confira">{sem_palavra_sozinha(interface.texto("falha.confira"))}</p>'
         t"{blocos}{_anteriores(antes, interface)}</div></section>"
     )
 
@@ -389,8 +400,9 @@ def montar_inicial(modelo: Modelo, site: Site, idioma: Idioma) -> Folha:
         caminhos={outro: caminho(Pagina.INICIAL, outro) for outro in site.interfaces},
         conteudo=html(
             t'<main class="inicial"><div class="abertura"><div class="coluna">'
-            t'<h1 class="titulo">{interface.texto("inicio.chamada")}</h1>'
-            t"<p>{_frase_da_semana(modelo, semanas[0], interface)}</p></div></div>"
+            t'<h1 class="titulo">{sem_palavra_sozinha(interface.texto("inicio.chamada"))}</h1>'
+            t"<p>{sem_palavra_sozinha(_frase_da_semana(modelo, semanas[0], interface))}</p>"
+            t"</div></div>"
             t"{_registro(modelo, site, semanas[0], interface)}"
             t"{_lista(modelo, semanas, interface)}</main>"
         ),

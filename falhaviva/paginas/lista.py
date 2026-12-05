@@ -26,7 +26,12 @@ from falhaviva.paginas.frases import (
     nomes_das_tecnologias,
 )
 from falhaviva.paginas.idiomas import Idioma
-from falhaviva.paginas.interface import POR_PREENCHER, Interface, textos_dos_verbetes
+from falhaviva.paginas.interface import (
+    POR_PREENCHER,
+    Interface,
+    sem_palavra_sozinha,
+    textos_dos_verbetes,
+)
 from falhaviva.paginas.marcacao import Marcado, html
 from falhaviva.paginas.moldura import ESPACO, Folha, Site, nova_aba
 from falhaviva.paginas.registro import TECNOLOGIAS_POR_PREENCHER
@@ -116,15 +121,18 @@ def _falhas(
     """
     titulo = interface.texto("lista.atingem.todas", n=len(itens))
     marcadas = interface.texto("lista.atingem.marcadas", n=POR_PREENCHER)
+    vazia_nas_marcadas = sem_palavra_sozinha(interface.texto("lista.vazia-nas-marcadas"))
     lista = (
         html(
-            t"<p data-vazia hidden>{interface.texto('lista.vazia-nas-marcadas')}</p>"
+            t"<p data-vazia hidden>{vazia_nas_marcadas}</p>"
             t'<ul class="falhas">{[_falha(item, verbetes, interface) for item in itens]}</ul>'
         )
         if itens
-        else html(t"<p>{interface.texto('lista.vazia')}</p>")
+        else html(t"<p>{sem_palavra_sozinha(interface.texto('lista.vazia'))}</p>")
     )
-    return html(t'<h3 data-atingem data-marcadas="{marcadas}">{titulo}</h3>{lista}')
+    return html(
+        t'<h3 data-atingem data-marcadas="{marcadas}">{sem_palavra_sozinha(titulo)}</h3>{lista}'
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -298,8 +306,8 @@ def _abertura(modelo: Modelo, atingem: int, interface: Interface) -> Marcado:
     )
     return html(
         t'<div class="abertura"><div class="coluna">'
-        t'<h1 class="titulo">{interface.texto("lista.chamada", mes=mes)}</h1>'
-        t"<p>{frase}</p>{_faixa(atingem, interface)}</div></div>"
+        t'<h1 class="titulo">{sem_palavra_sozinha(interface.texto("lista.chamada", mes=mes))}</h1>'
+        t"<p>{sem_palavra_sozinha(frase)}</p>{_faixa(atingem, interface)}</div></div>"
     )
 
 

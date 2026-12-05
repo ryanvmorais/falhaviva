@@ -95,12 +95,12 @@ def test_os_textos_em_portugues() -> None:
     assert _textos(ler(_folha().conteudo)) == [
         ("p", "Sem sinal neste endereço"),
         ("h1", "Esta página não existe"),
-        ("p", "O endereço pode ter sido digitado errado, ou a falha não tem página aqui."),
+        ("p", "O endereço pode ter sido digitado errado, ou a falha não tem página\xa0aqui."),
         (
             "p",
             "Só têm página as falhas que entraram no catálogo de exploradas desde dezembro de 2025"
             " e atingem quem programa. Uma CVE fora daqui ainda pode ser perigosa: confira o aviso"
-            " do fabricante.",
+            " do\xa0fabricante.",
         ),
         ("a", "Ver as falhas da semana"),
         ("a", "Procurar no catálogo KEV\xa0(abre em nova aba)"),
@@ -109,14 +109,14 @@ def test_os_textos_em_portugues() -> None:
 
 def test_os_textos_em_ingles() -> None:
     assert _textos(ler(_folha(Idioma.EN).conteudo)) == [
-        ("p", "No signal at this address"),
-        ("h1", "This page does not exist"),
-        ("p", "The address may be mistyped, or the flaw has no page here."),
+        ("p", "No signal at this\xa0address"),
+        ("h1", "This page does not\xa0exist"),
+        ("p", "The address may be mistyped, or the flaw has no page\xa0here."),
         (
             "p",
             "Only flaws added to the exploited list since December 2025 that affect developers"
             " have a page. A CVE missing here can still be dangerous: check the"
-            " vendor\N{RIGHT SINGLE QUOTATION MARK}s advisory.",
+            " vendor\N{RIGHT SINGLE QUOTATION MARK}s\xa0advisory.",
         ),
         ("a", "See the week\N{RIGHT SINGLE QUOTATION MARK}s flaws"),
         ("a", "Search the KEV catalog\xa0(opens in a new tab)"),

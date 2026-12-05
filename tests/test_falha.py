@@ -194,7 +194,7 @@ def test_recusa_o_idioma_a_que_falta_um_verbete() -> None:
     with pytest.raises(ValueError, match=r"^exemplo: não tem texto em en$"):
         _folha(raiz=raiz, idioma=Idioma.EN)
     # Controle: em português, o mesmo modelo tem tudo.
-    assert "exemplo de falha" in str(_folha(raiz=raiz).conteudo)
+    assert "exemplo de\xa0falha" in str(_folha(raiz=raiz).conteudo)
 
 
 def test_o_texto_da_fonte_e_escapado() -> None:
@@ -227,9 +227,9 @@ def test_a_ordem_das_secoes() -> None:
     ordem = [e.texto for e in elementos if e.marca in {"h1", "h2"}]
     assert ordem == [
         "Exemplo Servidor\xa0CVE-2026-10001",
-        "Atualize exemplo para a 1.2.3 ou mais nova",
+        "Atualize exemplo para a 1.2.3 ou mais\xa0nova",
         "Versões atingidas",
-        "Tipo de falha: exemplo pt",
+        "Tipo de falha: exemplo\xa0pt",
         "Fontes",
         "Outras falhas deste produto",
     ]
@@ -275,22 +275,22 @@ def test_nada_inline() -> None:
 def test_a_abertura() -> None:
     assert (
         '<main class="falha"><div class="abertura"><div class="coluna">'
-        '<p><a class="alvo" href="/">Semana de 23 a 29 de novembro</a></p>'
+        '<p><a class="alvo" href="/">Semana de 23 a 29 de\xa0novembro</a></p>'
         '<h1 class="titulo">Exemplo Servidor<span class="so-para-leitor">\xa0</span>'
         '<span class="codigo">CVE-2026-10001</span></h1>'
-        '<p class="resumo" lang="pt-BR">O servidor de exemplo tem uma falha.</p>'
+        '<p class="resumo" lang="pt-BR">O servidor de exemplo tem uma\xa0falha.</p>'
         '<p class="apoio">JavaScript. Entrou no catálogo de exploradas em '
-        "27 de novembro de 2026.</p></div></div>"
+        "27 de novembro de\xa02026.</p></div></div>"
     ) in str(_folha().conteudo)
 
 
 def test_a_abertura_em_ingles() -> None:
     assert (
-        '<p><a class="alvo" href="/en/">Week of November 23 to 29</a></p>'
+        '<p><a class="alvo" href="/en/">Week of November 23 to\xa029</a></p>'
         '<h1 class="titulo">Exemplo Servidor<span class="so-para-leitor">\xa0</span>'
         '<span class="codigo">CVE-2026-10001</span></h1>'
-        '<p class="resumo" lang="en">Exemplo Servidor contains a vulnerability.</p>'
-        '<p class="apoio">JavaScript. Added to the exploited list on November 27, 2026.</p>'
+        '<p class="resumo" lang="en">Exemplo Servidor contains a\xa0vulnerability.</p>'
+        '<p class="apoio">JavaScript. Added to the exploited list on November 27,\xa02026.</p>'
     ) in str(_folha(idioma=Idioma.EN).conteudo)
 
 
@@ -312,7 +312,7 @@ def test_a_semana_leva_a_quem_a_lista(entrada: str, idioma: Idioma, href: str) -
 
 def test_sem_resumo_aparece_a_descricao_marcada_como_ingles() -> None:
     [resumo] = com_classe(_ler(resumo={}), "resumo")
-    assert resumo.texto == "Exemplo Servidor contains a vulnerability."
+    assert resumo.texto == "Exemplo Servidor contains a\xa0vulnerability."
     assert resumo.atributos["lang"] == "en"
 
 
@@ -320,14 +320,14 @@ def test_sem_resumo_aparece_a_descricao_marcada_como_ingles() -> None:
     ("ransomware", "sem_suporte", "alertas"),
     [
         (False, False, []),
-        (True, False, ["Usada em campanhas de ransomware, segundo a CISA."]),
-        (False, True, ["Pode estar sem suporte: planeje a troca."]),
+        (True, False, ["Usada em campanhas de ransomware, segundo a\xa0CISA."]),
+        (False, True, ["Pode estar sem suporte: planeje a\xa0troca."]),
         (
             True,
             True,
             [
-                "Usada em campanhas de ransomware, segundo a CISA.",
-                "Pode estar sem suporte: planeje a troca.",
+                "Usada em campanhas de ransomware, segundo a\xa0CISA.",
+                "Pode estar sem suporte: planeje a\xa0troca.",
             ],
         ),
     ],
@@ -350,7 +350,7 @@ def test_o_registro_termina_na_semana_da_entrada() -> None:
     assert (
         '<section class="tambor" aria-label="Registro de 26 semanas"><div class="coluna">'
         '<p class="contagens">JavaScript: 1 falha na semana de 16 a 22 de novembro, '
-        "2 em 26 semanas</p>"
+        "2 em 26\xa0semanas</p>"
         '<svg class="registro" aria-hidden="true" width="100%" height="72" '
         'viewBox="0 0 520 72" preserveAspectRatio="none">'
         '<rect class="semana" x="500" y="0" width="20" height="72"/>'
@@ -386,14 +386,14 @@ def test_a_primeira_semana_da_cobertura_diz_desde_quando_ha_dados() -> None:
     [contagens] = com_classe(_ler(entrada="2025-12-01"), "contagens")
     assert contagens.texto == (
         "JavaScript: 1 falha na semana de 1º a 7 de dezembro, 1 em 26 semanas, "
-        "sem dados antes de 1º de dezembro de 2025"
+        "sem dados antes de 1º de dezembro de\xa02025"
     )
 
 
 @pytest.mark.parametrize(("entrada", "sem_dados"), [("2026-05-24", True), ("2026-05-25", False)])
 def test_o_trecho_sem_dados_acaba_na_26a_semana(entrada: str, sem_dados: bool) -> None:
     [contagens] = com_classe(_ler(entrada=entrada), "contagens")
-    assert contagens.texto.endswith(", sem dados antes de 1º de dezembro de 2025") is sem_dados
+    assert contagens.texto.endswith(", sem dados antes de 1º de dezembro de\xa02025") is sem_dados
     assert contagens.texto.startswith("JavaScript: 1 falha na semana de ")
 
 
@@ -403,8 +403,8 @@ def test_o_item_de_duas_tecnologias_tem_os_dois_registros_na_mesma_escala() -> N
     ]
     elementos = _ler(*php, tecnologias=["php", "js"])
     assert [e.texto for e in com_classe(elementos, "contagens")] == [
-        "PHP e CMS: 1 falha na semana de 23 a 29 de novembro, 9 em 26 semanas",
-        "JavaScript: 1 falha na semana de 23 a 29 de novembro, 1 em 26 semanas",
+        "PHP e CMS: 1 falha na semana de 23 a 29 de novembro, 9 em 26\xa0semanas",
+        "JavaScript: 1 falha na semana de 23 a 29 de novembro, 1 em 26\xa0semanas",
     ]
     # Uma em oito nos dois: sem o PHP, o tremor do JavaScript seria o de uma em quatro.
     tremores = [e.atributos["d"] for e in com_classe(elementos, "tremor")]
@@ -422,39 +422,39 @@ def test_o_item_de_duas_tecnologias_tem_os_dois_registros_na_mesma_escala() -> N
         (
             {"acao": "atualizar"},
             ["destaque", "sinal"],
-            "Atualize exemplo para a 1.2.3 ou mais nova",
+            "Atualize exemplo para a 1.2.3 ou mais\xa0nova",
             [],
             [],
         ),
         (
             {"acao": "conter"},
             ["destaque", "sinal"],
-            "Remova a versão maliciosa e troque as credenciais antes de atualizar",
+            "Remova a versão maliciosa e troque as credenciais antes de\xa0atualizar",
             [
-                "Remova a versão maliciosa dos projetos, das máquinas e da CI.",
-                "Troque as credenciais que estavam ao alcance dela: tokens, chaves e senhas.",
-                "Só então atualize para uma versão da lista abaixo.",
+                "Remova a versão maliciosa dos projetos, das máquinas e da\xa0CI.",
+                "Troque as credenciais que estavam ao alcance dela: tokens, chaves e\xa0senhas.",
+                "Só então atualize para uma versão da lista\xa0abaixo.",
             ],
             [],
         ),
         (
             {"acao": "sem-correcao", "pacotes": [pacote_do_modelo(faixas=[_SEM])]},
             ["destaque"],
-            "Sem correção registrada para exemplo: confira o aviso",
+            "Sem correção registrada para exemplo: confira o\xa0aviso",
             [],
             [
                 "O GitHub Advisory Database não registra uma versão corrigida deste pacote. "
-                "Confira no aviso se o fabricante já publicou uma."
+                "Confira no aviso se o fabricante já publicou\xa0uma."
             ],
         ),
         (
             _AVISO,
             ["destaque"],
-            "Veja no aviso se há versão corrigida",
+            "Veja no aviso se há versão\xa0corrigida",
             [],
             [
                 "O GitHub Advisory Database não liga esta falha a um pacote. Procure as versões "
-                "corrigidas, se houver, no aviso indicado pela fonte."
+                "corrigidas, se houver, no aviso indicado pela\xa0fonte."
             ],
         ),
     ],
@@ -476,7 +476,7 @@ def test_cada_acao(
         *apoio,
         "Abrir o aviso (example.com)\xa0(abre em nova aba)",
         "O FalhaViva não verifica a versão que você instalou: "
-        "confira sempre o aviso do fabricante.",
+        "confira sempre o aviso do\xa0fabricante.",
     ]
 
 
@@ -510,7 +510,7 @@ def test_um_pacote() -> None:
 
 def test_sem_pacote_a_secao_nao_aparece() -> None:
     elementos = _ler(**_AVISO)
-    assert "Veja no aviso se há versão corrigida" in _textos(elementos, "h2")
+    assert "Veja no aviso se há versão\xa0corrigida" in _textos(elementos, "h2")
     assert "Versões atingidas" not in _textos(elementos, "h2")
     assert com_classe(elementos, "pacote") == []
 
@@ -593,7 +593,7 @@ def test_os_pacotes_que_passam_de_quatro_abrem(quantos: int, resumo: str | None)
 
 def test_um_tipo() -> None:
     assert (
-        '<section class="tipos"><h2 class="bloco">Tipo de falha: exemplo pt</h2>'
+        '<section class="tipos"><h2 class="bloco">Tipo de falha: exemplo\xa0pt</h2>'
         '<div class="verbete"><div><h3>O que é</h3><p>exemplo é pt</p></div>'
         "<div><h3>O que permite a quem ataca</h3><p>exemplo permite pt</p></div>"
         "<div><h3>Como evitar no código</h3><p>exemplo evitar pt</p></div></div>"
@@ -610,7 +610,7 @@ def test_sem_tipo_a_secao_nao_aparece() -> None:
 
 def test_o_principal_vem_aberto_e_os_outros_abrem() -> None:
     elementos = _ler(tipos=["outro", "exemplo"], idioma=Idioma.EN)
-    secao = _secao(elementos, "Type of flaw: outro en")
+    secao = _secao(elementos, "Type of flaw: outro\xa0en")
     assert [(e.texto, "details" in e.dentro_de) for e in secao if e.marca == "p"] == [
         ("outro é en", False),
         ("outro permite en", False),
@@ -725,9 +725,9 @@ def test_as_outras_falhas_do_produto() -> None:
     assert [(e.atributos["href"], e.texto) for e in secao if e.marca == "a"] == [
         (
             "/falhas/CVE-2026-10003/",
-            "CVE-2026-10003\xa0exemplo pt, entrou em 2 de setembro de 2026",
+            "CVE-2026-10003\xa0exemplo pt, entrou em 2 de setembro de\xa02026",
         ),
-        ("/falhas/CVE-2026-10004/", "CVE-2026-10004\xa0Entrou em 8 de junho de 2026"),
+        ("/falhas/CVE-2026-10004/", "CVE-2026-10004\xa0Entrou em 8 de junho de\xa02026"),
     ]
     [fim] = com_classe(elementos, "fim")
     assert fim.classes == {"fim", "duas"}
@@ -739,8 +739,11 @@ def test_as_outras_falhas_em_ingles() -> None:
     )
     secao = _secao(elementos, "Other flaws in this product")
     assert [(e.atributos["href"], e.texto) for e in secao if e.marca == "a"] == [
-        ("/en/flaws/CVE-2026-10003/", "CVE-2026-10003\xa0exemplo en, added on September 2, 2026"),
-        ("/en/flaws/CVE-2026-10004/", "CVE-2026-10004\xa0Added on June 8, 2026"),
+        (
+            "/en/flaws/CVE-2026-10003/",
+            "CVE-2026-10003\xa0exemplo en, added on September 2,\xa02026",
+        ),
+        ("/en/flaws/CVE-2026-10004/", "CVE-2026-10004\xa0Added on June 8,\xa02026"),
     ]
 
 

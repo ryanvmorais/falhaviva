@@ -7,7 +7,7 @@ mesmos campos: um texto que falta é erro de leitura, e nunca um espaço em bran
 
 import re
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import MappingProxyType
 from typing import Literal, get_args
@@ -223,6 +223,15 @@ _CHAVE_SOLTA = re.compile(r"[{}]")
 # Os galhos de uma árvore de chaves; a folha é um galho vazio.
 type _Arvore = dict[str, _Arvore]
 
+# Com menos palavras, o texto é um rótulo (o nome de uma tecnologia numa coluna estreita), e as duas
+# últimas juntas o deixariam sem lugar para quebrar.
+_PALAVRAS_DE_UMA_FRASE = 5
+
+# O navegador só muda de linha num espaço comum: trocado pelo que não quebra, o último espaço da
+# frase deixa de ser um lugar de quebra, e a última palavra desce junto com a penúltima.
+_ANTES_DA_ULTIMA = re.compile(r" (?=\S+\s*\Z)")
+_SEM_QUEBRA = "\xa0"
+
 # ---------------------------------------------------------------------------
 # Interface
 # ---------------------------------------------------------------------------
@@ -239,6 +248,26 @@ def _campos(texto: str) -> frozenset[str]:
         frozenset[str]: Os nomes, sem as chaves em volta.
     """
     return frozenset(_CAMPO.findall(texto))
+
+
+def sem_palavra_sozinha(texto: str) -> str:
+    """
+    Junta as duas últimas palavras de uma frase, para a última nunca descer sozinha de linha.
+
+    O ``text-wrap: pretty`` da folha de estilo não mexe em texto de duas linhas, onde a palavra
+    sozinha mais aparece. A regra repete a de ``preencher``, em escolha.js, que monta os textos que
+    o script troca.
+
+    Args:
+        texto (str): O texto, ainda sem escape.
+
+    Returns:
+        str: O texto com um espaço que não quebra antes da última palavra; com menos de cinco
+            palavras, ou com elas já juntas, como veio.
+    """
+    if len(texto.split()) < _PALAVRAS_DE_UMA_FRASE:
+        return texto
+    return _ANTES_DA_ULTIMA.sub(_SEM_QUEBRA, texto, count=1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -557,7 +586,8 @@ def textos_dos_verbetes(modelo: Modelo, idioma: Idioma) -> Mapping[str, TextosDo
         idioma (Idioma): O idioma.
 
     Returns:
-        Mapping[str, TextosDoVerbete]: Os textos, pelo código do verbete.
+        Mapping[str, TextosDoVerbete]: Os textos, pelo código do verbete, sem palavra sozinha no
+            fim dos três que a página mostra como frase.
 
     Raises:
         ValueError: Se um verbete usado não tiver texto no idioma.
@@ -567,5 +597,10 @@ def textos_dos_verbetes(modelo: Modelo, idioma: Idioma) -> Mapping[str, TextosDo
         do_idioma = textos_do_verbete(verbete, idioma)
         if do_idioma is None:
             raise ValueError(f"{verbete.codigo}: não tem texto em {idioma}")
-        textos[verbete.codigo] = do_idioma
+        textos[verbete.codigo] = replace(
+            do_idioma,
+            o_que_e=sem_palavra_sozinha(do_idioma.o_que_e),
+            o_que_permite=sem_palavra_sozinha(do_idioma.o_que_permite),
+            como_evitar=sem_palavra_sozinha(do_idioma.como_evitar),
+        )
     return MappingProxyType(textos)
