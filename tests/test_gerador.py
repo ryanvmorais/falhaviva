@@ -341,7 +341,11 @@ def test_a_pagina_em_ingles_nao_mostra_texto_do_portugues() -> None:
     modelo = _modelo_com_todos_os_casos()
     site = _montar(modelo)
     do_modelo, da_interface = _textos_em_portugues(modelo)
-    paginas = {onde: html.unescape(site[onde].decode()) for onde in filter(eh_pagina, site)}
+    # O espaço que não quebra (desvio 63) vale como espaço: o texto continua o mesmo.
+    paginas = {
+        onde: html.unescape(site[onde].decode()).replace("\xa0", " ")
+        for onde in filter(eh_pagina, site)
+    }
     em_pt = [corpo for onde, corpo in paginas.items() if not onde.startswith("/en/")]
     em_en = {onde: corpo for onde, corpo in paginas.items() if onde.startswith("/en/")}
 

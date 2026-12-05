@@ -9,6 +9,7 @@ from falhaviva.modelo import Modelo
 from falhaviva.paginas.calendario import mes_de, mes_por_extenso
 from falhaviva.paginas.enderecos import CATALOGO_KEV, Pagina, caminho
 from falhaviva.paginas.idiomas import Idioma
+from falhaviva.paginas.interface import sem_palavra_sozinha
 from falhaviva.paginas.marcacao import html
 from falhaviva.paginas.moldura import Folha, Site, nova_aba
 
@@ -45,11 +46,11 @@ def montar_erro(modelo: Modelo, site: Site, idioma: Idioma) -> Folha:
             t'viewBox="0 0 520 88" preserveAspectRatio="none">'
             t'<rect class="semana" x="500" y="0" width="20" height="88"/>'
             t'<path class="traco" d="M0 44H520"/></svg>'
-            t"<p>{interface.texto('erro.sinal')}</p></div></div>"
+            t"<p>{sem_palavra_sozinha(interface.texto('erro.sinal'))}</p></div></div>"
             t'<div class="corpo"><div class="coluna">'
-            t'<h1 class="titulo">{interface.texto("erro.chamada")}</h1>'
-            t'<p class="resumo">{interface.texto("erro.motivo")}</p>'
-            t"<p>{interface.texto('erro.quais', mes=mes)}</p>"
+            t'<h1 class="titulo">{sem_palavra_sozinha(interface.texto("erro.chamada"))}</h1>'
+            t'<p class="resumo">{sem_palavra_sozinha(interface.texto("erro.motivo"))}</p>'
+            t"<p>{sem_palavra_sozinha(interface.texto('erro.quais', mes=mes))}</p>"
             t'<div class="botoes"><a class="botao" href="{caminho(Pagina.INICIAL, idioma)}">'
             t"{interface.texto('erro.semana')}</a>"
             t'<a class="botao vazado" href="{CATALOGO_KEV}" target="_blank" rel="noopener">'

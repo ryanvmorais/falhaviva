@@ -21,6 +21,7 @@ import {
   ler,
   passa,
   preencher,
+  semPalavraSozinha,
   somar,
 } from "../../falhaviva/paginas/estaticos/escolha.js";
 
@@ -422,7 +423,7 @@ describe("somar", () => {
 describe("preencher", () => {
   it("preenche cada campo, todas as vezes, com o número zero também", () => {
     const texto = "{n} de {n} em {tecnologias}";
-    assert.equal(preencher(texto, { n: 0, tecnologias: "JS" }), "0 de 0 em JS");
+    assert.equal(preencher(texto, { n: 0, tecnologias: "JS" }), "0 de 0 em JS");
   });
 
   it("não interpreta o valor", () => {
@@ -431,6 +432,39 @@ describe("preencher", () => {
 
   it("deixa como está o campo sem valor", () => {
     assert.equal(preencher("{n} {outro}", { n: 1 }), "1 {outro}");
+  });
+});
+
+describe("semPalavraSozinha: a mesma regra de interface.py", () => {
+  for (const [texto, esperado] of /** @type {[string, string][]} */ ([
+    [
+      "Marque o que você usa para ver só o que interessa.",
+      "Marque o que você usa para ver só o que interessa.",
+    ],
+    ["Veja no aviso se há versão corrigida", "Veja no aviso se há versão corrigida"],
+    ["um dois três quatro cinco ", "um dois três quatro cinco "],
+  ])) {
+    it(`junta o fim de "${texto}"`, () => {
+      assert.equal(semPalavraSozinha(texto), esperado);
+    });
+  }
+
+  for (const texto of [
+    "Outras linguagens",
+    "Ver as 89 anteriores",
+    "",
+    "um dois três quatro cinco",
+  ]) {
+    it(`deixa "${texto}" como veio`, () => {
+      assert.equal(semPalavraSozinha(texto), texto);
+    });
+  }
+
+  it("o texto preenchido também sai junto", () => {
+    const texto = "{n} falhas na semana em {tecnologias}";
+    assert.equal(preencher(texto, { n: 3, tecnologias: "JS" }), "3 falhas na semana em JS");
+    // Controle: com menos de cinco palavras, nada muda.
+    assert.equal(preencher("{n} em {tecnologias}", { n: 3, tecnologias: "JS" }), "3 em JS");
   });
 });
 

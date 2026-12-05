@@ -245,17 +245,18 @@ def _abertura(
 
 def test_a_abertura_em_portugues() -> None:
     assert _abertura(3, 2) == (
-        "Todas as falhas desde dezembro de 2025",
+        "Todas as falhas desde dezembro de\xa02025",
         "Das 5 falhas que entraram no catálogo de exploradas, 3 atingem quem programa e têm página"
-        " aqui. As outras 2 ficam numa tabela em cada mês, com a ligação para o registro no NVD.",
+        " aqui. As outras 2 ficam numa tabela em cada mês, com a ligação para o registro"
+        " no\xa0NVD.",
     )
 
 
 def test_a_abertura_em_ingles() -> None:
     assert _abertura(2, 3, Idioma.EN) == (
-        "All flaws since December 2025",
+        "All flaws since December\xa02025",
         "Of the 5 flaws added to the exploited list, 2 affect developers and have a page here. The"
-        " other 3 are in a table in each month, with a link to the NVD record.",
+        " other 3 are in a table in each month, with a link to the NVD\xa0record.",
     )
 
 
@@ -266,20 +267,20 @@ def test_com_menos_de_duas_de_um_lado_a_abertura_e_so_de_contagens(
     assert _abertura(atingem, de_fora)[1] == (
         f"Falhas que entraram no catálogo de exploradas: {atingem + de_fora}. Atingem quem programa"
         f" e têm página aqui: {atingem}. Demais, numa tabela em cada mês, com a ligação para o"
-        f" registro no NVD: {de_fora}."
+        f" registro no NVD:\xa0{de_fora}."
     )
 
 
 def test_a_abertura_de_contagens_em_ingles() -> None:
     assert _abertura(1, 5, Idioma.EN)[1] == (
         "Flaws added to the exploited list: 6. Affecting developers, with a page here: 1. Others,"
-        " in a table in each month, with a link to the NVD record: 5."
+        " in a table in each month, with a link to the NVD record:\xa05."
     )
 
 
 def test_o_titulo_diz_desde_quando_e_a_cobertura() -> None:
     titulo, _ = _abertura(1, 0, cobertura_desde="2026-02-10")
-    assert titulo == "Todas as falhas desde fevereiro de 2026"
+    assert titulo == "Todas as falhas desde fevereiro de\xa02026"
 
 
 # ---------------------------------------------------------------------------
@@ -509,8 +510,8 @@ def test_o_titulo_das_falhas(idioma: Idioma, titulo: str, marcadas: str) -> None
 @pytest.mark.parametrize(
     ("idioma", "texto"),
     [
-        (Idioma.PT, "Nenhuma falha no que você marcou."),
-        (Idioma.EN, "No flaws in what you picked."),
+        (Idioma.PT, "Nenhuma falha no que você\xa0marcou."),
+        (Idioma.EN, "No flaws in what you\xa0picked."),
     ],
 )
 def test_o_mes_com_falha_traz_escondido_o_estado_vazio_da_escolha(
@@ -525,8 +526,8 @@ def test_o_mes_com_falha_traz_escondido_o_estado_vazio_da_escolha(
 @pytest.mark.parametrize(
     ("idioma", "texto"),
     [
-        (Idioma.PT, "Nenhuma falha de tecnologias de quem programa."),
-        (Idioma.EN, "No flaws in technologies developers use."),
+        (Idioma.PT, "Nenhuma falha de tecnologias de quem\xa0programa."),
+        (Idioma.EN, "No flaws in technologies developers\xa0use."),
     ],
 )
 def test_o_mes_so_com_os_que_nao_atingem(idioma: Idioma, texto: str) -> None:

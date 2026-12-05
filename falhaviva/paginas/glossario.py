@@ -14,7 +14,7 @@ from falhaviva.paginas.dobra import montar_dobra, traco_do_tremor
 from falhaviva.paginas.enderecos import Pagina, ancora_do_verbete, caminho, caminho_da_falha
 from falhaviva.paginas.frases import no_comeco, nome_do_item
 from falhaviva.paginas.idiomas import Idioma
-from falhaviva.paginas.interface import Interface, textos_dos_verbetes
+from falhaviva.paginas.interface import Interface, sem_palavra_sozinha, textos_dos_verbetes
 from falhaviva.paginas.marcacao import Marcado, html
 from falhaviva.paginas.moldura import ESPACO, Folha, Site
 from falhaviva.textos import TextosDoVerbete, Verbete
@@ -141,7 +141,7 @@ def _verbete(
     return montar_dobra(
         ancora=ancora_do_verbete(verbete.codigo),
         traco=traco_do_tremor(amplitude),
-        titulo=no_comeco(textos.nome),
+        titulo=no_comeco(sem_palavra_sozinha(textos.nome)),
         quantidade=html(
             t'<span class="quantidade">{interface.plural("glossario.quantidade", len(falhas))}'
             t"</span>"
@@ -216,8 +216,8 @@ def montar_glossario(modelo: Modelo, site: Site, idioma: Idioma) -> Folha:
         caminhos={outro: caminho(Pagina.GLOSSARIO, outro) for outro in site.interfaces},
         conteudo=html(
             t'<main class="glossario"><div class="abertura"><div class="coluna">'
-            t'<h1 class="titulo">{interface.texto("glossario.chamada")}</h1>'
-            t"<p>{abertura}</p></div></div>{lista}</main>"
+            t'<h1 class="titulo">{sem_palavra_sozinha(interface.texto("glossario.chamada"))}</h1>'
+            t"<p>{sem_palavra_sozinha(abertura)}</p></div></div>{lista}</main>"
         ),
         item_do_menu=Pagina.GLOSSARIO,
         com_painel=True,

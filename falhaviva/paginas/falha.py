@@ -43,7 +43,7 @@ from falhaviva.paginas.frases import (
 from falhaviva.paginas.glossario import textos_do_tipo
 from falhaviva.paginas.idiomas import ETIQUETAS, Idioma
 from falhaviva.paginas.inicio import semanas_da_inicial
-from falhaviva.paginas.interface import Interface, textos_dos_verbetes
+from falhaviva.paginas.interface import Interface, sem_palavra_sozinha, textos_dos_verbetes
 from falhaviva.paginas.marcacao import Marcado, html
 from falhaviva.paginas.moldura import ESPACO, Folha, Site, nova_aba
 from falhaviva.paginas.registro import (
@@ -112,17 +112,19 @@ def _abertura(item: Item, modelo: Modelo, interface: Interface) -> Marcado:
     )
     alertas: list[Marcado] = []
     if item.ransomware:
-        alertas.append(html(t'<p class="alerta">{interface.texto("falha.ransomware")}</p>'))
+        ransomware = sem_palavra_sozinha(interface.texto("falha.ransomware"))
+        alertas.append(html(t'<p class="alerta">{ransomware}</p>'))
     if item.sem_suporte:
-        alertas.append(html(t'<p class="alerta">{interface.texto("falha.sem-suporte")}</p>'))
+        sem_suporte = sem_palavra_sozinha(interface.texto("falha.sem-suporte"))
+        alertas.append(html(t'<p class="alerta">{sem_suporte}</p>'))
     return html(
         t'<div class="abertura"><div class="coluna">'
         t'<p><a class="alvo" href="{_caminho_da_semana(item, modelo, idioma)}">'
-        t"{interface.texto('semana.titulo', semana=semana)}</a></p>"
+        t"{sem_palavra_sozinha(interface.texto('semana.titulo', semana=semana))}</a></p>"
         t'<h1 class="titulo">{nome_do_item(item)}{ESPACO}'
         t'<span class="codigo">{item.cve}</span></h1>'
-        t'<p class="resumo" lang="{ETIQUETAS[do_resumo]}">{resumo}</p>'
-        t'<p class="apoio">{entrada}</p>{alertas}</div></div>'
+        t'<p class="resumo" lang="{ETIQUETAS[do_resumo]}">{sem_palavra_sozinha(resumo)}</p>'
+        t'<p class="apoio">{sem_palavra_sozinha(entrada)}</p>{alertas}</div></div>'
     )
 
 
@@ -146,8 +148,9 @@ def _linha(linha: Linha, escala: int, modelo: Modelo, interface: Interface) -> M
     """
     legenda = legenda_da_cobertura([linha], modelo.cobertura_desde, interface)
     sem_dados = "" if legenda is None else f", {legenda}"
+    contagens = sem_palavra_sozinha(f"{texto_da_linha(linha, interface)}{sem_dados}")
     return html(
-        t'<p class="contagens">{texto_da_linha(linha, interface)}{sem_dados}</p>'
+        t'<p class="contagens">{contagens}</p>'
         t"{desenho_da_linha(linha, QUADRO_DA_FALHA, escala, destacar=True)}"
     )
 
@@ -198,16 +201,22 @@ def _acao(item: Item, interface: Interface) -> Marcado:
         Marcado: A ``<section>``, com a ligação para o aviso.
     """
     destaque = "destaque sinal" if acao_em_destaque(item) else "destaque"
-    passos = [html(t"<li>{passo}</li>") for passo in passos_da_acao(item, interface)]
+    passos = [
+        html(t"<li>{sem_palavra_sozinha(passo)}</li>") for passo in passos_da_acao(item, interface)
+    ]
     lista = [html(t'<ol class="passos">{passos}</ol>')] if passos else []
     texto_de_apoio = apoio_da_acao(item, interface)
-    apoio = [] if texto_de_apoio is None else [html(t"<p>{texto_de_apoio}</p>")]
+    apoio = (
+        [] if texto_de_apoio is None else [html(t"<p>{sem_palavra_sozinha(texto_de_apoio)}</p>")]
+    )
+    frase = sem_palavra_sozinha(frase_da_acao(item, interface))
     return html(
-        t'<section class="acao"><h2 class="{destaque}">{frase_da_acao(item, interface)}</h2>'
+        t'<section class="acao"><h2 class="{destaque}">{frase}</h2>'
         t'{lista}{apoio}<p class="do-aviso"><a class="botao" href="{endereco_do_aviso(item)}" '
         t'target="_blank" rel="noopener">{texto_do_aviso(item, interface)}{nova_aba(interface)}'
         t"</a></p>"
-        t'<p class="confira">{interface.texto("falha.confira")}</p></section>'
+        t'<p class="confira">{sem_palavra_sozinha(interface.texto("falha.confira"))}</p>'
+        t"</section>"
     )
 
 
@@ -338,10 +347,11 @@ def _tipos(
         )
         for outro in outros
     ]
+    titulo = sem_palavra_sozinha(interface.texto("tipo.principal", nome=principal.nome))
     return [
         html(
             t'<section class="tipos">'
-            t'<h2 class="bloco">{interface.texto("tipo.principal", nome=principal.nome)}</h2>'
+            t'<h2 class="bloco">{titulo}</h2>'
             t"{textos_do_tipo(principal, interface)}{tambem}"
             t'<p><a class="alvo" href="{caminho_do_verbete(item.tipos[0], interface.idioma)}">'
             t"{interface.texto('tipo.glossario')}</a></p></section>"
@@ -413,7 +423,7 @@ def _outra(item: Item, verbetes: Mapping[str, TextosDoVerbete], interface: Inter
         Marcado: O ``<li>``.
     """
     data = data_por_extenso(item.entrada, interface.idioma)
-    texto = (
+    texto = sem_palavra_sozinha(
         interface.texto("outras.com-tipo", tipo=verbetes[item.tipos[0]].nome, data=data)
         if item.tipos
         else interface.texto("outras.sem-tipo", data=data)

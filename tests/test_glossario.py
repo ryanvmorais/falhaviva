@@ -133,7 +133,9 @@ def test_a_folha_em_portugues() -> None:
         "Os tipos das falhas que já estão sendo exploradas: o que é cada um, o que permite a quem"
         " ataca, como evitar no código e as falhas reais dele."
     )
-    assert '<h1 class="titulo">Glossário dos tipos de falha explorados</h1>' in str(folha.conteudo)
+    assert '<h1 class="titulo">Glossário dos tipos de falha\xa0explorados</h1>' in str(
+        folha.conteudo
+    )
     assert dict(folha.caminhos) == {Idioma.PT: "/glossario/", Idioma.EN: "/en/glossary/"}
     assert folha.item_do_menu is Pagina.GLOSSARIO
     assert folha.com_painel
@@ -148,7 +150,7 @@ def test_a_folha_em_ingles() -> None:
         "The types of the flaws already being exploited: what each one is, what it allows, how to"
         " avoid it in code and its real flaws."
     )
-    assert '<h1 class="titulo">Glossary of exploited flaw types</h1>' in str(folha.conteudo)
+    assert '<h1 class="titulo">Glossary of exploited flaw\xa0types</h1>' in str(folha.conteudo)
 
 
 def test_com_um_idioma_so_a_folha_nao_cita_o_outro() -> None:
@@ -180,17 +182,17 @@ def test_os_titulos_nao_pulam_nivel() -> None:
 @pytest.mark.parametrize(
     ("tipos", "frase"),
     [
-        ([], "Nenhuma das falhas que estão neste painel tem um tipo registrado."),
+        ([], "Nenhuma das falhas que estão neste painel tem um tipo\xa0registrado."),
         (
             ["exemplo"],
             "1 tipo de falha neste painel desde dezembro de 2025: o que é, o que permite a quem"
-            " ataca e como evitar no código.",
+            " ataca e como evitar no\xa0código.",
         ),
         (
             ["exemplo", "outro"],
             "Os 2 tipos das falhas que estão neste painel, do mais visto ao menos visto desde"
-            " dezembro de 2025. Cada um diz o que é, o que permite a quem ataca e como evitar no"
-            " código.",
+            " dezembro de 2025. Cada um diz o que é, o que permite a quem ataca e como evitar"
+            " no\xa0código.",
         ),
     ],
 )
@@ -201,17 +203,17 @@ def test_a_abertura_de_cada_quantidade(tipos: list[str], frase: str) -> None:
 @pytest.mark.parametrize(
     ("tipos", "frase"),
     [
-        ([], "None of the flaws on this dashboard has a recorded type."),
+        ([], "None of the flaws on this dashboard has a recorded\xa0type."),
         (
             ["exemplo"],
             "1 type of flaw on this dashboard since December 2025: what it is, what it allows and"
-            " how to avoid it in code.",
+            " how to avoid it in\xa0code.",
         ),
         (
             ["exemplo", "outro"],
             "The 2 types of the flaws on this dashboard, from the most to the least seen since"
-            " December 2025. Each one covers what it is, what it allows and how to avoid it in"
-            " code.",
+            " December 2025. Each one covers what it is, what it allows and how to avoid it in\xa0"
+            "code.",
         ),
     ],
 )
@@ -353,6 +355,16 @@ def test_um_verbete_em_ingles() -> None:
     assert [e.texto for e in com_classe(de_dentro, "quantidade")] == ["1 flaw"]
     [ligacao] = [e for e in de_dentro if e.marca == "a"]
     assert ligacao.atributos["href"] == "/en/flaws/CVE-2026-20001/"
+
+
+def test_o_titulo_do_verbete_nao_deixa_palavra_sozinha() -> None:
+    longo = _verbete("exemplo", "inclusão de código não confiável")
+    [titulo] = [e.texto for e in _ler(_item(1, "exemplo"), glossario=[longo]) if e.marca == "h2"]
+    assert titulo == "Inclusão de código não\xa0confiável"
+    # Controle: o nome curto é um rótulo e fica como veio.
+    curto = _verbete("exemplo", "código não confiável")
+    [titulo] = [e.texto for e in _ler(_item(1, "exemplo"), glossario=[curto]) if e.marca == "h2"]
+    assert titulo == "Código não confiável"
 
 
 def test_o_verbete_sem_cwe_nao_tem_a_linha_deles() -> None:

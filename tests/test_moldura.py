@@ -510,8 +510,8 @@ def test_o_titulo_do_banner_pode_receber_o_foco() -> None:
 def test_os_textos_do_banner() -> None:
     [aviso] = [e.texto for e in _ler(_COM_MEDICAO) if e.marca == "p" and "section" in e.dentro_de]
     assert aviso == (
-        "Utilizo cookies para entender quais conteúdos são mais acessados e melhorar o site. Eles "
-        "só são ativados se você aceitar. Saiba mais na "
+        "O FalhaViva usa cookies para entender quais conteúdos são mais acessados e melhorar o "
+        "site. Eles só são ativados se você aceitar. Saiba mais na "
         "Política de Privacidade\xa0(abre em nova aba)."
     )
     assert _ligacoes(_COM_MEDICAO, _FOLHA, "section") == [

@@ -67,7 +67,7 @@ Um tamanho de fonte por papel, em variável CSS, e nenhum fora da escala, a não
 
 O ícone da aba é o traço da marca, engrossado, em tremor sobre tambor, com as cores do tema claro nos dois.
 
-O realce é o fundo do comando. A CVE do título da falha tem 22 px, e 18 px no celular. Títulos, aberturas, resumo e notas ocupam a coluna, com `text-wrap: pretty`; no celular, os títulos usam `balance`. Só têm limite os textos do verbete, o resumo de cada item da inicial, o banner e a página de erro, que é centralizada.
+O realce é o fundo do comando. A CVE do título da falha tem 22 px, e 18 px no celular. Títulos, aberturas, resumo e notas ocupam a coluna, com `text-wrap: pretty`; no celular, os títulos usam `balance`. Em toda frase de cinco palavras ou mais, as duas últimas andam juntas (desvio 63). Só têm limite os textos do verbete, o resumo de cada item da inicial, o banner e a página de erro, que é centralizada.
 
 ## Layout de módulos
 
@@ -422,6 +422,8 @@ Com medição, `script-src` ganha `https://www.googletagmanager.com`; `img-src` 
 60. **Foco atrás do banner (RNF-04):** aberto, o cartão cobria por inteiro o elemento com foco em parte das páginas (WCAG 2.2, critério 2.4.11). Com ele aberto, a rolagem para acima dele e o fim da página ganha o mesmo espaço; numa tela baixa, como a do zoom de 400%, ele ocupa até 60% da altura. O desenho mostra o espaço no pé da página. **Revisto em 2026-12-02:** o espaço deixou de ser fixo (272 px, a altura do cartão mais alto, somados ao fim do `body`): o `medicao.js` mede o cartão e grava a altura, com a distância dele ao pé da janela e 16 px de folga, em `--recuo-do-banner`, e o espaço troca o de baixo do rodapé em vez de somar. Entre a última linha do rodapé e o cartão ficavam de 59 a 87 px; ficam de 27 a 30 px.
 61. **Contagem anunciada (RF-04):** a frase muda dois quadros depois do filtro. No mesmo quadro em que boa parte da lista some ou volta, o NVDA não a anunciava. Ao abrir a página, continua mudando antes da primeira pintura.
 62. **Espaço para o leitor de tela (RNF-04):** entre o nome e a CVE, e entre a fonte e o endereço, que a folha põe em linhas separadas, há um espaço só para ele. Sem ela, o NVDA lia "TanStackCVE-2026-45321".
+63. **Palavra sozinha no fim (revisto em 2026-12-05):** o `text-wrap: pretty` não mexe em texto de duas linhas, e a última palavra descia sozinha em títulos, aberturas, notas e na coluna da ação (nove vezes na inicial, no desktop). Em toda frase de cinco palavras ou mais, as duas últimas ficam juntas, com um espaço que não quebra: `sem_palavra_sozinha`, em `interface.py`, nos títulos e parágrafos de prosa, e a mesma regra em `escolha.js`, no texto que o script monta. Com menos palavras o texto é um rótulo, como o nome de uma tecnologia na coluna do registro, e fica como está. O nome de um verbete só ganha a junção como título, no glossário; CVE, endereço, atributos e o RSS não mudam.
+64. **Texto do banner (revisto em 2026-12-05):** passa a falar como o resto do site, "O FalhaViva usa cookies…", no lugar da primeira pessoa.
 
 ## Notas de implementação
 

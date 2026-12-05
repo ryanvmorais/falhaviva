@@ -47,7 +47,7 @@ falhaviva/
     hospedagem.py             os cabeçalhos, as exclusões e o security.txt
     idiomas.py                os códigos dos idiomas
     inicio.py                 a página inicial
-    interface.py              declara as chaves dos textos e confere a paridade
+    interface.py              declara as chaves dos textos, confere a paridade e junta o fim das frases
     leitura.py                lê o modelo gravado e o confere de novo
     lista.py                  a lista completa, por mês
     marcacao.py               t-string para HTML ou XML, com escape
@@ -57,7 +57,7 @@ falhaviva/
     estaticos/
       estilo.css              os estilos, nos dois temas
       preparo.js              marca a escolha e o dado parado antes da primeira pintura
-      escolha.js              núcleo da escolha, sem DOM
+      escolha.js              núcleo da escolha e das frases que o script monta, sem DOM
       painel.js               liga a escolha à página
       consentimento.js        núcleo do consentimento, sem DOM
       medicao.js              liga o banner e a medição à página

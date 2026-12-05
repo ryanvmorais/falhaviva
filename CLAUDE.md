@@ -112,6 +112,7 @@ docs/               a publicação, a stack, a referência da arquitetura e as i
 - ⚠️ HTML e XML só saem das t-strings de `marcacao.py`, que escapam todo valor: nunca montar marcação com `str`, nem pôr dado de fonte num `Marcado` à mão.
 - ⚠️ Nada inline (script, `<style>`, `style=`, `on…=`) e nenhum recurso de fora: `conferencia.py` recusa o site inteiro.
 - ⚠️ `preparo.js` é síncrono e repete a leitura de `escolha.js` de propósito: os dois mudam juntos, e um teste compara as respostas.
+- ⚠️ `sem_palavra_sozinha` (`interface.py`) e `semPalavraSozinha` (`escolha.js`) são a mesma regra, para o texto da página e o que o script monta: mudam juntas, com os mesmos casos nos dois testes.
 - ⚠️ O aviso de dado parado é calculado no navegador, do `data-coleta`: existe para quando a publicação parou, e não pode depender dela.
 - ⚠️ A escolha é aplicada por CSS, com uma regra por tecnologia em `estilo.css`: sem script, a página mostra tudo.
 - ⚠️ A frase que o leitor de tela anuncia muda dois quadros depois do filtro (`depoisDeFiltrar`): no mesmo quadro, o NVDA não a anuncia.

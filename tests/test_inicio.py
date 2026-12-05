@@ -219,34 +219,35 @@ _SEMANA = "Na semana de 23 a 29 de novembro, "
 @pytest.mark.parametrize(
     ("atingem", "de_fora", "frase"),
     [
-        (0, 0, "nenhuma falha entrou no catálogo de exploradas."),
+        (0, 0, "nenhuma falha entrou no catálogo de\xa0exploradas."),
         (
             1,
             0,
-            "1 falha entrou no catálogo de exploradas. Ela é de tecnologia de quem programa.",
+            "1 falha entrou no catálogo de exploradas. Ela é de tecnologia de quem\xa0programa.",
         ),
         (
             0,
             1,
-            "1 falha entrou no catálogo de exploradas. Ela não é de tecnologia de quem programa.",
+            "1 falha entrou no catálogo de exploradas. Ela não é de tecnologia de"
+            " quem\xa0programa.",
         ),
         (
             0,
             2,
             "2 falhas entraram no catálogo de exploradas. "
-            "Destas, nenhuma é de tecnologia de quem programa.",
+            "Destas, nenhuma é de tecnologia de quem\xa0programa.",
         ),
         (
             1,
             1,
             "2 falhas entraram no catálogo de exploradas. "
-            "Destas, 1 é de tecnologia de quem programa.",
+            "Destas, 1 é de tecnologia de quem\xa0programa.",
         ),
         (
             2,
             1,
             "3 falhas entraram no catálogo de exploradas. "
-            "Destas, 2 são de tecnologias de quem programa.",
+            "Destas, 2 são de tecnologias de quem\xa0programa.",
         ),
     ],
 )
@@ -260,7 +261,7 @@ def test_a_frase_da_semana(atingem: int, de_fora: int, frase: str) -> None:
 def test_a_frase_da_semana_em_ingles() -> None:
     assert _frase(_item(1), _item(2), _de_fora(1), idioma=Idioma.EN) == (
         "In the week of November 23 to 29, 3 flaws joined the exploited list. "
-        "Of these, 2 are in technologies developers use."
+        "Of these, 2 are in technologies developers\xa0use."
     )
 
 
@@ -356,17 +357,17 @@ def _nota(elementos: list[Elemento]) -> str:
 # A parte da nota que não depende da cobertura.
 _NOTA = (
     "Cada tremor é uma semana com falha explorada; a altura é a quantidade. "
-    "A faixa clara é a semana de 23 a 29 de novembro."
+    "A faixa clara é a semana de 23 a 29 de\xa0novembro."
 )
 
 
 def test_a_nota_do_registro() -> None:
-    assert _nota(_ler(_item(1))) == f"{_NOTA} A sua escolha fica só neste navegador."
+    assert _nota(_ler(_item(1))) == f"{_NOTA} A sua escolha fica só neste\xa0navegador."
 
 
 def test_a_nota_diz_desde_quando_ha_dados() -> None:
     assert _nota(_ler(_item(1), cobertura_desde="2026-07-01")) == (
-        f"{_NOTA} Sem dados antes de 1º de julho de 2026. A sua escolha fica só neste navegador."
+        f"{_NOTA} Sem dados antes de 1º de julho de 2026. A sua escolha fica só neste\xa0navegador."
     )
     em_ingles = _ler(_item(1), cobertura_desde="2026-07-01", idioma=Idioma.EN)
     assert " No data before July 1, 2026. Your choice" in _nota(em_ingles)
@@ -389,8 +390,8 @@ def test_sem_script_nenhum_controle_aparece() -> None:
     "texto",
     [
         "Marque o que você usa",
-        "Marque o que você usa para ver só o que interessa.",
-        " A sua escolha fica só neste navegador.",
+        "Marque o que você usa para ver só o que\xa0interessa.",
+        " A sua escolha fica só neste\xa0navegador.",
     ],
 )
 def test_sem_script_nada_fala_da_escolha(texto: str) -> None:
@@ -435,9 +436,9 @@ def _resposta(*itens: object) -> Elemento:
 @pytest.mark.parametrize(
     ("quantas", "texto"),
     [
-        (0, "Nenhuma falha nova na semana de 23 a 29 de novembro em todas as tecnologias"),
-        (1, "1 falha nova na semana de 23 a 29 de novembro em todas as tecnologias"),
-        (2, "2 falhas novas na semana de 23 a 29 de novembro em todas as tecnologias"),
+        (0, "Nenhuma falha nova na semana de 23 a 29 de novembro em todas as\xa0tecnologias"),
+        (1, "1 falha nova na semana de 23 a 29 de novembro em todas as\xa0tecnologias"),
+        (2, "2 falhas novas na semana de 23 a 29 de novembro em todas as\xa0tecnologias"),
     ],
 )
 def test_a_contagem_da_semana_so_tem_as_que_atingem(quantas: int, texto: str) -> None:
@@ -458,7 +459,7 @@ def test_a_contagem_traz_os_textos_de_quando_ha_escolha() -> None:
 
 def test_o_apoio_da_contagem_traz_os_textos_de_quando_ha_escolha() -> None:
     [apoio] = com_classe(_ler(_item(1), idioma=Idioma.EN), "apoio")
-    assert apoio.texto == "Pick what you use to see only what matters to you."
+    assert apoio.texto == "Pick what you use to see only what matters to\xa0you."
     assert apoio.atributos == {
         "class": "apoio so-com-script",
         "data-apoio": None,
@@ -471,7 +472,7 @@ def test_a_lista_diz_que_nao_verifica_a_versao_instalada() -> None:
     [confira] = com_classe(_ler(_item(1)), "confira")
     assert confira.texto == (
         "O FalhaViva não verifica a versão que você instalou: "
-        "confira sempre o aviso do fabricante."
+        "confira sempre o aviso do\xa0fabricante."
     )
 
 
@@ -534,9 +535,9 @@ def test_uma_falha_da_lista() -> None:
         '<h4><a href="/falhas/CVE-2026-20001/">Exemplo Servidor</a></h4>'
         '<p class="dados"><span class="codigo">CVE-2026-20001</span><br>'
         "JavaScript, entrou em 27/11</p></div>"
-        '<div><p class="resumo" lang="pt-BR">O servidor de exemplo tem uma falha.</p>'
+        '<div><p class="resumo" lang="pt-BR">O servidor de exemplo tem uma\xa0falha.</p>'
         '<p class="do-tipo">Tipo: <a href="/glossario/#outro">outro pt</a></p></div>'
-        '<p class="acao sinal">Atualize exemplo para a 1.2.3 ou mais nova</p></article>'
+        '<p class="acao sinal">Atualize exemplo para a 1.2.3 ou mais\xa0nova</p></article>'
     ) in pagina
     # Só o tipo principal: o outro tem lugar na página da falha.
     assert "exemplo pt" not in pagina
@@ -548,17 +549,20 @@ def test_uma_falha_da_lista_em_ingles() -> None:
         '<h4><a href="/en/flaws/CVE-2026-20001/">Exemplo Servidor</a></h4>'
         '<p class="dados"><span class="codigo">CVE-2026-20001</span><br>'
         "JavaScript, added on Nov 27</p></div>"
-        '<div><p class="resumo" lang="en">Exemplo Servidor contains a vulnerability.</p>'
+        '<div><p class="resumo" lang="en">Exemplo Servidor contains a\xa0vulnerability.</p>'
         '<p class="do-tipo">Type: <a href="/en/glossary/#exemplo">exemplo en</a></p></div>'
-        '<p class="acao sinal">Update exemplo to 1.2.3 or newer</p></article>'
+        '<p class="acao sinal">Update exemplo to 1.2.3 or\xa0newer</p></article>'
     ) in pagina
 
 
 def test_a_falha_sem_resumo_mostra_a_descricao_marcada_como_ingles() -> None:
     com, sem = com_classe(_ler(_item(1), _item(2, resumo={})), "resumo")
-    assert (com.texto, com.atributos["lang"]) == ("O servidor de exemplo tem uma falha.", "pt-BR")
+    assert (com.texto, com.atributos["lang"]) == (
+        "O servidor de exemplo tem uma\xa0falha.",
+        "pt-BR",
+    )
     assert (sem.texto, sem.atributos["lang"]) == (
-        "Exemplo Servidor contains a vulnerability.",
+        "Exemplo Servidor contains a\xa0vulnerability.",
         "en",
     )
 
@@ -614,9 +618,9 @@ def test_cada_falha_fica_na_semana_dela() -> None:
         for bloco in com_classe(elementos, "da-semana")
     ]
     assert por_semana == [
-        (["Semana de 23 a 29 de novembro"], ["CVE-2026-20001"]),
-        (["Semana de 16 a 22 de novembro"], ["CVE-2026-20002", "CVE-2026-20003"]),
-        (["Semana de 9 a 15 de novembro"], ["CVE-2026-20004", "CVE-2026-20005"]),
+        (["Semana de 23 a 29 de\xa0novembro"], ["CVE-2026-20001"]),
+        (["Semana de 16 a 22 de\xa0novembro"], ["CVE-2026-20002", "CVE-2026-20003"]),
+        (["Semana de 9 a 15 de\xa0novembro"], ["CVE-2026-20004", "CVE-2026-20005"]),
     ]
 
 
@@ -624,10 +628,10 @@ def test_a_semana_sem_falha_diz_que_nao_houve_nenhuma() -> None:
     """A vizinha, com falha, traz escondido o texto de quando nada foi marcado nela."""
     vazias = com_classe(_ler(_item(1), _de_fora(1, _UMA_ANTES)), "vazia")
     nas_marcadas = (
-        "Nenhuma falha nova no que você marcou.",
+        "Nenhuma falha nova no que você\xa0marcou.",
         {"class": "vazia", "data-vazia": None, "hidden": None},
     )
-    nenhuma = ("Nenhuma falha nova de tecnologias de quem programa.", {"class": "vazia"})
+    nenhuma = ("Nenhuma falha nova de tecnologias de quem\xa0programa.", {"class": "vazia"})
     assert [(e.texto, e.atributos) for e in vazias] == [nas_marcadas, nenhuma, nenhuma]
 
 

@@ -152,15 +152,34 @@ export const somar = (contagens, escolha) => {
 // FRASES
 // ---------------------------------------------------------------------------
 
+// Com menos palavras, o texto é um rótulo, e as duas últimas juntas o deixariam sem lugar para
+// quebrar. A regra é a de `sem_palavra_sozinha`, em interface.py, que monta os textos da página.
+const PALAVRAS_DE_UMA_FRASE = 5;
+
+/**
+ * Junta as duas últimas palavras de uma frase, para a última nunca descer sozinha de linha.
+ *
+ * @param {string} texto - O texto.
+ * @returns {string} O texto com um espaço que não quebra antes da última palavra; com menos de
+ *   cinco palavras, ou com elas já juntas, como veio.
+ */
+export const semPalavraSozinha = (texto) =>
+  texto.trim().split(/\s+/).length < PALAVRAS_DE_UMA_FRASE
+    ? texto
+    : texto.replace(/ (?=\S+\s*$)/, " ");
+
 /**
  * Preenche os campos de um texto da página.
  *
  * @param {string} texto - O texto, com os campos entre chaves.
  * @param {Record<string, string | number>} campos - O valor de cada campo.
- * @returns {string} O texto preenchido; um campo sem valor fica como está.
+ * @returns {string} O texto preenchido, sem palavra sozinha no fim; um campo sem valor fica como
+ *   está.
  */
 export const preencher = (texto, campos) =>
-  texto.replace(/\{([a-z]+)\}/g, (inteiro, nome) => String(campos[nome] ?? inteiro));
+  semPalavraSozinha(
+    texto.replace(/\{([a-z]+)\}/g, (inteiro, nome) => String(campos[nome] ?? inteiro)),
+  );
 
 /**
  * Escolhe a forma de um texto pela quantidade e a preenche.
