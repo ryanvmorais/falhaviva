@@ -68,6 +68,7 @@ _PACOTES_A_VISTA = 4
 # Todo endereço do modelo começa assim: a leitura recusa os outros.
 _ESQUEMA = "https://"
 
+
 # ---------------------------------------------------------------------------
 # Abertura
 # ---------------------------------------------------------------------------

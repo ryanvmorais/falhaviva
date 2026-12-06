@@ -51,6 +51,7 @@ SO_PORTUGUES = replace(SITE, interfaces={Idioma.PT: INTERFACES[Idioma.PT]})
 # Os elementos sem marca de fechamento que as páginas usam.
 _SEM_FECHAMENTO: Final = frozenset({"meta", "link", "path", "br"})
 
+
 # ---------------------------------------------------------------------------
 # Modelo
 # ---------------------------------------------------------------------------

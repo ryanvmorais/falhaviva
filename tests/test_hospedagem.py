@@ -48,6 +48,7 @@ Policy: https://github.com/ryanvmorais/falhaviva/blob/main/SECURITY.md
 # O que a linha da política tem além do valor.
 _EM_VOLTA = len("  Content-Security-Policy: ")
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------

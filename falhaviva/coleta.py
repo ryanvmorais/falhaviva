@@ -26,6 +26,7 @@ from falhaviva.textos import Textos
 # catálogo e as novas tentativas também gastam (spec 001, ADR-7).
 _MAXIMO_DE_CVES = 900
 
+
 # ---------------------------------------------------------------------------
 # Dados
 # ---------------------------------------------------------------------------

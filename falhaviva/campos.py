@@ -21,6 +21,7 @@ from falhaviva.erros import ErroDeColeta, Etapa
 # parágrafo (Zl e Zp). Elas mudam o que aparece num terminal, num log ou numa página.
 _CATEGORIAS_RECUSADAS = frozenset({"Cc", "Cf", "Cs", "Co", "Zl", "Zp"})
 
+
 # ---------------------------------------------------------------------------
 # Leitura do JSON
 # ---------------------------------------------------------------------------

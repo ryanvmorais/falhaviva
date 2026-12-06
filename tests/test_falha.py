@@ -46,6 +46,7 @@ _AVISO: dict[str, Any] = {"acao": "aviso", "pacotes": [], "motivos": ["mapa"]}
 # Uma faixa sem versão corrigida.
 _SEM = faixa_do_modelo(corrigida=None)
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------
@@ -630,6 +631,7 @@ def test_o_principal_vem_aberto_e_os_outros_abrem() -> None:
 # ---------------------------------------------------------------------------
 # Fontes
 # ---------------------------------------------------------------------------
+
 
 # Um endereço de cada fonte que tem nome próprio.
 _NVD = "https://nvd.nist.gov/vuln/detail/CVE-2026-10001"

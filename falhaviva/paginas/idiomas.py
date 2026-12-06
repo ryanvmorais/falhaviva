@@ -30,6 +30,7 @@ class Idioma(StrEnum):
 # Etiquetas e nomes
 # ---------------------------------------------------------------------------
 
+
 # O que o HTML diz do idioma: no ``lang`` e nas marcas de alternativa.
 ETIQUETAS: Mapping[Idioma, str] = MappingProxyType({Idioma.PT: "pt-BR", Idioma.EN: "en"})
 

@@ -33,6 +33,7 @@ FORMATO = 1
 # Bytes aleatórios no nome do arquivo temporário, para duas gravações não disputarem o mesmo.
 _BYTES_DO_TEMPORARIO = 8
 
+
 # ---------------------------------------------------------------------------
 # Dados
 # ---------------------------------------------------------------------------

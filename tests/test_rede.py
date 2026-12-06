@@ -49,6 +49,7 @@ _TETO_DA_VISITA = 2_000_000
 # Quanto da resposta o http.client lê antes de o cliente decidir: uma leitura da conexão.
 _UMA_LEITURA = 131_072
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------
@@ -311,6 +312,7 @@ def test_a_resposta_fora_do_http_falha_na_hora(
 # ---------------------------------------------------------------------------
 # Novas tentativas
 # ---------------------------------------------------------------------------
+
 
 # Cada falha passageira de espera crescente, com a mensagem da última tentativa.
 _PASSAGEIRAS = [
@@ -668,6 +670,7 @@ def test_o_token_nao_aparece_na_falha(
 # Visita: pedido
 # ---------------------------------------------------------------------------
 
+
 # O que a visita manda, e nada mais.
 _CABECALHOS_DA_VISITA = {
     "host": "falhaviva.ryanmorais.com.br",
@@ -878,6 +881,7 @@ def test_a_visita_sem_tls_nao_le_o_corpo(status: int, servidor: Servidor) -> Non
 # ---------------------------------------------------------------------------
 # Visita: falha
 # ---------------------------------------------------------------------------
+
 
 # O que falha antes do corpo, com a mensagem, nas duas formas de visitar.
 _SEM_RESPOSTA = [

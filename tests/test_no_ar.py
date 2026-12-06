@@ -70,6 +70,7 @@ _SEM_404 = tuple(nome for nome in _ORDEM if nome not in (*_INEXISTENTES, *INTERN
 # Quantas vezes um mesmo endereço é pedido até o prazo acabar: uma, e uma a cada 10 s de 180.
 _TENTATIVAS = 19
 
+
 # ---------------------------------------------------------------------------
 # Site falso
 # ---------------------------------------------------------------------------
@@ -675,6 +676,7 @@ def test_a_visita_que_sempre_falha_reprova(caminho: str, site: Path, no_ar: _NoA
 # ---------------------------------------------------------------------------
 # Barra do fim
 # ---------------------------------------------------------------------------
+
 
 _LISTAS = [
     pytest.param("/falhas", "/falhas/", id="pt"),

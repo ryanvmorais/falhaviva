@@ -30,6 +30,7 @@ _INCLUSAO = Regra("Incluído", "", Tecnologia.LINUX)
 _EXCLUSAO = Regra("Excluído", "", None)
 _REGRAS = (_INCLUSAO, _EXCLUSAO)
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------

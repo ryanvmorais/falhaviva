@@ -61,6 +61,7 @@ _PEQUENA = Interface(
     },
 )
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------
@@ -421,6 +422,7 @@ def test_recusa_a_pasta_sem_o_arquivo(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 # Idiomas de um modelo
 # ---------------------------------------------------------------------------
+
 
 _PORTUGUES = TextosDoVerbete("nome", "o que é", "o que permite", "como evitar")
 _INGLES = TextosDoVerbete("name", "what", "allows", "avoid")

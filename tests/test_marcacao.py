@@ -19,9 +19,11 @@ from falhaviva.tecnologias import Tecnologia
 # A forma comum de `html` e de `xml`, para um teste receber as duas.
 type Montar = Callable[[Template], Marcado]
 
+
 # ---------------------------------------------------------------------------
 # Construtores
 # ---------------------------------------------------------------------------
+
 
 # Fecha o texto, a marca e as duas aspas, e traz uma entidade que não pode ser lida como entidade.
 _HOSTIL = """"><script>alert('x')</script>&lt;"""

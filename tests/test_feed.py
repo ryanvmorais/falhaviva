@@ -29,6 +29,7 @@ _ATOM = "{http://www.w3.org/2005/Atom}"
 _MAPA = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 _LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------

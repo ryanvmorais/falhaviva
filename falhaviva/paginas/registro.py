@@ -83,6 +83,7 @@ class Quadro:
 QUADRO_DA_INICIAL = Quadro(altura=44, amplitude=20)
 QUADRO_DA_FALHA = Quadro(altura=72, amplitude=32)
 
+
 # ---------------------------------------------------------------------------
 # Contagem
 # ---------------------------------------------------------------------------

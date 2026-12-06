@@ -27,6 +27,7 @@ _FORMA_CWE = re.compile(r"CWE-[0-9]{1,6}")
 # trocado por engano mandaria a medição para outro lugar.
 _FORMA_MEDICAO = re.compile(r"G-[A-Z0-9]{10}")
 
+
 # ---------------------------------------------------------------------------
 # Identificadores
 # ---------------------------------------------------------------------------

@@ -21,6 +21,7 @@ from falhaviva.rede import ErroDeVisita, Visita
 
 _SITE = "https://falhaviva.ryanmorais.com.br"
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------

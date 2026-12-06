@@ -82,6 +82,7 @@ _AGENTE = "falhaviva"
 _DOMINIO = dominio(SITE)
 _CABECALHOS_DA_VISITA: Mapping[str, str] = MappingProxyType({"User-Agent": _AGENTE})
 
+
 # ---------------------------------------------------------------------------
 # Dados
 # ---------------------------------------------------------------------------
@@ -139,6 +140,7 @@ class ErroDeVisita(Exception):
 
 _INTERROMPIDA = _Falha("a conexão foi interrompida", repete=True)
 _ESGOTADA = _Falha("o tempo esgotou", repete=True)
+
 
 # ---------------------------------------------------------------------------
 # Abridor

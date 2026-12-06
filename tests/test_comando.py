@@ -75,6 +75,7 @@ _GLOSSARIO = glossario(verbete(cwes=["CWE-502"]))
 _SEM_PENDENCIA = Pendencias((), (), ())
 _SEM_PENDENCIA_DE_TEXTO = PendenciasDeTexto((), (), (), ())
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------
@@ -893,6 +894,7 @@ def test_a_coleta_que_falha_nao_anota(
 # Geração
 # ---------------------------------------------------------------------------
 
+
 _MEDICAO = "G-A1B2C3D4E5"
 
 
@@ -1179,6 +1181,7 @@ def test_o_relatorio_da_comparacao_inteiro() -> None:
 # ---------------------------------------------------------------------------
 # Conferência no ar
 # ---------------------------------------------------------------------------
+
 
 _SEM_TLS = resposta(status=301, Location="https://falhaviva.ryanmorais.com.br/falhas/")
 

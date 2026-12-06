@@ -53,6 +53,7 @@ class _Posicao(Enum):
 # Gramática
 # ---------------------------------------------------------------------------
 
+
 # Fica no lugar de cada valor enquanto o texto fixo é conferido. Só o texto e o conteúdo de um
 # atributo o aceitam: em qualquer outra posição a gramática não casa.
 _LACUNA = "\0"

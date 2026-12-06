@@ -52,6 +52,7 @@ _SEM_SUPORTE = [
     "Some of the impacted product(s) could be end-of-life (EoL) and/or end-of-service (EoS).",
 ]
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------

@@ -28,6 +28,7 @@ from falhaviva.paginas.moldura import Folha, Site
 # As falhas do RSS: cerca de quatro meses, no ritmo medido, e um arquivo que não cresce.
 _MAXIMO_DE_ITENS = 50
 
+
 # ---------------------------------------------------------------------------
 # RSS
 # ---------------------------------------------------------------------------

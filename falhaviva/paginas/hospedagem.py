@@ -66,6 +66,7 @@ _VALIDADE = timedelta(days=90)
 # Os idiomas em que um relato é lido, e não os das páginas geradas.
 _IDIOMAS_DO_RELATO = "pt, en"
 
+
 # ---------------------------------------------------------------------------
 # Cabeçalhos
 # ---------------------------------------------------------------------------
