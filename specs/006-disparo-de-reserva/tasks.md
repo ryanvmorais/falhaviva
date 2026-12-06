@@ -1,6 +1,6 @@
 ---
 feature: Disparo de reserva da publicação, de fora do agendador do GitHub
-status: em andamento
+status: concluído
 date: 2026-12-03
 related:
   - 004-publicacao-agendada/requirements.md
@@ -61,8 +61,8 @@ As etapas 1 e 2 vão num pull request só: código e teste, sem nada do disparo 
 
 ## Etapa 4 — No ar e fechamento
 
-- [ ] `.github/workflows/publicar.yml`, na primeira publicação com o passo: o envio do disparo verde, o Worker sem endereço nenhum, o relógio registrado, e uma conferência com a linha "em dia" e o tempo de processamento dentro do limite do plano; anotados nas notas de implementação. — RF-06, RF-07, RF-08, RNF-02
-- [ ] No ar, depois de um segundo envio: o segredo continua gravado. — RF-08
-- [ ] No ar: a primeira conferência que encontra a coleta com mais de 13 horas pede a publicação, e a seguinte não repete o pedido; anotadas com a janela que o agendador perdeu. — RF-02, RF-03, RF-07
-- [ ] Notas de implementação e desvios no `design.md`; `specs/README.md` e os três arquivos com o status final. — RF-10
-- [ ] Portão de qualidade e zizmor.
+- [x] `.github/workflows/publicar.yml`, na primeira publicação com o passo: o envio do disparo verde, o Worker sem endereço nenhum, o relógio registrado, e uma conferência com a linha "em dia" e o tempo de processamento dentro do limite do plano; anotados nas notas de implementação. — RF-06, RF-07, RF-08, RNF-02
+- [x] No ar, depois de um segundo envio: o segredo continua gravado. — RF-08
+- [x] No ar: a primeira conferência que encontra a coleta com mais de 13 horas pede a publicação, e a seguinte não repete o pedido; anotadas com a janela que o agendador perdeu. — RF-02, RF-03, RF-07 — conferido pelo ensaio da etapa 2 (desvio 8).
+- [x] Notas de implementação e desvios no `design.md`; `specs/README.md` e os três arquivos com o status final. — RF-10
+- [x] Portão de qualidade e zizmor. — 3769 passed, cobertura de 100%; 234 no `node --test`; ruff, black, mypy e zizmor verdes.

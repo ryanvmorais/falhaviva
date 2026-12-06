@@ -1,6 +1,6 @@
 ---
 feature: Disparo de reserva da publicação, de fora do agendador do GitHub
-status: em andamento
+status: concluído
 date: 2026-12-03
 related:
   - 004-publicacao-agendada/requirements.md
@@ -217,6 +217,7 @@ A lista acima é a do RF-11. Nenhum teste usa a rede nem espera: o prazo é um d
 5. **Pull requests (RF-08):** as etapas 1 e 2 vão em pull requests separados, e não num só, como as tarefas previam. Nenhuma das duas põe o disparo no ar, e a 1, só com código e teste, fica num diff menor. O merge de cada uma dispara uma publicação comum, porque a pasta `hospedagem/` está no filtro do `push`.
 6. **O `package.json` da hospedagem (ADR-6):** ganha `"type": "module"`, ao contrário do que "Impacto no código existente" previa. Sem ele, o Node lê `decisao.js` como CommonJS, falha, lê de novo como módulo e escreve um aviso no log, no `node --test` do CI e no ensaio. O lock, as dependências e a regra do Dependabot não mudam, e o envio do site empacota igual.
 7. **O Worker sem tratador de pedido (RF-06):** conferido no `node --test`, pelas chaves do que `reserva.js` exporta, e não no pytest, pelo texto do arquivo: um tratador escrito de outro jeito escaparia de uma busca no texto.
+8. **O pedido no ar (RF-02, RF-03):** conferido pelo ensaio da etapa 2, com a rede de verdade e o mesmo `conferir`, e não numa janela que o agendador perdeu, como a etapa 4 previa. Essa janela não tem data: até 06/12/2026, nenhuma coleta no ar passou de 13 horas, e a spec não fica aberta à espera dela. No ar, a etapa 4 conferiu o relógio, a leitura da página e a linha "em dia".
 
 ## Notas de implementação
 
@@ -227,3 +228,4 @@ A lista acima é a do RF-11. Nenhum teste usa a rede nem espera: o prazo é um d
 - **Etapa 2:** 18 sabotagens em `reserva.js`, nos dois `wrangler.json`, no `package.json` e num workflow, todas vistas falhando. O `wrangler deploy --dry-run`, sem credencial, empacota os dois arquivos num módulo de 8,23 KiB (2,95 KiB com gzip), sem nenhuma ligação. A entrada passa ao `conferir` funções que leem `Date.now` e `fetch` do global a cada chamada, e não as próprias funções: assim o `fetch` nunca é chamado com outro `this`, e os testes trocam o global.
 - **Ensaio (03/12/2026):** com o relógio 14 horas adiantado e o token pedido no RF-05, a primeira conferência pediu a publicação, e o GitHub criou a execução 47206532175, às 21:25:52 UTC, pelo gatilho manual, na `main`. Repetida 15 segundos depois, foi dispensada, com a publicação em andamento. Num repositório público, um token sem nenhuma permissão também lê a lista e recebe 403 só no pedido: um token sem Actions em escrita só aparece como falha quando a coleta envelhece. A documentação da etapa 3 diz isso ao descrever o segredo.
 - **Etapa 3:** os três testes do workflow que mudaram falharam antes de o passo existir. Com ele, 5 sabotagens no `publicar.yml`, todas vistas falhando: o envio do disparo com a configuração do site, sem a condição da ponta, sem o identificador da conta, antes da conferência no ar e sem a mensagem do commit. O `CONTRIBUTING.md` também citava a credencial num passo só, e passou a citar os dois.
+- **Etapa 4 (03 e 04/12/2026):** a publicação 47209153329, a primeira com o passo, saiu toda verde. No painel da hospedagem, o segredo gravado, o relógio "At 47 minutes past the hour", `workers.dev` e as prévias desligados, e nenhum domínio. A primeira conferência, às 22:47:27 UTC, terminou com `em dia: coleta de 2026-12-03T21:41:19.250Z, com 1 h 6 min`, em 1 ms de CPU e 58 ms de parede, dentro dos 10 ms de CPU por relógio do plano gratuito. Depois do segundo envio, na publicação agendada 47314816521, o segredo continuou listado, e o painel mostrava 34 conferências em 24 horas, nenhuma com erro.

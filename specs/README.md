@@ -11,7 +11,7 @@ O FalhaViva é desenvolvido por specs: toda funcionalidade que não é trivial �
 | [003](003-paginas/requirements.md)                | Páginas do painel, escolha de tecnologias, dois idiomas e medição com consentimento | concluído    |
 | [004](004-publicacao-agendada/requirements.md)    | Publicação duas vezes por dia, cabeçalhos, conferência no ar e aviso de dado velho  | concluído    |
 | [005](005-site-em-ingles/requirements.md)         | Site em inglês: os verbetes, as marcas de idioma, a conferência e a medição         | concluído    |
-| [006](006-disparo-de-reserva/requirements.md)     | Disparo de reserva: pede a publicação, de fora do GitHub, quando a coleta envelhece | em andamento |
+| [006](006-disparo-de-reserva/requirements.md)     | Disparo de reserva: pede a publicação, de fora do GitHub, quando a coleta envelhece | concluído    |
 
 ## Convenções
 
