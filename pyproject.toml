@@ -71,7 +71,7 @@ ignore = [
 "tests/**" = ["D103", "S101"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["falhaviva"]
+known-first-party = ["falhaviva", "auditoria_severidade"]
 
 [tool.ruff.lint.pydocstyle]
 # Seções do Google (`Args:`, `Returns:`, `Raises:`), como nas docstrings.
@@ -90,7 +90,7 @@ strict = true
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
 # Os testes também são tipados: são pequenos o bastante para isso sair barato.
-files = ["falhaviva", "tests"]
+files = ["falhaviva", "tests", "scripts"]
 
 # --- Cobertura (pytest-cov) --------------------------------------------------
 # Fora da rodada padrão do `pytest`: `uv run pytest --cov` mede.
@@ -109,5 +109,7 @@ skip_covered = true
 strict = true  # strict_config, strict_markers, strict_xfail, strict_parametrization_ids
 addopts = ["-ra", "--durations=15"]  # os 15 testes mais lentos fecham toda rodada
 testpaths = ["tests"]  # o `pytest` sem argumento não desce em .venv/
-pythonpath = ["."]  # o pacote não é instalado (package = false): os testes o importam da raiz
+# O pacote não é instalado (package = false): os testes o importam da raiz, e os scripts, da pasta
+# deles, sem transformá-la em pacote.
+pythonpath = [".", "scripts"]
 filterwarnings = ["error"]  # aviso vira falha; uma exceção pontual vem com o motivo
