@@ -4,7 +4,7 @@ status: em andamento
 date: 2026-12-03
 related:
   - 004-publicacao-agendada/requirements.md
-origin: conception
+origin: concepção
 ---
 
 # 006 — Disparo de reserva — tarefas

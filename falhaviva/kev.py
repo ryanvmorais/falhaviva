@@ -58,6 +58,7 @@ _DIRETIVAS_FEDERAIS = "https://www.cisa.gov/news-events/directives/"
 # O uso em ransomware, como o catálogo o escreve.
 _RANSOMWARE = {"Known": True, "Unknown": False}
 
+
 # ---------------------------------------------------------------------------
 # Dados
 # ---------------------------------------------------------------------------

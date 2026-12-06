@@ -196,9 +196,11 @@ type ChaveDePlural = Literal[
     "glossario.quantidade",
 ]
 
+
 # ---------------------------------------------------------------------------
 # Constantes
 # ---------------------------------------------------------------------------
+
 
 CHAVES: tuple[str, ...] = get_args(Chave.__value__)
 CHAVES_DE_PLURAL: tuple[str, ...] = get_args(ChaveDePlural.__value__)
@@ -231,6 +233,7 @@ _PALAVRAS_DE_UMA_FRASE = 5
 # frase deixa de ser um lugar de quebra, e a última palavra desce junto com a penúltima.
 _ANTES_DA_ULTIMA = re.compile(r" (?=\S+\s*\Z)")
 _SEM_QUEBRA = "\xa0"
+
 
 # ---------------------------------------------------------------------------
 # Interface

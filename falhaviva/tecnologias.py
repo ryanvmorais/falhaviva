@@ -45,6 +45,7 @@ class Tecnologia(StrEnum):
 # Ecossistemas
 # ---------------------------------------------------------------------------
 
+
 # Todos os ecossistemas que a API do GHSA documenta. Um que não esteja aqui é desconhecido, e o
 # relatório da coleta o aponta.
 ECOSSISTEMAS: Mapping[str, Tecnologia] = MappingProxyType(

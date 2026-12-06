@@ -63,6 +63,7 @@ _ANTERIOR = {MARCA: b"a marca anterior", "velha.html": b"a geracao anterior"}
 # Um site qualquer, para os testes da troca.
 _NOVO = {"/": b"inicial", "/falhas/": b"lista", "/404.html": b"erro", "/estaticos/a/b.css": b"css"}
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------

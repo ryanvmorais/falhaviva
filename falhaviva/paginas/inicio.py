@@ -57,6 +57,7 @@ from falhaviva.textos import TextosDoVerbete
 # A de referência e as duas anteriores.
 _SEMANAS_DA_LISTA = 3
 
+
 # ---------------------------------------------------------------------------
 # Semanas
 # ---------------------------------------------------------------------------

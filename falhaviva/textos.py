@@ -51,6 +51,7 @@ _FORMA_IMPRESSAO = re.compile(rf"[0-9a-f]{{{_DIGITOS_DA_IMPRESSAO}}}")
 _FORMA_MARCACAO = re.compile(r"[<>]")
 _FORMA_ENDERECO = re.compile(r"://|www\.", re.IGNORECASE)
 
+
 # ---------------------------------------------------------------------------
 # Dados
 # ---------------------------------------------------------------------------

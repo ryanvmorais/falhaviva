@@ -280,6 +280,7 @@ def test_recusa_o_item_que_nao_e_objeto(valor: object) -> None:
 # Campos do período
 # ---------------------------------------------------------------------------
 
+
 # Cada campo de texto do período, com o teto dele.
 _TETOS = [
     ("vendorProject", 100),

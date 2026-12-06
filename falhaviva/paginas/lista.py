@@ -52,6 +52,7 @@ _MINIMO_DA_FRASE = 2
 # Entre os traços que o script recebe: nenhum deles tem este caractere.
 _ENTRE_TRACOS = "|"
 
+
 # ---------------------------------------------------------------------------
 # Tremor
 # ---------------------------------------------------------------------------

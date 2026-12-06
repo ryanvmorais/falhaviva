@@ -48,6 +48,7 @@ ARQUIVOS = (
 # 64 bits: só precisa diferir da impressão de uma versão anterior do próprio site.
 _TAMANHO_DA_IMPRESSAO = 16
 
+
 # ---------------------------------------------------------------------------
 # Estáticos
 # ---------------------------------------------------------------------------

@@ -20,6 +20,7 @@ class _Ausente:
 # Como valor de um campo, tira o campo do objeto (o None é o null do JSON).
 AUSENTE: Final = _Ausente()
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------

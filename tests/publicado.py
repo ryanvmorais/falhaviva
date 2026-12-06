@@ -50,9 +50,11 @@ GERAIS: Mapping[str, str] = MappingProxyType(
 REVALIDA = "public, max-age=0, must-revalidate"
 _CACHE_LONGO = "public, max-age=31536000, immutable"
 
+
 # ---------------------------------------------------------------------------
 # Endereços
 # ---------------------------------------------------------------------------
+
 
 # Na ordem em que são conferidos.
 _NOMES_DOS_ESTATICOS = (
@@ -71,6 +73,7 @@ PAGINAS_EN = ("/en/", "/en/flaws/", "/en/glossary/", f"/en/flaws/{MAIS_RECENTE}/
 INEXISTENTE_PT = "/endereco-que-nao-existe/"
 INEXISTENTE_EN = "/en/endereco-que-nao-existe/"
 INTERNOS = ("/_headers", "/.assetsignore", "/.falhaviva")
+
 
 # ---------------------------------------------------------------------------
 # Respostas

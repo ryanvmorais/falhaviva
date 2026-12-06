@@ -100,6 +100,7 @@ _COMANDOS: Mapping[str, tuple[str, re.Pattern[str]]] = MappingProxyType(
 # Entre as faixas que têm a mesma versão corrigida.
 _ENTRE_FAIXAS = " | "
 
+
 # ---------------------------------------------------------------------------
 # Nome, tecnologia e resumo
 # ---------------------------------------------------------------------------

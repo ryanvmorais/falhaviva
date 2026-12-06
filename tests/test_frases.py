@@ -73,6 +73,7 @@ _ITEM = Item(
     sem_suporte=False,
 )
 
+
 # ---------------------------------------------------------------------------
 # Construtores
 # ---------------------------------------------------------------------------
@@ -151,6 +152,7 @@ def test_o_nome_do_item(fabricante: str, produto: str, nome: str) -> None:
 # ---------------------------------------------------------------------------
 # Ação
 # ---------------------------------------------------------------------------
+
 
 _FAIXAS_PT = "Atualize cada pacote para a versão corrigida da faixa que você usa"
 _FAIXAS_EN = "Update each package to the fixed version for the range you use"

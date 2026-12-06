@@ -47,6 +47,7 @@ _DOS_BUSCADORES = "data-nosnippet"
 # Posto no `<html>` pelo script, e por isso em nenhuma página.
 _DO_SCRIPT = "data-escolha"
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------

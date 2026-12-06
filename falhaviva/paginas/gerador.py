@@ -73,6 +73,7 @@ _MONTAGENS: Mapping[Pagina, Callable[[Modelo, Site, Idioma], Folha]] = MappingPr
 # O bastante para o nome não existir ao lado da pasta de saída.
 _BYTES_DO_TEMPORARIO = 8
 
+
 # ---------------------------------------------------------------------------
 # Resultado
 # ---------------------------------------------------------------------------

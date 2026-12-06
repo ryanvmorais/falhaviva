@@ -28,6 +28,7 @@ _GERAL = Regra("Exemplo", "", Tecnologia.JAVA)
 _ESPECIFICA = Regra("Exemplo", "Painel", Tecnologia.PYTHON)
 _EXCLUSAO = Regra("Exemplo", "Painel Antigo", None)
 
+
 # ---------------------------------------------------------------------------
 # Auxiliares
 # ---------------------------------------------------------------------------

@@ -43,9 +43,11 @@ _REGISTRO_NO_NVD = "https://nvd.nist.gov/vuln/detail/"
 # O domínio do NVD, que o catálogo põe nas notas de todo item e que não é o aviso do fabricante.
 DOMINIO_DO_NVD = "nvd.nist.gov"
 
+
 # ---------------------------------------------------------------------------
 # Do site
 # ---------------------------------------------------------------------------
+
 
 SITE = "https://falhaviva.ryanmorais.com.br"
 
@@ -99,6 +101,7 @@ _CAMINHOS: Mapping[Idioma, Mapping[Pagina, str]] = MappingProxyType(
         ),
     }
 )
+
 
 # ---------------------------------------------------------------------------
 # Conferência

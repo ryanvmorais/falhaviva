@@ -20,6 +20,7 @@ from falhaviva.tecnologias import Tecnologia
 # Qualquer espaço, e não só o comum: o catálogo tem "Commerce and Magento" com o U+202F.
 _ESPACO = re.compile(r"\s")
 
+
 # ---------------------------------------------------------------------------
 # Regras
 # ---------------------------------------------------------------------------
@@ -294,6 +295,7 @@ REGRAS: tuple[Regra, ...] = (
     Regra("Zammad GmbH", "", None),
     Regra("Zyxel", "", None),
 )
+
 
 # ---------------------------------------------------------------------------
 # Escolha
