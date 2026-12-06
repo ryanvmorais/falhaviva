@@ -71,6 +71,8 @@ hospedagem/                   o wrangler, com lock próprio, e a configuração 
     wrangler.json             o disparo de reserva: relógio, registro e nenhum endereço
     reserva.js                a entrada: liga o relógio, a rede e o segredo à decisão
     decisao.js                a leitura da coleta no ar e a decisão de pedir a publicação
+scripts/
+  auditoria_severidade.py     reprova o pip-audit só em severidade alta, crítica ou desconhecida
 dados/                        destino sugerido da coleta, fora do git (gerado)
 site/                         destino sugerido da geração, fora do git (gerado)
 tests/                        pacote, paridade dos READMEs, o que os workflows prometem e a
