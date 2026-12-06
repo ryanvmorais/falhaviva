@@ -177,4 +177,4 @@ Na dúvida, o nível de cima.
 
 - Nenhuma dependência de runtime: só a biblioteca-padrão.
 - As ferramentas ficam em `[dependency-groups] dev` só com piso (`>=`); o `uv.lock` trava o grafo.
-- As ferramentas de linha de comando do CI (pip-audit, zizmor) rodam por `uvx`, fora do lock, com o mesmo cooldown.
+- As ferramentas de linha de comando do CI (pip-audit, zizmor) rodam por `uvx`, fora do lock, com o mesmo cooldown. O relatório do pip-audit passa por `scripts/auditoria_severidade.py`, que só reprova em severidade alta, crítica ou desconhecida (a que justifica furar a espera de 7 dias); baixa e moderada saem no log.

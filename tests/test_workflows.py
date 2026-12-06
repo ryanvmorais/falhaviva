@@ -2,7 +2,8 @@
 Testes do que os workflows prometem e que o zizmor não confere.
 
 O uv do CI é uma versão que a Action fixada por SHA já conhece, com checksum, e não a mais nova do
-dia; a revisão de dependências barra a vulnerabilidade em qualquer escopo do grafo; um run só é
+dia; a revisão de dependências barra a vulnerabilidade em qualquer escopo do grafo; a auditoria do
+lock passa pelo filtro que só reprova em severidade alta, crítica ou desconhecida; um run só é
 cancelado por outro do mesmo pull request, para nenhum commit da ``main`` ficar sem conferência;
 e os testes dos scripts rodam no CI e no hook, com algum arquivo a rodar.
 
@@ -298,6 +299,20 @@ def test_a_revisao_de_dependencias_barra_em_todos_os_escopos() -> None:
     assert len(passos) == 1
     assert "fail-on-severity: high" in passos[0]
     assert "fail-on-scopes: runtime, development, unknown" in passos[0]
+
+
+def test_a_auditoria_do_lock_passa_pelo_filtro_de_severidade() -> None:
+    for nome in ("ci.yml", "pip-audit.yml"):
+        # O comando longo vem quebrado com `\` no fim da linha; junta antes de procurar.
+        texto = re.sub(r" \\\n\s+", " ", (_WORKFLOWS / nome).read_text(encoding="utf-8"))
+        auditorias = [linha for linha in texto.splitlines() if "pip-audit --requirement" in linha]
+
+        # O pip-audit grava o JSON e o filtro decide; sem o filtro, qualquer aviso reprovaria.
+        assert len(auditorias) == 1, nome
+        assert "--format json --output auditoria.json" in auditorias[0], nome
+        assert (
+            "run: uv run --no-project scripts/auditoria_severidade.py auditoria.json" in texto
+        ), nome
 
 
 def test_so_um_push_no_mesmo_pull_request_cancela_um_run() -> None:

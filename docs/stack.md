@@ -273,7 +273,7 @@ Roda o portão em todo pull request e em todo push na `main`, com Actions fixada
 
 ### CodeQL, dependency-review, pip-audit e zizmor
 
-O CodeQL analisa o código e os workflows; o dependency-review barra a dependência vulnerável que um PR acrescenta; o pip-audit confere o `uv.lock` inteiro no CI e toda semana; o zizmor audita os workflows.
+O CodeQL analisa o código e os workflows; o dependency-review barra a dependência vulnerável que um PR acrescenta; o pip-audit confere o `uv.lock` inteiro no CI e toda semana, e o filtro `scripts/auditoria_severidade.py` só o deixa reprovar em severidade alta, crítica ou desconhecida (busca a severidade no OSV); o zizmor audita os workflows.
 
 **Por que estes:** cada um cobre uma porta que o outro não vê, e todos são gratuitos em repositório público.
 
