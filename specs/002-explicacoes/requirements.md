@@ -4,7 +4,7 @@ status: concluído
 date: 2026-11-30
 related:
   - 001-coleta-e-classificacao/requirements.md
-origin: conception
+origin: concepção
 ---
 
 # 002 — Explicações

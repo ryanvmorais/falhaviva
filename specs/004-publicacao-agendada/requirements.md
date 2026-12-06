@@ -5,7 +5,7 @@ date: 2026-12-01
 related:
   - 001-coleta-e-classificacao/requirements.md
   - 003-paginas/requirements.md
-origin: conception
+origin: concepção
 ---
 
 # 004 — Publicação agendada

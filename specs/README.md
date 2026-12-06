@@ -26,7 +26,7 @@ O FalhaViva é desenvolvido por specs: toda funcionalidade que não é trivial �
   date: AAAA-MM-DD
   related:
     - NNN-outra/requirements.md
-  origin: conception
+  origin: concepção | engenharia reversa
   ---
   ```
 

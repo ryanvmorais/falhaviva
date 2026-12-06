@@ -6,7 +6,7 @@ related:
   - 002-explicacoes/requirements.md
   - 003-paginas/requirements.md
   - 004-publicacao-agendada/requirements.md
-origin: conception
+origin: concepção
 ---
 
 # 005 — Site em inglês
