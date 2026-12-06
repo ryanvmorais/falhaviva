@@ -102,7 +102,7 @@ def _ler(texto: str) -> _Leitor:
         ('"', "&quot;"),
         ("'", "&#x27;"),
         # O que não é marcação fica como está.
-        ("ação — “x”\n😀", "ação — “x”\n😀"),
+        ("ação — \u201cx\u201d\n😀", "ação — \u201cx\u201d\n😀"),
         ("", ""),
     ],
 )
