@@ -17,7 +17,7 @@ publicar.yml (duas vezes por dia e a cada push) ─► wrangler ─► Cloudflar
 Disparo de reserva (Worker, de hora em hora) ─► coleta no ar com mais de 13 h? ─► publicar.yml
 
 Código (falhaviva/ + tests/)
-  └─► portão local (.githooks/pre-commit): ruff · black · mypy · pytest · node --test
+  └─► portão local (.githooks/pre-commit): ruff check · ruff format · mypy · pytest · node --test
         └─► o mesmo portão no CI (ci.yml)
               └─► segurança: CodeQL · dependency-review · pip-audit · zizmor
                     └─► Dependabot, com 7 dias de espera
@@ -217,15 +217,15 @@ Mede o endereço real depois de cada publicação, no celular e no computador, t
 
 ## Qualidade
 
-### ruff e black
+### ruff
 
-O ruff faz o lint (com as regras de segurança do flake8-bandit e as de docstring); o black formata.
+O ruff faz o lint (com as regras de segurança do flake8-bandit e as de docstring) e a formatação (`ruff format`).
 
-**Por que estes:** flake8, isort e bandit separados dariam o mesmo resultado com mais configuração. O black é um formatador estável, com poucas opções a decidir.
+**Por que este:** flake8, isort, bandit e um formatador separados dariam o mesmo resultado com mais configuração. Com o ruff, uma ferramenta e uma configuração no `pyproject.toml` cobrem lint e formato: há menos dependências de dev, e o hook e o CI ficam mais rápidos. O Markdown fica fora da formatação (`exclude = ["*.md"]`), porque os blocos de código dos `.md` são esboços de leitura, e não código a normalizar.
 
-**Estudar:** o `select` do ruff e o que cada família de regras pega.
+**Estudar:** o `select` do ruff e o que cada família de regras pega; o que o formatador muda e o que deixa como está.
 
-**Docs:** <https://docs.astral.sh/ruff/> e <https://black.readthedocs.io/>
+**Docs:** <https://docs.astral.sh/ruff/> e <https://docs.astral.sh/ruff/formatter/>
 
 ### mypy (strict)
 

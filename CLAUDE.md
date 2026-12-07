@@ -17,13 +17,13 @@ git config core.hooksPath .githooks
 
 # O portão de qualidade, na mesma ordem do hook e do CI
 uv run ruff check .
-uv run black --check .
+uv run ruff format --check .
 uv run mypy
 uv run pytest --cov
 node --test "tests/js/*.test.js"
 
 # Formata o que você mudou (o portão só confere)
-uv run black .
+uv run ruff format .
 
 # Um arquivo de teste, depois um teste só
 uv run pytest tests/test_identificador.py
@@ -143,12 +143,12 @@ docs/               a publicação, a stack, a referência da arquitetura e as i
 
 - **Idioma:** projeto educativo em português. Código, identificadores, comentários, docstrings, commits, branches e documentação em **português**. Exceções: keywords, nomes impostos por ferramenta (`test_` do pytest, dunders), termos técnicos sem tradução natural (API, CVE, CI, SHA, lock) e as seções das docstrings no padrão Google (`Args:`, `Returns:`, `Raises:`), que o ruff confere.
 - **README bilíngue:** `README.md` em português e `README.en.md`, a tradução fiel, mudam no mesmo commit.
-- **Formatação:** black, 100 colunas. O hook e o CI só conferem.
+- **Formatação:** `ruff format`, 100 colunas (o Markdown fica fora). O hook e o CI só conferem.
 - **Docstrings:** estilo Google, resumo na linha seguinte ao `"""` (D213).
 - **Tipos:** mypy strict em `falhaviva/` e `tests/`; um `# type: ignore` só com o código do erro.
 - **Commits:** Conventional Commits; os PRs entram por squash.
 - **Versão:** o projeto não tem versão numerada nem tag; o `version` do `pyproject.toml` existe só porque a PEP 621 o exige.
-- **Python:** uma versão só, a 3.15 (`.python-version`, `requires-python`, ruff, black e mypy andam juntos).
+- **Python:** uma versão só, a 3.15 (`.python-version`, `requires-python`, ruff e mypy andam juntos).
 
 ## Testes
 
