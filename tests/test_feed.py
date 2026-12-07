@@ -274,8 +274,5 @@ def test_o_mapa_comeca_pela_declaracao_de_xml() -> None:
 
 def test_o_robots_libera_tudo_e_diz_onde_esta_o_mapa() -> None:
     assert montar_robots() == (
-        "User-agent: *\n"
-        "Allow: /\n"
-        "\n"
-        "Sitemap: https://falhaviva.ryanmorais.com.br/sitemap.xml\n"
+        "User-agent: *\nAllow: /\n\nSitemap: https://falhaviva.ryanmorais.com.br/sitemap.xml\n"
     )

@@ -77,6 +77,10 @@ known-first-party = ["falhaviva", "auditoria_severidade"]
 # Seções do Google (`Args:`, `Returns:`, `Raises:`), como nas docstrings.
 convention = "google"
 
+[tool.ruff.format]
+# O Markdown fica como foi escrito: os blocos de código dos .md são esboços de leitura.
+exclude = ["*.md"]
+
 # --- Formatação (black) ------------------------------------------------------
 [tool.black]
 line-length = 100

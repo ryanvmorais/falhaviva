@@ -3,7 +3,7 @@
 # Hook de pre-commit do Git (versionado): o portão de qualidade do projeto.
 #
 # Roda a mesma sequência do CI em modo de CONFERÊNCIA (não altera nenhum arquivo: a formatação
-# acontece durante a edição, com `uv run black .`). Qualquer passo que falhe aborta o commit.
+# acontece durante a edição, com `uv run ruff format .`). Qualquer passo que falhe aborta o commit.
 #
 # Ativação (uma vez por clone):
 #     git config core.hooksPath .githooks
@@ -33,7 +33,7 @@ passo() {
 # Roda o portão do CI, na ordem, em modo de conferência.
 main() {
   passo "ruff check" uv run ruff check .
-  passo "black --check" uv run black --check --quiet .
+  passo "ruff format --check" uv run ruff format --check --quiet .
   passo "mypy" uv run mypy
   passo "pytest" uv run pytest -q --cov --cov-report=term-missing:skip-covered
   # Entre aspas: quem expande o padrão é o Node, e não o shell.

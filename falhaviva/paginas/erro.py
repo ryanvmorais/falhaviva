@@ -54,7 +54,7 @@ def montar_erro(modelo: Modelo, site: Site, idioma: Idioma) -> Folha:
             t'<div class="botoes"><a class="botao" href="{caminho(Pagina.INICIAL, idioma)}">'
             t"{interface.texto('erro.semana')}</a>"
             t'<a class="botao vazado" href="{CATALOGO_KEV}" target="_blank" rel="noopener">'
-            t'{interface.texto("erro.kev")}{nova_aba(interface)}</a>'
+            t"{interface.texto('erro.kev')}{nova_aba(interface)}</a>"
             t"</div></div></div></main>"
         ),
         indexar=False,

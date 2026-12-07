@@ -510,8 +510,7 @@ def test_recusa_o_resumo(campos: dict[str, object], motivo: str) -> None:
 )
 def test_recusa_a_impressao_fora_da_forma(impressao: str) -> None:
     assert _recusa_dos_resumos(**{_CVE: resumo(descricao=impressao)}) == (
-        f"textos: resumos.toml: {_CVE}: campo descricao: "
-        "não tem 16 dígitos hexadecimais minúsculos"
+        f"textos: resumos.toml: {_CVE}: campo descricao: não tem 16 dígitos hexadecimais minúsculos"
     )
 
 
