@@ -310,9 +310,9 @@ def test_a_auditoria_do_lock_passa_pelo_filtro_de_severidade() -> None:
         # O pip-audit grava o JSON e o filtro decide; sem o filtro, qualquer aviso reprovaria.
         assert len(auditorias) == 1, nome
         assert "--format json --output auditoria.json" in auditorias[0], nome
-        assert (
-            "run: uv run --no-project scripts/auditoria_severidade.py auditoria.json" in texto
-        ), nome
+        assert "run: uv run --no-project scripts/auditoria_severidade.py auditoria.json" in texto, (
+            nome
+        )
 
 
 def test_so_um_push_no_mesmo_pull_request_cancela_um_run() -> None:

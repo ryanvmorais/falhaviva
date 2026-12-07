@@ -354,8 +354,7 @@ def test_nao_confere_os_demais_campos_antes_do_periodo(campo: str, valor: object
 def test_confere_o_produto_tambem_antes_do_periodo(campo: str) -> None:
     antigo = item_kev(dateAdded="2025-11-30", **{campo: "a\x00"})
     assert _mensagem(catalogo_kev(antigo)) == (
-        f"catálogo KEV: CVE-2026-10001: campo {campo}: "
-        "tem caractere de controle ou de formatação"
+        f"catálogo KEV: CVE-2026-10001: campo {campo}: tem caractere de controle ou de formatação"
     )
 
 

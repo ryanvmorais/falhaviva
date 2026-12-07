@@ -3,7 +3,7 @@
 #
 #   [project]                 metadados; sem dependência de runtime
 #   [dependency-groups] dev   ferramentas de lint, formatação, tipos e testes
-#   [tool.*]                  configuração de uv, ruff, black, mypy, coverage e pytest
+#   [tool.*]                  configuração de uv, ruff, mypy, coverage e pytest
 #
 # As versões exatas de todo o grafo ficam no uv.lock (`uv lock`); as linhas abaixo são só
 # pisos.
@@ -31,7 +31,6 @@ Issues = "https://github.com/ryanvmorais/falhaviva/issues"
 dev = [
     # Lint, formatação e tipos.
     "ruff>=0.17.6",
-    "black>=26.10.1",
     "mypy>=2.4.1",
     # Testes e cobertura.
     "pytest>=9.2.0",
@@ -77,10 +76,10 @@ known-first-party = ["falhaviva", "auditoria_severidade"]
 # Seções do Google (`Args:`, `Returns:`, `Raises:`), como nas docstrings.
 convention = "google"
 
-# --- Formatação (black) ------------------------------------------------------
-[tool.black]
-line-length = 100
-target-version = ["py315"]
+# --- Formatação (ruff format) ------------------------------------------------
+[tool.ruff.format]
+# O Markdown fica como foi escrito: os blocos de código dos .md são esboços de leitura.
+exclude = ["*.md"]
 
 # --- Tipos (mypy, strict) ----------------------------------------------------
 [tool.mypy]

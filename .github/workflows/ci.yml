@@ -1,6 +1,7 @@
 # Pipeline de CI (GitHub Actions). Três jobs independentes, cada um espelhando uma parte do portão
 # local (.githooks/pre-commit), para que verde no CI signifique o mesmo que verde na máquina:
-#   qualidade   ruff, black, mypy e pytest no Python do .python-version, e os testes dos scripts
+#   qualidade   ruff (lint e formato), mypy e pytest no Python do .python-version, e os testes
+#               dos scripts
 #   seguranca   pip-audit sobre o uv.lock (CVEs conhecidas no grafo travado); reprova só em
 #               severidade alta, crítica ou desconhecida (scripts/auditoria_severidade.py)
 #   workflows   zizmor sobre .github/workflows/ (pins, permissões, injeção de expressão)
@@ -56,8 +57,8 @@ jobs:
       - name: Ruff (lint)
         run: uv run ruff check .
 
-      - name: Black (formatação)
-        run: uv run black --check .
+      - name: Ruff (formatação)
+        run: uv run ruff format --check .
 
       - name: Mypy
         run: uv run mypy
