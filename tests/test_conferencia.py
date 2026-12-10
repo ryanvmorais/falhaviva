@@ -305,6 +305,68 @@ def test_o_atributo_que_a_politica_nao_permite_e_recusado(marca: str, atributo: 
     )
 
 
+# Dentro de um SVG, o navegador lê como marcação o que o leitor lê como texto; no <noscript>, o
+# navegador lê como texto o que o leitor lê como marcação.
+@pytest.mark.parametrize(
+    "marca", ["textarea", "xmp", "noembed", "noframes", "plaintext", "noscript", "TextArea"]
+)
+@pytest.mark.parametrize("onde", ["{}", "<svg>{}</svg>", "<math>{}</math>"])
+def test_a_marca_lida_de_outro_jeito_e_recusada(marca: str, onde: str) -> None:
+    trecho = onde.format(f"<{marca}><p onclick>x</p></{marca}>")
+    assert (
+        _mensagem(_com(trecho))
+        == f"{_LISTA}: tem <{marca.lower()}>, que o leitor não lê como o navegador"
+    )
+
+
+@pytest.mark.parametrize(
+    "onde",
+    [
+        "<title>x</title>",
+        "<svg><title>x</title></svg>",
+        "<SVG><TITLE>x</TITLE></SVG>",
+        "<svg><title/></svg>",
+        "<math><title>x</title></math>",
+    ],
+)
+def test_o_titulo_fora_do_head_e_recusado(onde: str) -> None:
+    assert _mensagem(_com(onde)) == f"{_LISTA}: tem <title> fora do <head>"
+
+
+def test_o_head_fecha_na_primeira_marca_que_nao_e_dele() -> None:
+    # Sem o </head>, o navegador o fecha no <svg> e põe o <title> no corpo, dentro do SVG.
+    site = _trocar(_montar(), _LISTA, "<title>Lista</title>", "<svg><title>Lista</title></svg>")
+    assert _mensagem(site) == f"{_LISTA}: tem <title> fora do <head>"
+    # O controle: as marcas do <head> não o fecham.
+    meta = '<meta name="x" content="y"><title>Lista</title>'
+    conferir(_trocar(_montar(), _LISTA, "<title>Lista</title>", meta))
+
+
+@pytest.mark.parametrize("marca", ["html", "head", "body"])
+def test_a_marca_que_so_pode_aparecer_uma_vez_e_recusada_na_segunda(marca: str) -> None:
+    # Um <head> no corpo deixaria o leitor achar que o <title> seguinte está no <head>.
+    trecho = f"<{marca}><svg><title>x</title></svg>"
+    assert _mensagem(_com(trecho)) == f"{_LISTA}: tem mais de um <{marca}>"
+
+
+@pytest.mark.parametrize("onde", ["{}", "<svg>{}</svg>", "<math>{}</math>"])
+@pytest.mark.parametrize("fechado", [True, False])
+def test_a_secao_cdata_e_recusada(onde: str, fechado: bool) -> None:
+    # Fora de um SVG, o navegador a encerra no primeiro `>`, e o leitor, só no `]]>`.
+    trecho = onde.format("<![CDATA[ > <p onclick>x</p>" + (" ]]>" if fechado else ""))
+    assert (
+        _mensagem(_com(trecho))
+        == f"{_LISTA}: tem uma seção <![CDATA[, que o leitor não lê como o navegador"
+    )
+
+
+def test_a_outra_declaracao_e_lida_como_o_navegador_le() -> None:
+    # O leitor e o navegador a encerram no primeiro `>`: o que vem depois é conferido.
+    assert _mensagem(_com("<![if x]><p onclick>x</p>")) == (
+        f"{_LISTA}: tem onclick em <p>, que a política não permite"
+    )
+
+
 @pytest.mark.parametrize("atributo", ["class", "data-style", "data-href", "data-onde", "hidden"])
 def test_o_atributo_comum_e_aceito(atributo: str) -> None:
     conferir(_com(f'<p {atributo}="/rss.xml"></p>'))
