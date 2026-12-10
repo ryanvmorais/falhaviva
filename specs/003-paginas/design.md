@@ -228,6 +228,8 @@ Atende o RF-02, o RF-16, o RNF-03 e o RNF-05.
 - script ou estilo inline, atributo de evento ou `style`;
 - animação do SVG que troca outro atributo (`<set>` e `<animate>`), como o destino de um link;
 - recurso que a política não permite;
+- o que o leitor lê de outro jeito que o navegador: em qualquer lugar da página, `textarea`, `xmp`, `noembed`, `noframes`, `plaintext` e `noscript`, a seção `<![CDATA[` e o `<title>` depois da primeira marca que não é do `<head>`;
+- mais de um `html`, `head` ou `body`;
 - ligação interna ou âncora que não existe, `id` repetido, título que pula nível, mais de um `main` ou de um `h1`;
 - página sem título, descrição ou endereço canônico, ou título repetido entre páginas do mesmo idioma;
 - alternativa de idioma que não volta;
