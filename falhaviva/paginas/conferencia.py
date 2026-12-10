@@ -29,8 +29,12 @@ _POR_ETIQUETA: Mapping[str, Idioma] = MappingProxyType({e: i for i, e in ETIQUET
 # A alternativa para quem não lê nenhum dos idiomas.
 _IDIOMA_PADRAO = "x-default"
 
-# O que a política não permite em nenhuma página, ou o que mudaria o efeito dela.
-_MARCAS_RECUSADAS = frozenset({"style", "base", "form", "iframe", "object", "embed"})
+# O que a política não permite em nenhuma página, ou o que mudaria o efeito dela. As animações do
+# SVG trocam o valor de outro atributo, como o destino de um link, sem que ele apareça na marca. O
+# `animateTransform` e o `animateMotion` só mexem na transformação e na posição.
+_MARCAS_RECUSADAS = frozenset(
+    {"style", "base", "form", "iframe", "object", "embed", "set", "animate"}
+)
 
 # Além dos de evento. O `ping` e o `referrerpolicy` contariam a outro site de onde a pessoa veio.
 _ATRIBUTOS_RECUSADOS = frozenset({"style", "srcdoc", "http-equiv", "ping", "referrerpolicy"})
