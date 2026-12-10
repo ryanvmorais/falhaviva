@@ -146,7 +146,7 @@ A leitura recusa chave sem um dos idiomas, campo `{…}` diferente entre eles, t
 
 Atende o RF-02.
 
-`marcacao.py` tem `html(t"…")` e `xml(t"…")`. Cada valor interpolado é escapado (`&`, `<`, `>`, `"` e `'`), a não ser que seja um `Marcado`, o tipo que só essas duas funções produzem. Uma lista de `Marcado` é juntada; `None`, número com ponto e qualquer outro tipo são erro. Um valor só pode ficar em texto ou dentro de um atributo entre aspas: a função confere as aspas em volta e recusa valor em nome de marca, de atributo ou sem aspas.
+`marcacao.py` tem `html(t"…")` e `xml(t"…")`. Cada valor interpolado é escapado (`&`, `<`, `>`, `"` e `'`), a não ser que seja um `Marcado`, o tipo que só essas duas funções produzem. Uma lista de `Marcado` é juntada; `None`, número com ponto e qualquer outro tipo são erro. Um valor só pode ficar em texto ou dentro de um atributo entre aspas: a função confere as aspas em volta e recusa valor em nome de marca, de atributo ou sem aspas. No HTML, também recusa o atributo de evento (`on…`), o `style` e o `srcdoc`, com ou sem valor: o navegador desfaz o escape no conteúdo deles e o lê como código.
 
 ### Datas
 
