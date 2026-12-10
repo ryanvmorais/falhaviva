@@ -378,6 +378,45 @@ def test_o_html_recusa_codigo_na_pagina(recusado: Template, aceito: Template) ->
 @pytest.mark.parametrize(
     ("recusado", "aceito"),
     [
+        # O navegador desfaz o escape e lê o conteúdo como script, como CSS ou como página.
+        (t'<b onclick="{"x"}">x</b>', t'<b title="{"x"}">x</b>'),
+        (t'<svg onload="{"x"}"></svg>', t'<svg viewBox="{"x"}"></svg>'),
+        (t'<b ONCLICK="{"x"}">x</b>', t'<b DATA-ONCLICK="{"x"}">x</b>'),
+        (t'<b id="a" onfocus="{"x"}">x</b>', t'<b id="a" class="{"x"}">x</b>'),
+        (t'<b\n    onclick="{"x"}"\n>x</b>', t'<b\n    title="{"x"}"\n>x</b>'),
+        (t'<script src="x" onload="{"x"}"></script>', t'<script src="x" type="{"x"}"></script>'),
+        (t'<b style="{"x"}">x</b>', t'<b styles="{"x"}">x</b>'),
+        (t'<b Style="{"x"}">x</b>', t'<b data-style="{"x"}">x</b>'),
+        (t'<iframe srcdoc="{"x"}"></iframe>', t'<iframe srcdocs="{"x"}"></iframe>'),
+        (t'<iframe SRCDOC="{"x"}"></iframe>', t'<iframe src="{"x"}"></iframe>'),
+        # Todo nome que começa por `on`, como na conferência da página pronta.
+        (t'<b on="{"x"}">x</b>', t'<b o="{"x"}">x</b>'),
+        (t'<b on-x="{"x"}">x</b>', t'<b no-x="{"x"}">x</b>'),
+        (t'<b oN:x="{"x"}">x</b>', t'<b xlink:on="{"x"}">x</b>'),
+        (t'<img src="x" onerror="{"x"}" />', t'<img src="x" alt="{"x"}" />'),
+        # Já `style` e `srcdoc` são recusados só pelo nome exato, também como na conferência.
+        (t'<b style="{"x"}">x</b>', t'<b style-x="{"x"}">x</b>'),
+        (t'<b style="{"x"}">x</b>', t'<b style:x="{"x"}">x</b>'),
+        (t'<b srcdoc="{"x"}">x</b>', t'<b srcdoc-x="{"x"}">x</b>'),
+        # Com valor fixo ou sem valor, também: a página pronta não pode ter esses atributos.
+        (t'<b onclick="x">x</b>', t'<b title="x">x</b>'),
+        (t"<b onclick>x</b>", t"<b hidden>x</b>"),
+        (t"<script onload></script>", t"<script defer></script>"),
+        (t"<b style>x</b>", t"<b hidden>x</b>"),
+        (t"<iframe srcdoc></iframe>", t"<iframe hidden></iframe>"),
+    ],
+)
+def test_o_html_recusa_atributo_que_o_navegador_le_como_codigo(
+    recusado: Template, aceito: Template
+) -> None:
+    with pytest.raises(ValueError, match="fora da forma aceita"):
+        html(recusado)
+    assert str(html(aceito)) == "x".join(aceito.strings)
+
+
+@pytest.mark.parametrize(
+    ("recusado", "aceito"),
+    [
         # O XML não tem atributo sem valor nem esta declaração.
         (t"<b hidden></b>", t'<b hidden="hidden"></b>'),
         (t"<!doctype html>", t'<?xml version="1.0" encoding="utf-8"?>'),

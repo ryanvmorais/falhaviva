@@ -7,8 +7,8 @@ entre aspas duplas. O valor vem de fora e nunca vira marcação, a não ser que 
 aqui.
 
 O que não cabe na gramática é recusado, mesmo que um navegador o aceite: comentário, atributo sem
-aspas duplas, ``<style>``, ``<script>`` com conteúdo e marca que começa numa t-string e termina em
-outra.
+aspas duplas, ``<style>``, ``<script>`` com conteúdo, atributo de evento (``on…``), ``style`` e
+``srcdoc`` no HTML, e marca que começa numa t-string e termina em outra.
 """
 
 import re
@@ -61,8 +61,11 @@ _LACUNA = "\0"
 _TEXTO = r"(?P<texto>[^<>]+)"
 _NOME = r"[A-Za-z][A-Za-z0-9:-]*"
 _ATRIBUTO_XML = rf'[ \n]+{_NOME}="[^"<]*"'
+# O navegador desfaz o escape no conteúdo destes e o lê como script (`on…`), como CSS (`style`) ou
+# como página (`srcdoc`). São recusados com ou sem valor, como na conferência da página pronta.
+_NOME_DE_ATRIBUTO_HTML = rf"(?!(?i:on)|(?i:style|srcdoc)(?![A-Za-z0-9:-])){_NOME}"
 # O HTML tem atributos que valem só por existir (`hidden`, `defer`); o XML não.
-_ATRIBUTO_HTML = rf'[ \n]+{_NOME}(?:="[^"<]*")?'
+_ATRIBUTO_HTML = rf'[ \n]+{_NOME_DE_ATRIBUTO_HTML}(?:="[^"<]*")?'
 # O conteúdo destes dois é código, que o escape de texto não protege.
 _NOME_HTML = rf"(?!(?i:script|style)\b){_NOME}"
 
