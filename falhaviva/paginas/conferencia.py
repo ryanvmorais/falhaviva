@@ -39,6 +39,20 @@ _MARCAS_RECUSADAS = frozenset(
 # Além dos de evento. O `ping` e o `referrerpolicy` contariam a outro site de onde a pessoa veio.
 _ATRIBUTOS_RECUSADOS = frozenset({"style", "srcdoc", "http-equiv", "ping", "referrerpolicy"})
 
+# O leitor e o navegador leem o conteúdo destas de jeitos diferentes: o leitor, como texto, e o
+# navegador, dentro de um SVG ou de um MathML, como marcação; no `<noscript>`, o contrário. O que o
+# navegador montasse ali não seria conferido.
+_LIDAS_DE_OUTRO_JEITO = frozenset(
+    {"textarea", "xmp", "noembed", "noframes", "plaintext", "noscript"}
+)
+
+# As marcas do `<head>` das páginas. Qualquer outra o navegador põe no corpo e fecha o `<head>`, e
+# um `<title>` dali em diante o leitor leria como texto.
+_DO_HEAD = frozenset({"meta", "link", "title", "script"})
+
+# O navegador junta uma segunda destas à primeira, e o leitor ficaria com o que a segunda diz.
+_UMA_POR_PAGINA = frozenset({"html", "head", "body"})
+
 # A ligação para outro site abre outra aba, para a pessoa não sair do FalhaViva, e só com o
 # `noopener`, que tira da página aberta o acesso à janela de origem. As do próprio site abrem na
 # mesma aba.
@@ -188,14 +202,27 @@ class _Leitor(HTMLParser):
         self.no_main: list[int] = []
         self.fora_do_main: list[int] = []
         self.mains = 0
-        # A última marca aberta, se nenhuma fechou depois, e se o <main> está aberto.
+        # A última marca aberta, se nenhuma fechou depois, as que só podem aparecer uma vez e se o
+        # <head> e o <main> estão abertos.
         self._lendo = ""
+        self._unicas: set[str] = set()
+        self._dentro_do_head = False
         self._dentro_do_main = False
 
     @override
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         atributos = {nome: valor or "" for nome, valor in attrs}
+        if tag in _LIDAS_DE_OUTRO_JEITO:
+            _falhar(self.caminho, f"tem <{tag}>, que o leitor não lê como o navegador")
         self._conferir_marca(tag, [nome for nome, _ in attrs])
+        if tag in _UMA_POR_PAGINA:
+            if tag in self._unicas:
+                _falhar(self.caminho, f"tem mais de um <{tag}>")
+            self._unicas.add(tag)
+        if tag not in _DO_HEAD:
+            self._dentro_do_head = tag == "head"
+        if tag == "title" and not self._dentro_do_head:
+            _falhar(self.caminho, "tem <title> fora do <head>")
         if "id" in atributos:
             self.ids[atributos["id"]] += 1
         if titulo := _TITULO_DE_SECAO.fullmatch(tag):
@@ -224,6 +251,11 @@ class _Leitor(HTMLParser):
         self._lendo = ""
         if tag == "main":
             self._dentro_do_main = False
+
+    @override
+    def unknown_decl(self, data: str) -> None:
+        # Só a seção `<![CDATA[` chega aqui; o resto do `<![` o leitor lê como o navegador.
+        _falhar(self.caminho, "tem uma seção <![CDATA[, que o leitor não lê como o navegador")
 
     @override
     def handle_data(self, data: str) -> None:
