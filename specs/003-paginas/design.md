@@ -226,6 +226,7 @@ Atende o RF-02, o RF-16, o RNF-03 e o RNF-05.
 `conferencia.py` lê cada página com o `html.parser` e falha, apontando a página, se houver:
 
 - script ou estilo inline, atributo de evento ou `style`;
+- animação do SVG que troca outro atributo (`<set>` e `<animate>`), como o destino de um link;
 - recurso que a política não permite;
 - ligação interna ou âncora que não existe, `id` repetido, título que pula nível, mais de um `main` ou de um `h1`;
 - página sem título, descrição ou endereço canônico, ou título repetido entre páginas do mesmo idioma;
