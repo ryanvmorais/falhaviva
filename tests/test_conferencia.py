@@ -253,11 +253,24 @@ def test_o_script_escrito_na_pagina_e_recusado() -> None:
     assert _mensagem(_com(com_codigo)) == esperada
 
 
-@pytest.mark.parametrize("marca", ["style", "base", "form", "iframe", "object", "embed"])
+@pytest.mark.parametrize(
+    "marca", ["style", "base", "form", "iframe", "object", "embed", "set", "animate"]
+)
 def test_a_marca_que_a_politica_nao_permite_e_recusada(marca: str) -> None:
     assert (
         _mensagem(_com(f"<{marca}></{marca}>"))
         == f"{_LISTA}: tem <{marca}>, que a política não permite"
+    )
+
+
+@pytest.mark.parametrize("marca", ["set", "Set", "animate", "ANIMATE"])
+def test_a_animacao_que_troca_o_destino_de_um_link_e_recusada(marca: str) -> None:
+    # O destino animado não aparece no `href`, que é o que a conferência dos links lê.
+    link = '<svg><a href="/">x</a></svg>'
+    conferir(_com(link))
+    animado = link.replace(">x", f'><{marca} attributeName="href" to="/rss.xml"/>x')
+    assert (
+        _mensagem(_com(animado)) == f"{_LISTA}: tem <{marca.lower()}>, que a política não permite"
     )
 
 
