@@ -109,7 +109,7 @@ docs/               a publicação, a stack, a referência da arquitetura e as i
 - ⚠️ A impressão de um resumo só muda depois de o resumo ser relido contra a descrição nova: é ela que descarta o que ficou em desacordo com a fonte.
 - ⚠️ A marca `maliciosa` vale mesmo com o resumo descartado: sem ela, a ação de uma versão maliciosa viraria `atualizar` ou `aviso`.
 - ⚠️ `falhaviva/textos/` não leva `__init__.py`: viraria um pacote e esconderia o módulo `textos.py`.
-- ⚠️ HTML e XML só saem das t-strings de `marcacao.py`, que escapam todo valor: nunca montar marcação com `str`, nem pôr dado de fonte num `Marcado` à mão.
+- ⚠️ HTML e XML só saem das t-strings de `marcacao.py`, que escapam todo valor e, no HTML, recusam atributo de evento, `style` e `srcdoc`: nunca montar marcação com `str`, nem pôr dado de fonte num `Marcado` à mão.
 - ⚠️ Nada inline (script, `<style>`, `style=`, `on…=`) e nenhum recurso de fora: `conferencia.py` recusa o site inteiro.
 - ⚠️ `preparo.js` é síncrono e repete a leitura de `escolha.js` de propósito: os dois mudam juntos, e um teste compara as respostas.
 - ⚠️ `sem_palavra_sozinha` (`interface.py`) e `semPalavraSozinha` (`escolha.js`) são a mesma regra, para o texto da página e o que o script monta: mudam juntas, com os mesmos casos nos dois testes.
