@@ -29,13 +29,6 @@ export const LARGO = "(width >= 760px)";
 export const ligarMenu = (menu, documento, largo) => {
   const botao = menu.querySelector("summary");
 
-  // A ligação navega (é a ação padrão do toque), e o painel se fecha junto.
-  menu.addEventListener("click", (evento) => {
-    if (evento.target?.closest?.("a")) {
-      menu.open = false;
-    }
-  });
-
   // O foco volta ao ícone: senão, ele se perderia no painel que sumiu.
   menu.addEventListener("keydown", (evento) => {
     if (evento.key === "Escape" && menu.open) {
@@ -44,8 +37,13 @@ export const ligarMenu = (menu, documento, largo) => {
     }
   });
 
+  // Fecha com o toque fora do menu e com o toque numa ligação do painel, que navega (é a ação
+  // padrão) e leva o painel junto; o toque no ícone fica com o `<details>`. O clique é ouvido só no
+  // documento: com um ouvinte de clique, o Chrome marca o `<details>` como clicável, e o NVDA lê
+  // "clicável" antes do ícone.
   documento.addEventListener("click", (evento) => {
-    if (menu.open && !menu.contains(evento.target)) {
+    const fora = !menu.contains(evento.target);
+    if (menu.open && (fora || evento.target?.closest?.("a"))) {
       menu.open = false;
     }
   });
