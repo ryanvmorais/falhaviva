@@ -202,7 +202,7 @@
     text-decoration: none;
   }
 
-  .cabecalho .marca svg {
+  .marca svg {
     fill: none;
     stroke: var(--sinal);
     stroke-width: 2.5px;
@@ -391,7 +391,7 @@
   .rodape > .coluna {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 24px;
   }
 
   .rodape p,
@@ -400,21 +400,24 @@
     margin: 0;
   }
 
+  /* À esquerda, o que o site é e de onde vêm os dados; à direita, os grupos de ligações. */
+  .rodape-topo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 28px 72px;
+    align-items: start;
+  }
+
   .sobre {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
 
-  .sobre p:last-child {
-    text-wrap: pretty;
-  }
-
-  .ficha-e-menu {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
-    gap: 20px 64px;
-    align-items: start;
+  .rodape .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .ficha {
@@ -423,29 +426,39 @@
     gap: 10px 16px;
   }
 
+  /* Vale mais que o `.rodape dl`, que zera a margem. */
+  .sobre .ficha {
+    margin-top: 10px;
+  }
+
   .ficha dt {
     color: var(--apoio);
   }
 
-  /* A margem alinha a primeira linha do menu, que tem 44 px, com a da ficha. */
-  .menu-do-rodape {
+  /* A margem põe os títulos na altura da descrição: a marca tem 30 px, e o vão, 10. */
+  .grupos {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 24px;
-    margin-top: -11px;
+    grid-template-columns: repeat(3, max-content);
+    gap: 24px 48px;
+    margin-top: 40px;
   }
 
-  .menu-do-rodape button {
+  .grupo-titulo {
+    margin: 0 0 4px;
+    color: var(--apoio);
+    font-size: var(--letra-apoio);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+  }
+
+  .grupo ul {
+    margin: 0;
     padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    text-decoration: underline;
-    cursor: pointer;
+    list-style: none;
   }
 
+  /* A barra de baixo tem duas pontas: o aviso, e a privacidade com a licença. */
   .legal {
     display: flex;
     justify-content: space-between;
@@ -459,6 +472,29 @@
 
   .legal p {
     padding: 8px 0;
+  }
+
+  .legal > p {
+    flex: 1 1 0;
+    text-wrap: pretty;
+  }
+
+  .legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 24px;
+  }
+
+  .legal-links button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
   }
 
   /* 5. Banner */
@@ -600,7 +636,7 @@
       padding: 28px var(--margem) 32px;
     }
 
-    .ficha-e-menu,
+    .rodape-topo,
     .ficha {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -613,13 +649,19 @@
       padding-bottom: 12px;
     }
 
-    .menu-do-rodape {
+    .grupos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 24px;
       margin-top: 0;
     }
 
     .legal {
       flex-direction: column;
       align-items: flex-start;
+    }
+
+    .legal > p {
+      flex: none;
     }
 
     .banner {
@@ -1651,7 +1693,7 @@
    No alto contraste, o navegador troca as cores de texto, fundo e borda, mas não as de um SVG. */
 @layer ajustes {
   @media (forced-colors: active) {
-    .cabecalho .marca svg {
+    .marca svg {
       stroke: CanvasText;
     }
 

@@ -20,6 +20,8 @@ from falhaviva.paginas.enderecos import (
     NEWSLETTER,
     POLITICA_DE_PRIVACIDADE,
     TERMOS_DA_CVE,
+    TOKENOMETRO,
+    VIGIAS,
     Pagina,
     caminho,
     endereco,
@@ -57,6 +59,12 @@ _COOKIE = (
 # Entre duas partes de uma ligação ou de um título que a folha põe em linhas separadas: sem ela, o
 # leitor de tela junta a última palavra de uma com a primeira da outra.
 ESPACO = html(t'<span class="so-para-leitor">{"\xa0"}</span>')
+
+# O ícone do nome do site, no cabeçalho e no rodapé: o traço de um sinal vital.
+_PULSO = html(
+    t'<svg aria-hidden="true" width="34" height="24" viewBox="0 0 34 24">'
+    t'<path d="M1 12H10L13 3L18 21L21 12H33"/></svg>'
+)
 
 
 def nova_aba(interface: Interface) -> Marcado:
@@ -338,9 +346,7 @@ def _cabecalho(site: Site, folha: Folha) -> Marcado:
     principal = interface.texto("menu.principal")
     return html(
         t'<header class="cabecalho"><div class="coluna">'
-        t'<a class="marca" href="{inicial}">'
-        t'<svg aria-hidden="true" width="34" height="24" viewBox="0 0 34 24">'
-        t'<path d="M1 12H10L13 3L18 21L21 12H33"/></svg>FalhaViva</a>'
+        t'<a class="marca" href="{inicial}">{_PULSO}FalhaViva</a>'
         t'<nav class="menu" aria-label="{principal}">'
         t'<a class="alvo" href="{inicial}">{semana}</a>{em_linha}'
         t'<a class="alvo" href="{rss}">RSS</a></nav>'
@@ -412,24 +418,98 @@ def _ficha(site: Site, interface: Interface) -> Marcado:
         t"<dt>{interface.texto('rodape.versao')}</dt>"
         t"<dd>{data_por_extenso(site.dados_de, interface.idioma)}</dd>"
         t"<dt>{interface.texto('rodape.conferencia')}</dt>"
-        t"<dd>{data_por_extenso(data_em_utc(site.coletado_em), interface.idioma)}</dd>"
-        t"<dt>{interface.texto('rodape.vinculo')}</dt>"
-        t"<dd>{interface.texto('rodape.nenhum')}</dd></dl>"
+        t"<dd>{data_por_extenso(data_em_utc(site.coletado_em), interface.idioma)}</dd></dl>"
     )
 
 
-def _menu_do_rodape(site: Site, interface: Interface) -> Marcado:
+def _fora(endereco: str, texto: str, interface: Interface, lingua: str | None = None) -> Marcado:
     """
-    Monta o menu do rodapé.
+    Monta um item de grupo que leva a outro site, numa aba nova.
+
+    Args:
+        endereco (str): O endereço.
+        texto (str): O texto da ligação.
+        interface (Interface): Os textos.
+        lingua (str | None): A etiqueta do idioma da página de destino, quando é outro.
+
+    Returns:
+        Marcado: O ``<li>``.
+    """
+    if lingua is None:
+        return html(
+            t'<li><a class="alvo" href="{endereco}" target="_blank" rel="noopener">'
+            t"{texto}{nova_aba(interface)}</a></li>"
+        )
+    return html(
+        t'<li><a class="alvo" href="{endereco}" hreflang="{lingua}" target="_blank" '
+        t'rel="noopener">{texto}{nova_aba(interface)}</a></li>'
+    )
+
+
+def _grupo(titulo: str, itens: list[Marcado]) -> Marcado:
+    """
+    Monta um grupo de ligações do rodapé, com o título.
+
+    Args:
+        titulo (str): O título do grupo.
+        itens (list[Marcado]): Os ``<li>``.
+
+    Returns:
+        Marcado: O grupo.
+    """
+    return html(t'<div class="grupo"><h2 class="grupo-titulo">{titulo}</h2><ul>{itens}</ul></div>')
+
+
+def _grupos(interface: Interface) -> Marcado:
+    """
+    Monta os grupos de ligações do rodapé: o projeto, por onde acompanhar e as outras ferramentas.
+
+    Args:
+        interface (Interface): Os textos.
+
+    Returns:
+        Marcado: O ``<nav>``.
+    """
+    idioma = interface.idioma
+    portugues = ETIQUETAS[Idioma.PT]
+    projeto = [
+        html(
+            t'<li><a class="alvo" href="{caminho(Pagina.INICIAL, idioma)}">'
+            t"{interface.texto('menu.semana')}</a></li>"
+        ),
+        html(
+            t'<li><a class="alvo" href="{caminho(Pagina.GLOSSARIO, idioma)}">'
+            t"{interface.texto('menu.glossario')}</a></li>"
+        ),
+        _fora(CODIGO, interface.texto("rodape.codigo"), interface),
+    ]
+    acompanhe = [
+        html(t'<li><a class="alvo" href="{caminho(Pagina.RSS, idioma)}">RSS</a></li>'),
+        _fora(NEWSLETTER, interface.texto("rodape.newsletter"), interface, portugues),
+    ]
+    outras = [
+        _fora(TOKENOMETRO, interface.texto("rodape.tokenometro"), interface, portugues),
+        *(_fora(enderecos[idioma], nome, interface) for nome, enderecos in VIGIAS),
+    ]
+    return html(
+        t'<nav class="grupos" aria-label="{interface.texto("menu.rodape")}">'
+        t"{_grupo(interface.texto('rodape.projeto'), projeto)}"
+        t"{_grupo(interface.texto('rodape.acompanhe'), acompanhe)}"
+        t"{_grupo(interface.texto('rodape.outras'), outras)}</nav>"
+    )
+
+
+def _legal(site: Site, interface: Interface) -> Marcado:
+    """
+    Monta a barra de baixo do rodapé: o aviso de marca e de vínculo, a privacidade e a licença.
 
     Args:
         site (Site): O que é igual em todas as páginas.
         interface (Interface): Os textos.
 
     Returns:
-        Marcado: O ``<nav>``, com "Gerenciar Cookies" quando há medição.
+        Marcado: A barra, com "Gerenciar Cookies" quando há medição.
     """
-    idioma = interface.idioma
     gerenciar: list[Marcado] = []
     if site.medicao is not None:
         gerenciar.append(
@@ -439,16 +519,14 @@ def _menu_do_rodape(site: Site, interface: Interface) -> Marcado:
             )
         )
     return html(
-        t'<nav class="menu-do-rodape" aria-label="{interface.texto("menu.rodape")}">'
-        t'<a class="alvo" href="{caminho(Pagina.INICIAL, idioma)}">'
-        t"{interface.texto('menu.semana')}</a>"
-        t'<a class="alvo" href="{CODIGO}" target="_blank" rel="noopener">'
-        t"{interface.texto('rodape.codigo')}{nova_aba(interface)}</a>"
-        t'<a class="alvo" href="{caminho(Pagina.GLOSSARIO, idioma)}">'
-        t"{interface.texto('menu.glossario')}</a>{gerenciar}"
-        t'<a class="alvo" href="{caminho(Pagina.RSS, idioma)}">RSS</a>'
-        t'<a class="alvo" href="{NEWSLETTER}" hreflang="{ETIQUETAS[Idioma.PT]}" target="_blank" '
-        t'rel="noopener">{interface.texto("rodape.newsletter")}{nova_aba(interface)}</a></nav>'
+        t'<div class="legal"><p>{interface.texto("rodape.marca")} '
+        t'(<a href="{TERMOS_DA_CVE}" target="_blank" rel="noopener">'
+        t"{interface.texto('rodape.termos')}{nova_aba(interface)}</a>). "
+        t"{interface.texto('rodape.vinculo')}</p>"
+        t'<div class="legal-links">'
+        t'<a class="alvo" href="{POLITICA_DE_PRIVACIDADE[interface.idioma]}" target="_blank" '
+        t'rel="noopener">{interface.texto("privacidade.politica")}{nova_aba(interface)}</a>'
+        t"{gerenciar}<p>{interface.texto('rodape.licenca')}</p></div></div>"
     )
 
 
@@ -467,15 +545,10 @@ def _rodape(site: Site, interface: Interface) -> Marcado:
         "rodape.sobre.idiomas" if len(site.interfaces) > 1 else "rodape.sobre.idioma"
     )
     return html(
-        t'<footer class="rodape"><div class="coluna">'
-        t'<div class="sobre"><p class="marca">FalhaViva</p><p>{sobre}</p></div>'
-        t'<div class="ficha-e-menu">{_ficha(site, interface)}{_menu_do_rodape(site, interface)}'
-        t'</div><div class="legal"><p>{interface.texto("rodape.marca")} '
-        t'(<a href="{TERMOS_DA_CVE}" target="_blank" rel="noopener">'
-        t"{interface.texto('rodape.termos')}{nova_aba(interface)}</a>).</p>"
-        t'<a class="alvo" href="{POLITICA_DE_PRIVACIDADE[interface.idioma]}" target="_blank" '
-        t'rel="noopener">{interface.texto("privacidade.politica")}{nova_aba(interface)}</a>'
-        t"<p>{interface.texto('rodape.licenca')}</p></div></div></footer>"
+        t'<footer class="rodape"><div class="coluna"><div class="rodape-topo">'
+        t'<div class="sobre"><p class="marca">{_PULSO}FalhaViva</p><p>{sobre}</p>'
+        t"{_ficha(site, interface)}</div>{_grupos(interface)}</div>"
+        t"{_legal(site, interface)}</div></footer>"
     )
 
 

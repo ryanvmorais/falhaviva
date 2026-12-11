@@ -681,22 +681,32 @@ en = "Data version"
 pt = "Última conferência"
 en = "Last checked"
 
-[rodape.vinculo]
-pt = "Vínculo"
-en = "Affiliation"
+# Os títulos dos três grupos de ligações.
+[rodape.projeto]
+pt = "O projeto"
+en = "The project"
 
-[rodape.nenhum]
-pt = "Nenhum com a CISA, o GitHub ou a MITRE"
-en = "None with CISA, GitHub or MITRE"
+[rodape.acompanhe]
+pt = "Acompanhe"
+en = "Follow"
+
+[rodape.outras]
+pt = "Outras ferramentas"
+en = "Other tools"
 
 [rodape.codigo]
-pt = "Código Aberto"
-en = "Open Source"
+pt = "Código no GitHub"
+en = "Code on GitHub"
 
 # Ela só existe em português.
 [rodape.newsletter]
 pt = "Newsletter"
 en = "Newsletter (Portuguese)"
+
+# Ele só existe em português; os outros têm a página em inglês.
+[rodape.tokenometro]
+pt = "Tokenômetro"
+en = "Tokenômetro (Portuguese)"
 
 [rodape.marca]
 pt = "CVE é marca da MITRE"
@@ -705,6 +715,11 @@ en = "CVE is a trademark of MITRE"
 [rodape.termos]
 pt = "Termos de Uso"
 en = "Terms of Use"
+
+# Vem depois da marca e dos termos, na mesma linha.
+[rodape.vinculo]
+pt = "O FalhaViva não tem vínculo com a CISA, o GitHub ou a MITRE."
+en = "FalhaViva has no affiliation with CISA, GitHub or MITRE."
 
 [rodape.licenca]
 pt = "FalhaViva · Apache-2.0"
