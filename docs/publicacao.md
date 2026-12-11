@@ -88,8 +88,6 @@ Sem um site no ar, não há mapa a comparar, e a execução para. A opção `sem
 
 O `wrangler` fica em `hospedagem/`, com a versão exata e a árvore inteira travada por hash no `package-lock.json`. O Dependabot propõe uma subida por mês, com 7 dias de espera; o `.npmrc` da pasta aplica o mesmo prazo às dependências indiretas. A instalação não roda script de nenhum pacote.
 
-O `overrides` do `package.json` sobe o `ws`, que o servidor local do `wrangler` fixa numa versão com vulnerabilidade conhecida (CVE-2026-140009). O envio não usa o `ws`. Ele sai quando o `wrangler` trouxer a 8.23.0 ou uma mais nova.
-
 A versão do Lighthouse CI fica em `LHCI_VERSION`, no workflow, que o Dependabot não lê: a revisão é manual, junto com a dos limites.
 
 Para conferir a configuração sem enviar nada:
