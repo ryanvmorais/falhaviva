@@ -458,6 +458,18 @@
     list-style: none;
   }
 
+  /* Abaixo de 1200 px, os grupos ao lado espremem a ficha: descem para baixo dela, ainda em três
+     colunas. */
+  @media (760px <= width < 1200px) {
+    .rodape-topo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .grupos {
+      margin-top: 0;
+    }
+  }
+
   /* A barra de baixo tem duas pontas: o aviso, e a privacidade com a licença. */
   .legal {
     display: flex;

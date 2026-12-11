@@ -347,6 +347,20 @@ def test_o_leiaute_de_celular_tem_uma_largura_so() -> None:
     assert re.findall(r"\(width < (\d+)px\)", _FOLHA) == ["760", "760", "760"]
 
 
+def test_na_largura_do_meio_os_grupos_do_rodape_descem_para_baixo_da_ficha() -> None:
+    """
+    Entre 760 e 1199 px, os grupos ao lado espremem a ficha, e o rótulo dela quebra.
+
+    A faixa vem depois das regras do desktop, na mesma camada: antes delas, perderia para elas.
+    """
+    faixa = "@media (760px <= width < 1200px) {"
+    inicio = _FOLHA.find(faixa)
+    assert inicio > _FOLHA.find("\n  .grupos {") > _FOLHA.find("\n  .rodape-topo {") > 0
+    regras = _FOLHA[inicio : _FOLHA.index("\n  }\n", inicio)]
+    assert re.search(r"\.rodape-topo \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}", regras)
+    assert re.search(r"\.grupos \{\s*margin-top: 0;\s*\}", regras)
+
+
 def test_o_foco_e_visivel() -> None:
     assert re.search(r":focus-visible \{\s*outline: 3px solid currentColor;", _FOLHA)
     assert not re.search(r"outline: (?:none|0)", _FOLHA)
