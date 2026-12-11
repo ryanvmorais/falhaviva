@@ -118,7 +118,7 @@ docs/               a publicação, a stack, a referência da arquitetura e as i
 - ⚠️ A frase que o leitor de tela anuncia muda dois quadros depois do filtro (`depoisDeFiltrar`): no mesmo quadro, o NVDA não a anuncia.
 - ⚠️ Com o banner aberto, a página reserva no pé a altura dele: sem isso, o Tab leva o foco para trás do cartão.
 - ⚠️ Os scripts não têm texto: ele vem da página, em `data-*`, já no idioma.
-- ⚠️ O menu do celular é um `<details>`, que abre e fecha sem script, e o véu nasce do `<summary>`: `menu.js` só fecha. As regras do ícone ficam presas a `.menu-botao`, porque `traco` também é classe do registro.
+- ⚠️ O menu do celular é um `<details>`, que abre e fecha sem script, e o véu nasce do `<summary>`: `menu.js` só fecha, e ouve o clique no documento, nunca no `<details>` (o NVDA leria "clicável"). As regras do ícone ficam presas a `.menu-botao`, porque `traco` também é classe do registro.
 - ⚠️ O `gerar` só substitui uma pasta vazia ou com `.falhaviva`: sem essa conferência, ele apagaria o que não é do projeto.
 - ⚠️ Os estáticos ficam em `/estaticos/<impressão>/`: com um endereço fixo, uma página nova usaria um script velho.
 - ⚠️ Mapa do site que não pôde ser lido, cortado ou sem nenhuma falha **para** a publicação: nunca é lido como um site vazio. Dele só sai o endereço conferido por inteiro.

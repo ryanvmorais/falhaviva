@@ -40,12 +40,21 @@ const montar = (aberto = true) => {
   const ligacao = new No(true);
   const botao = Object.assign(new No(false), { focos: 0, focus() { this.focos += 1; } });
   const dentro = new Set([ligacao, botao]);
+  /** @type {string[]} */
+  const ouvidos = [];
   const menu = Object.assign(new EventTarget(), {
     open: aberto,
+    ouvidos,
     /** @param {unknown} no */
     contains: (no) => dentro.has(/** @type {any} */ (no)),
     querySelector: () => botao,
   });
+  // Guarda os tipos que o script ouve no próprio menu.
+  const ouvir = menu.addEventListener.bind(menu);
+  menu.addEventListener = (tipo, ...resto) => {
+    ouvidos.push(tipo);
+    ouvir(tipo, ...resto);
+  };
   const documento = new EventTarget();
   const largo = new EventTarget();
   ligarMenu(/** @type {any} */ (menu), documento, /** @type {any} */ (largo));
@@ -74,10 +83,19 @@ const entregar = (onde, tipo, campos) => {
 describe("menu do celular", () => {
   it("fecha ao tocar numa ligação do painel, e não ao tocar no ícone", () => {
     const m = montar();
-    entregar(m.menu, "click", { target: m.botao });
+    entregar(m.documento, "click", { target: m.botao });
     assert.equal(m.menu.open, true);
-    entregar(m.menu, "click", { target: m.ligacao });
+    entregar(m.documento, "click", { target: m.ligacao });
     assert.equal(m.menu.open, false);
+  });
+
+  it("não ouve clique no próprio menu, que o NVDA leria como clicável", () => {
+    const m = montar();
+    // Controle: o registro pega o que o script ouve no menu.
+    assert.ok(m.menu.ouvidos.includes("keydown"));
+    for (const tipo of ["click", "mousedown", "mouseup"]) {
+      assert.ok(!m.menu.ouvidos.includes(tipo), tipo);
+    }
   });
 
   it("fecha com Esc e devolve o foco ao ícone", () => {
@@ -99,9 +117,9 @@ describe("menu do celular", () => {
     assert.equal(m.botao.focos, 1);
   });
 
-  it("fecha ao tocar fora dele, e não ao tocar dentro", () => {
+  it("fecha ao tocar fora dele, e não ao tocar dentro, fora de uma ligação", () => {
     const m = montar();
-    entregar(m.documento, "click", { target: m.ligacao });
+    entregar(m.documento, "click", { target: m.botao });
     assert.equal(m.menu.open, true);
     entregar(m.documento, "click", { target: m.fora });
     assert.equal(m.menu.open, false);
@@ -125,7 +143,7 @@ describe("menu do celular", () => {
 
   it("nada do que chega com o menu fechado o abre", () => {
     const m = montar(false);
-    entregar(m.menu, "click", { target: m.ligacao });
+    entregar(m.documento, "click", { target: m.ligacao });
     entregar(m.documento, "click", { target: m.fora });
     entregar(m.documento, "focusin", { target: m.fora });
     entregar(m.largo, "change", { matches: true });
