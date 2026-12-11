@@ -227,8 +227,8 @@ def test_as_ligacoes_para_outro_site_abrem_outra_aba(folha: Folha, aviso: str) -
     """A pessoa não sai do FalhaViva, e o leitor de tela diz que a aba muda."""
     elementos = _ler(_COM_MEDICAO, folha)
     # Controle: a moldura tem ligações para o próprio site e para outros.
-    assert len([e for e in elementos if e.marca == "a"]) == 21
-    assert conferir_nova_aba(elementos, aviso) == 8
+    assert len([e for e in elementos if e.marca == "a"]) == 25
+    assert conferir_nova_aba(elementos, aviso) == 12
 
 
 # ---------------------------------------------------------------------------
@@ -469,10 +469,14 @@ def test_o_rodape_em_portugues() -> None:
         ),
         ("GitHub Advisory Database\xa0(abre em nova aba)", "https://github.com/advisories"),
         ("Semana", "/"),
-        ("Código Aberto\xa0(abre em nova aba)", "https://github.com/ryanvmorais/falhaviva"),
         ("Glossário", "/glossario/"),
+        ("Código no GitHub\xa0(abre em nova aba)", "https://github.com/ryanvmorais/falhaviva"),
         ("RSS", "/rss.xml"),
         ("Newsletter\xa0(abre em nova aba)", "https://ryanmorais.com.br/newsletter/"),
+        ("Tokenômetro\xa0(abre em nova aba)", "https://tokenometro.ryanmorais.com.br/"),
+        ("WebVigil\xa0(abre em nova aba)", "https://webvigil.ryanmorais.com.br/"),
+        ("MailVigil\xa0(abre em nova aba)", "https://mailvigil.ryanmorais.com.br/"),
+        ("TLSVigil\xa0(abre em nova aba)", "https://tlsvigil.ryanmorais.com.br/"),
         ("Termos de Uso\xa0(abre em nova aba)", "https://www.cve.org/Legal/TermsOfUse"),
         (
             "Política de Privacidade\xa0(abre em nova aba)",
@@ -489,13 +493,20 @@ def test_o_rodape_em_ingles() -> None:
         ),
         ("GitHub Advisory Database\xa0(opens in a new tab)", "https://github.com/advisories"),
         ("Week", "/en/"),
-        ("Open Source\xa0(opens in a new tab)", "https://github.com/ryanvmorais/falhaviva"),
         ("Glossary", "/en/glossary/"),
+        ("Code on GitHub\xa0(opens in a new tab)", "https://github.com/ryanvmorais/falhaviva"),
         ("RSS", "/en/rss.xml"),
         (
             "Newsletter (Portuguese)\xa0(opens in a new tab)",
             "https://ryanmorais.com.br/newsletter/",
         ),
+        (
+            "Tokenômetro (Portuguese)\xa0(opens in a new tab)",
+            "https://tokenometro.ryanmorais.com.br/",
+        ),
+        ("WebVigil\xa0(opens in a new tab)", "https://webvigil.ryanmorais.com.br/en/"),
+        ("MailVigil\xa0(opens in a new tab)", "https://mailvigil.ryanmorais.com.br/en/"),
+        ("TLSVigil\xa0(opens in a new tab)", "https://tlsvigil.ryanmorais.com.br/en/"),
         ("Terms of Use\xa0(opens in a new tab)", "https://www.cve.org/Legal/TermsOfUse"),
         ("Privacy Policy\xa0(opens in a new tab)", "https://ryanmorais.com.br/en/privacy-policy/"),
     ]
@@ -512,8 +523,6 @@ def test_a_ficha_das_fontes() -> None:
         "27 de novembro de 2026",
         "Última conferência",
         "30 de novembro de 2026",
-        "Vínculo",
-        "Nenhum com a CISA, o GitHub ou a MITRE",
     ]
     em_ingles = [e.texto for e in _ler(SITE, _EM_INGLES) if e.marca in {"dt", "dd"}]
     assert em_ingles[4:8] == [
@@ -531,9 +540,40 @@ def test_os_textos_do_rodape() -> None:
         "O FalhaViva reúne as falhas de segurança (CVEs) que já estão sendo exploradas, separa as "
         "que atingem quem programa e explica cada uma delas em português e em inglês. Usa apenas "
         "dados públicos e não escaneia sistemas de ninguém.",
-        "CVE é marca da MITRE (Termos de Uso\xa0(abre em nova aba)).",
+        "CVE é marca da MITRE (Termos de Uso\xa0(abre em nova aba)). O FalhaViva não tem vínculo "
+        "com a CISA, o GitHub ou a MITRE.",
         "FalhaViva · Apache-2.0",
     ]
+
+
+@pytest.mark.parametrize(
+    ("folha", "titulos"),
+    [
+        (_FOLHA, ["O projeto", "Acompanhe", "Outras ferramentas"]),
+        (_EM_INGLES, ["The project", "Follow", "Other tools"]),
+    ],
+    ids=["pt", "en"],
+)
+def test_os_grupos_do_rodape_tem_titulo(folha: Folha, titulos: list[str]) -> None:
+    elementos = _ler(SITE, folha)
+    assert [e.texto for e in elementos if e.marca == "h2" and "footer" in e.dentro_de] == titulos
+    # Cada título abre um grupo, e cada grupo é uma lista.
+    grupos = [e for e in elementos if e.atributos.get("class") == "grupo"]
+    listas = [e for e in elementos if e.marca == "ul" and "footer" in e.dentro_de]
+    assert len(grupos) == len(listas) == 3
+
+
+@pytest.mark.parametrize("folha", [_FOLHA, _EM_INGLES], ids=["pt", "en"])
+def test_as_paginas_so_em_portugues_dizem_o_idioma(folha: Folha) -> None:
+    """A newsletter e o Tokenômetro só existem em português, nos dois idiomas do site."""
+    marcados = [
+        (e.texto.split("\xa0")[0], e.atributos["hreflang"])
+        for e in _ler(SITE, folha)
+        if e.marca == "a" and "hreflang" in e.atributos and "footer" in e.dentro_de
+    ]
+    assert [lingua for _, lingua in marcados] == ["pt-BR", "pt-BR"]
+    # Controle: são as duas ligações certas, e os Vigil, que têm a página em inglês, não entram.
+    assert [texto.split(" ")[0] for texto, _ in marcados] == ["Newsletter", "Tokenômetro"]
 
 
 def test_com_um_idioma_so_a_pagina_nao_menciona_o_outro() -> None:
@@ -587,7 +627,7 @@ def test_o_banner_comeca_escondido_e_traz_o_identificador() -> None:
 
 
 def test_o_titulo_do_banner_pode_receber_o_foco() -> None:
-    [titulo] = [e for e in _ler(_COM_MEDICAO) if e.marca == "h2"]
+    [titulo] = [e for e in _ler(_COM_MEDICAO) if e.marca == "h2" and "section" in e.dentro_de]
     assert titulo.atributos == {"id": "consentimento", "tabindex": "-1"}
     assert titulo.texto == "Privacidade & Cookies"
 
@@ -647,4 +687,4 @@ def test_recusa_o_identificador_fora_da_forma(medicao: str) -> None:
 
 def test_todo_desenho_fica_escondido_do_leitor_de_tela() -> None:
     desenhos = [e for e in _ler(_COM_MEDICAO) if e.marca == "svg"]
-    assert [e.atributos["aria-hidden"] for e in desenhos] == ["true"] * 4
+    assert [e.atributos["aria-hidden"] for e in desenhos] == ["true"] * 5

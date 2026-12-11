@@ -37,6 +37,22 @@ POLITICA_DE_PRIVACIDADE: Mapping[Idioma, str] = MappingProxyType(
     }
 )
 
+# As outras ferramentas do rodapé. O Tokenômetro só existe em português; as outras têm a página em
+# inglês em /en/.
+TOKENOMETRO = "https://tokenometro.ryanmorais.com.br/"
+VIGIAS: tuple[tuple[str, Mapping[Idioma, str]], ...] = tuple(
+    (
+        nome,
+        MappingProxyType(
+            {
+                Idioma.PT: f"https://{nome.lower()}.ryanmorais.com.br/",
+                Idioma.EN: f"https://{nome.lower()}.ryanmorais.com.br/en/",
+            }
+        ),
+    )
+    for nome in ("WebVigil", "MailVigil", "TLSVigil")
+)
+
 # O registro de uma CVE no NVD; o identificador conferido entra no fim.
 _REGISTRO_NO_NVD = "https://nvd.nist.gov/vuln/detail/"
 
