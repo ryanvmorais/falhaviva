@@ -621,6 +621,15 @@ en = "All"
 pt = "Glossário"
 en = "Glossary"
 
+# O nome do ícone do menu do celular, só para o leitor de tela.
+[menu.icone]
+pt = "Menu"
+en = "Menu"
+
+[menu.idioma]
+pt = "Idioma"
+en = "Language"
+
 # --- Aviso de dado parado ----------------------------------------------------
 
 # A data é a da coleta, e não a da publicação do catálogo, que o painel e o rodapé dizem.

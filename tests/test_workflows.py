@@ -350,6 +350,7 @@ def test_os_testes_dos_scripts_rodam_no_ci_e_no_hook() -> None:
     assert [x.name for x in achados] == [
         "consentimento.test.js",
         "escolha.test.js",
+        "menu.test.js",
         "reserva.test.js",
     ]
     assert sorted((_RAIZ / "tests" / "js").rglob("*.*")) == achados

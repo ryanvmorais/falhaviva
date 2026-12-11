@@ -157,6 +157,8 @@ type Chave = Literal[
     "menu.semana",
     "menu.todas",
     "menu.glossario",
+    "menu.icone",
+    "menu.idioma",
     "parado.desde",
     "parado.motivo",
     "parado.consulte",

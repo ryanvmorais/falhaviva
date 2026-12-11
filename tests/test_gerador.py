@@ -55,7 +55,7 @@ _CAMPO = re.compile(r"\{[a-z]+\}")
 
 # A ligação para a mesma página em português, o único texto em português de uma página em
 # inglês.
-_LIGACAO_EM_PT = re.compile(r'<a [^>]*\blang="pt-BR"[^>]*>[^<]*</a>')
+_LIGACAO_EM_PT = re.compile(r'<a [^>]*\blang="pt-BR"[^>]*>(?:(?!</a>).)*</a>')
 
 # O que há na saída antes de cada geração.
 _ANTERIOR = {MARCA: b"a marca anterior", "velha.html": b"a geracao anterior"}

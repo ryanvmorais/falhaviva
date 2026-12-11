@@ -33,6 +33,7 @@ _ARQUIVOS: Mapping[str, bytes] = MappingProxyType(
         "preparo.js": b"",
         "painel.js": b"",
         "medicao.js": b"",
+        "menu.js": b"",
         "icone.svg": b"",
         "fontes/archivo.woff2": b"",
         "fontes/spline-sans-mono.woff2": b"",

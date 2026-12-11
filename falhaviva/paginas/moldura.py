@@ -30,6 +30,7 @@ from falhaviva.paginas.estaticos import (
     FONTE_DO_TEXTO,
     ICONE,
     MEDICAO,
+    MENU,
     PAINEL,
     PREPARO,
     Estaticos,
@@ -175,9 +176,10 @@ def _scripts(site: Site, folha: Folha) -> tuple[Marcado, list[Marcado]]:
     """
     Monta as marcas dos scripts.
 
-    O preparo é síncrono e vem antes da folha de estilo, que o faria esperar. O painel, um módulo,
-    segura a primeira pintura nos navegadores que o permitem: as contagens já aparecem certas. A
-    medição, outro módulo, não segura nada: o banner flutua sobre a página e não desloca o resto.
+    O preparo é síncrono e vem antes da folha de estilo, que o faria esperar. O menu, um módulo em
+    toda página, não segura nada: sem ele, o menu do celular abre e fecha do mesmo jeito. O painel,
+    outro módulo, segura a primeira pintura nos navegadores que o permitem: as contagens já aparecem
+    certas. A medição não segura nada: o banner flutua sobre a página e não desloca o resto.
 
     Args:
         site (Site): O que é igual em todas as páginas.
@@ -193,7 +195,7 @@ def _scripts(site: Site, folha: Folha) -> tuple[Marcado, list[Marcado]]:
         t'data-nomes="{json.dumps(nomes, ensure_ascii=False)}" '
         t'data-coleta="{momento_em_texto(site.coletado_em)}"></script>'
     )
-    modulos: list[Marcado] = []
+    modulos = [html(t'<script type="module" src="{site.estaticos.caminho(MENU)}"></script>')]
     if folha.com_painel:
         painel = site.estaticos.caminho(PAINEL)
         modulos.append(html(t'<script type="module" src="{painel}" blocking="render"></script>'))
@@ -257,46 +259,101 @@ def _atual(sim: bool) -> str:
     return "page" if sim else "false"
 
 
-def _cabecalho(site: Site, folha: Folha) -> Marcado:
+def _seletor(site: Site, folha: Folha) -> list[Marcado]:
     """
-    Monta o cabeçalho.
+    Monta o seletor de idioma, PT · EN.
+
+    O idioma da página não é uma ligação: é marcado como o atual. A sigla é o que se vê; o leitor de
+    tela lê o nome, no próprio idioma.
 
     Args:
         site (Site): O que é igual em todas as páginas.
         folha (Folha): A página.
 
     Returns:
-        Marcado: O ``<header>``, com a página no outro idioma quando ele é gerado.
+        list[Marcado]: O ``<nav>``, ou nada com um idioma só: não haveria para onde ir.
+    """
+    if len(site.interfaces) < 2:
+        return []
+    interface = site.interfaces[folha.idioma]
+    idiomas: list[Marcado] = []
+    for idioma in Idioma:
+        if idioma not in site.interfaces:
+            continue
+        etiqueta = ETIQUETAS[idioma]
+        conteudo = html(
+            t'<span aria-hidden="true">{idioma.value.upper()}</span>'
+            t'<span class="so-para-leitor">{NOMES[idioma]}</span>'
+        )
+        if idioma is folha.idioma:
+            idiomas.append(
+                html(
+                    t'<span class="idioma" lang="{etiqueta}" aria-current="page">{conteudo}</span>'
+                )
+            )
+        else:
+            idiomas.append(
+                html(
+                    t'<a class="idioma" href="{folha.caminhos[idioma]}" lang="{etiqueta}" '
+                    t'hreflang="{etiqueta}">{conteudo}</a>'
+                )
+            )
+    rotulo = interface.texto("menu.idioma")
+    return [html(t'<nav class="seletor" aria-label="{rotulo}">{idiomas}</nav>')]
+
+
+def _cabecalho(site: Site, folha: Folha) -> Marcado:
+    """
+    Monta o cabeçalho.
+
+    O menu aparece duas vezes, e a folha de estilo mostra uma por largura: em linha a partir de
+    760 px, e abaixo disso num ``<details>``, que abre e fecha sem script.
+
+    Args:
+        site (Site): O que é igual em todas as páginas.
+        folha (Folha): A página.
+
+    Returns:
+        Marcado: O ``<header>``, com o seletor de idioma quando o outro é gerado.
     """
     interface = site.interfaces[folha.idioma]
     inicial = caminho(Pagina.INICIAL, folha.idioma)
-    itens = [
-        html(
-            t'<a class="alvo" href="{caminho(pagina, folha.idioma)}" '
-            t'aria-current="{_atual(folha.item_do_menu is pagina)}">{texto}</a>'
-        )
+    rss = caminho(Pagina.RSS, folha.idioma)
+    semana = interface.texto("menu.semana")
+    paginas = [
+        (caminho(pagina, folha.idioma), texto, _atual(folha.item_do_menu is pagina))
         for pagina, texto in (
             (Pagina.LISTA, interface.texto("menu.todas")),
             (Pagina.GLOSSARIO, interface.texto("menu.glossario")),
         )
     ]
-    outros = [
-        html(
-            t'<a class="alvo" href="{folha.caminhos[idioma]}" hreflang="{ETIQUETAS[idioma]}" '
-            t'lang="{ETIQUETAS[idioma]}">{NOMES[idioma]}</a>'
-        )
-        for idioma in site.interfaces
-        if idioma is not folha.idioma
+    em_linha = [
+        html(t'<a class="alvo" href="{href}" aria-current="{atual}">{texto}</a>')
+        for href, texto, atual in paginas
     ]
+    no_painel = [
+        html(t'<li><a href="{href}" aria-current="{atual}">{texto}</a></li>')
+        for href, texto, atual in paginas
+    ]
+    principal = interface.texto("menu.principal")
     return html(
         t'<header class="cabecalho"><div class="coluna">'
         t'<a class="marca" href="{inicial}">'
         t'<svg aria-hidden="true" width="34" height="24" viewBox="0 0 34 24">'
         t'<path d="M1 12H10L13 3L18 21L21 12H33"/></svg>FalhaViva</a>'
-        t'<nav class="menu" aria-label="{interface.texto("menu.principal")}">'
-        t'<a class="alvo" href="{inicial}">{interface.texto("menu.semana")}</a>{itens}'
-        t'<a class="alvo" href="{caminho(Pagina.RSS, folha.idioma)}">RSS</a>{outros}'
-        t"</nav></div></header>"
+        t'<nav class="menu" aria-label="{principal}">'
+        t'<a class="alvo" href="{inicial}">{semana}</a>{em_linha}'
+        t'<a class="alvo" href="{rss}">RSS</a></nav>'
+        t'<div class="acoes">{_seletor(site, folha)}'
+        t'<nav class="menu-celular" aria-label="{principal}"><details data-menu>'
+        t'<summary class="menu-botao">'
+        t'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">'
+        t'<path class="traco traco-cima" d="M4 7h16"/><path class="traco traco-meio" d="M4 12h16"/>'
+        t'<path class="traco traco-baixo" d="M4 17h16"/></svg>'
+        t'<span class="so-para-leitor">{interface.texto("menu.icone")}</span></summary>'
+        t'<ul class="menu-painel"><li><a href="{inicial}">{semana}</a></li>{no_painel}'
+        t'<li><a href="{rss}">RSS</a></li></ul></details></nav></div>'
+        t"</div></header>"
     )
 
 

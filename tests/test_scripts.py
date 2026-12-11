@@ -25,9 +25,9 @@ from tests.paginas import SITE, Elemento, ler, montar_modelo
 # Constantes
 # ---------------------------------------------------------------------------
 
-_PREPARO, _ESCOLHA, _PAINEL, _CONSENTIMENTO, _MEDICAO = (
+_PREPARO, _ESCOLHA, _PAINEL, _CONSENTIMENTO, _MEDICAO, _MENU = (
     (PASTA / f"{nome}.js").read_text(encoding="utf-8")
-    for nome in ("preparo", "escolha", "painel", "consentimento", "medicao")
+    for nome in ("preparo", "escolha", "painel", "consentimento", "medicao", "menu")
 )
 
 # O mesmo site, com medição.
@@ -156,7 +156,9 @@ def test_as_paginas_so_tem_o_que_algum_script_le() -> None:
     paginas = [_pagina(nome, Idioma.PT) for nome in ("inicial", "lista", "glossario")]
     nas_paginas = {nome for pagina in paginas for nome in _atributos(pagina)}
     nos_scripts = {
-        nome for texto in (_PREPARO, _ESCOLHA, _PAINEL) for nome in _atributos_do_script(texto)
+        nome
+        for texto in (_PREPARO, _ESCOLHA, _PAINEL, _MENU)
+        for nome in _atributos_do_script(texto)
     }
     assert nas_paginas == nos_scripts | {_DOS_BUSCADORES}
     # Controle: o `<html>` é o único lugar do atributo que nenhuma página tem.
@@ -188,9 +190,10 @@ def test_o_script_distingue_cada_pagina_por_uma_marca_so_dela() -> None:
 def test_os_scripts_nao_falam_com_a_rede_nem_escrevem_html() -> None:
     """A escolha não sai do navegador (RF-05), e nenhum valor vira marca."""
     proibidos = re.compile(rf"{_REDE}|{_NAVEGACAO}|{_MARCAS}|\.cookie|createElement")
-    juntos = _PREPARO + _ESCOLHA + _PAINEL
+    juntos = _PREPARO + _ESCOLHA + _PAINEL + _MENU
     # Controle: o texto é o dos scripts, e o padrão acha o que procura.
     assert juntos.count("localStorage") >= 2
+    assert "details[data-menu]" in juntos
     assert proibidos.search("x.innerHTML = y")
     assert proibidos.findall(juntos) == []
 
