@@ -51,7 +51,7 @@ falhaviva/
     leitura.py                lê o modelo gravado e o confere de novo
     lista.py                  a lista completa, por mês
     marcacao.py               t-string para HTML ou XML, com escape
-    moldura.py                cabeça, cabeçalho, aviso, rodapé e banner
+    moldura.py                cabeça, cabeçalho (menu e seletor de idioma), aviso, rodapé e banner
     politica.py               a política de segurança de conteúdo
     registro.py               os traços do registro, em SVG
     estaticos/
@@ -61,6 +61,7 @@ falhaviva/
       painel.js               liga a escolha à página
       consentimento.js        núcleo do consentimento, sem DOM
       medicao.js              liga o banner e a medição à página
+      menu.js                 fecha o menu do celular, que abre e fecha sem ele
       icone.svg               o ícone da aba
       fontes/                 woff2 reduzidas, a OFL e a origem
   publicacao/

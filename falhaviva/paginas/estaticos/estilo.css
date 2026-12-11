@@ -41,7 +41,8 @@
 
 /* 2. Cores e tamanhos
    Uma cor por papel, em hexadecimal, e um tamanho de letra por papel: nenhum outro aparece no
-   arquivo. O contraste é calculado por tests/test_estaticos.py. */
+   arquivo. O contraste é calculado por tests/test_estaticos.py. O véu, que escurece a página sob o
+   menu aberto do celular, é a única com transparência, nos dois últimos dígitos. */
 :root {
   color-scheme: light dark;
 
@@ -58,6 +59,7 @@
   --linha-do-tambor: #323C36;
   --traco: #93A297;
   --tremor: #FF6E98;
+  --veu: #14201A80;
 
   --letra-titulo: 46px;
   --letra-destaque: 30px;
@@ -89,6 +91,7 @@
     --linha-do-tambor: #29332D;
     --traco: #8A998E;
     --tremor: #FF6E98;
+    --veu: #00000099;
   }
 }
 
@@ -174,8 +177,11 @@
     min-height: 44px;
   }
 
-  /* 2. Cabeçalho */
+  /* 2. Cabeçalho
+     O painel e o véu do menu do celular se ancoram nele; o banner (z-index 10) fica acima dos dois. */
   .cabecalho {
+    position: relative;
+    z-index: 5;
     padding: 0 var(--margem);
     border-bottom: 1px solid var(--linha);
   }
@@ -223,6 +229,138 @@
   }
 
   .menu [aria-current="page"] {
+    font-weight: 700;
+  }
+
+  /* Seletor de idioma e ícone do menu lado a lado; o ícone só existe abaixo de 760 px. Sem vão
+     entre os dois: o respiro de cada alvo já separa o EN dos traços. */
+  .acoes {
+    display: flex;
+    align-items: center;
+  }
+
+  .menu-celular {
+    display: none;
+  }
+
+  /* Seletor PT · EN: o idioma aberto não é ligação, e se distingue pelo traço e pela cor da tinta.
+     A borda transparente do outro guarda a mesma altura. */
+  .seletor {
+    display: flex;
+    align-items: center;
+  }
+
+  .idioma {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 40px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-bottom: 2px solid transparent;
+    color: var(--apoio);
+    font-size: var(--letra-apoio);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+
+  a.idioma:hover {
+    color: var(--tinta);
+  }
+
+  .idioma[aria-current="page"] {
+    border-bottom-color: var(--sinal);
+    color: var(--tinta);
+  }
+
+  /* O ícone fica com os traços na margem direita, como o nome na esquerda. */
+  .menu-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-inline-end: -10px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .menu-botao::-webkit-details-marker {
+    display: none;
+  }
+
+  .menu-botao svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linecap: round;
+  }
+
+  /* Aberto, os traços de cima e de baixo se cruzam num X e o do meio some. A classe `traco` também
+     nomeia o traço do registro: cada regra fica presa ao ícone. */
+  .menu-botao .traco {
+    transform-box: view-box;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .menu-botao .traco-cima {
+    transform-origin: 12px 7px;
+  }
+
+  .menu-botao .traco-baixo {
+    transform-origin: 12px 17px;
+  }
+
+  details[open] .menu-botao .traco-cima {
+    transform: translateY(5px) rotate(45deg);
+  }
+
+  details[open] .menu-botao .traco-meio {
+    opacity: 0;
+  }
+
+  details[open] .menu-botao .traco-baixo {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  /* O véu nasce do próprio <summary>: um toque nele fecha o menu, mesmo sem script. */
+  details[open] > .menu-botao::before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: 100dvh;
+    background: var(--veu);
+    cursor: default;
+  }
+
+  .menu-painel {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    margin: 0;
+    padding: 0 var(--margem);
+    list-style: none;
+    background: var(--papel);
+    border-top: 1px solid var(--linha);
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .menu-painel li + li {
+    border-top: 1px solid var(--linha);
+  }
+
+  .menu-painel a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+  }
+
+  .menu-painel [aria-current="page"] {
     font-weight: 700;
   }
 
@@ -437,10 +575,25 @@
     }
   }
 
-  /* 6. Celular */
+  /* 6. Celular
+     O menu em linha dá lugar ao do ícone. Com o vão de 24 px, o nome, o seletor e o ícone não
+     cabem numa linha a 320 px. */
   @media (width < 760px) {
-    .menu {
-      column-gap: 16px;
+    .cabecalho > .coluna {
+      column-gap: 12px;
+    }
+
+    .cabecalho .menu {
+      display: none;
+    }
+
+    .menu-celular {
+      display: block;
+    }
+
+    /* Com o menu aberto, a página não rola: o véu continua cobrindo a tela. */
+    html:has(details[data-menu][open]) {
+      overflow: hidden;
     }
 
     .rodape {
@@ -1529,6 +1682,16 @@
 
     .botao {
       border: 2px solid LinkText;
+    }
+
+    /* O véu viraria uma película sobre o texto: a borda do painel marca o fim do menu. */
+    details[open] > .menu-botao::before {
+      display: none;
+    }
+
+    /* O alto contraste pinta a borda transparente: a do outro idioma some no fundo. */
+    a.idioma {
+      border-bottom-color: Canvas;
     }
   }
 

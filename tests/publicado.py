@@ -59,7 +59,8 @@ _CACHE_LONGO = "public, max-age=31536000, immutable"
 # Na ordem em que são conferidos.
 _NOMES_DOS_ESTATICOS = (
     *("estilo.css", "preparo.js", "escolha.js", "painel.js", "consentimento.js", "medicao.js"),
-    *("icone.svg", "fontes/archivo.woff2", "fontes/spline-sans-mono.woff2", "fontes/OFL.txt"),
+    *("menu.js", "icone.svg", "fontes/archivo.woff2", "fontes/spline-sans-mono.woff2"),
+    "fontes/OFL.txt",
 )
 _IMPRESSAO = carregar_estaticos().impressao
 ESTATICOS = tuple(f"/estaticos/{_IMPRESSAO}/{nome}" for nome in _NOMES_DOS_ESTATICOS)

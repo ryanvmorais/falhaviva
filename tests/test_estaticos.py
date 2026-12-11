@@ -42,6 +42,8 @@ _CORES = [
     ("linha-do-tambor", "#323C36", "#29332D"),
     ("traco", "#93A297", "#8A998E"),
     ("tremor", "#FF6E98", "#FF6E98"),
+    # A única com transparência: escurece a página sob o menu aberto do celular.
+    ("veu", "#14201A80", "#00000099"),
 ]
 
 # Comentário da folha, que pode citar o que o resto dela não pode ter.
@@ -79,7 +81,7 @@ def _cores(escuro: bool) -> list[tuple[str, str]]:
         list[tuple[str, str]]: Cada papel e a cor dele, em hexadecimal, na ordem da folha.
     """
     blocos = re.findall(r":root \{(.*?)\}", _FOLHA, re.DOTALL)
-    return re.findall(r"--([a-z-]+): (#[0-9A-F]{6});", blocos[1 if escuro else 0])
+    return re.findall(r"--([a-z-]+): (#[0-9A-F]{6}(?:[0-9A-F]{2})?);", blocos[1 if escuro else 0])
 
 
 def _luminancia(cor: str) -> float:
@@ -464,6 +466,36 @@ def test_o_que_some_numa_largura_aparece_na_outra() -> None:
     assert re.search(r"\.so-no-largo \{\s*display: none;", de_paginas)
     # A regra do celular não é escondida pela do largo, que vem antes.
     assert _FOLHA.count(".so-no-largo {") == 1
+
+
+def test_cada_largura_mostra_um_menu_so() -> None:
+    antes, depois_das_cores, moldura, _ = re.split(r"@media \(width < 760px\) \{", _FOLHA)
+    geral = antes + depois_das_cores
+    assert re.search(r"\n  \.menu-celular \{\s*display: none;\s*\}", geral)
+    assert re.search(r"\.menu-celular \{\s*display: block;\s*\}", moldura)
+    assert re.search(r"\.cabecalho \.menu \{\s*display: none;\s*\}", moldura)
+    # Controle: fora do celular, nada esconde o menu em linha.
+    assert not re.search(r"\.menu \{\s*display: none;", geral)
+
+
+def test_o_icone_do_menu_nao_mexe_no_traco_do_registro() -> None:
+    """A classe ``traco`` nomeia também o traço do registro: cada regra fica presa ao dono."""
+    seletores = [s.strip() for s in re.findall(r"([^{};]*\.traco\b[^{};]*)\{", _FOLHA)]
+    # Nenhuma regra começa pelo traço: cada uma tem em volta o ícone ou o registro.
+    assert [s for s in seletores if re.match(r"\.traco", s)] == []
+    das_partes = [s for s in seletores if re.search(r"\.traco-(?:cima|meio|baixo)", s)]
+    assert len(das_partes) == 5
+    assert [s for s in das_partes if ".menu-botao .traco-" not in s] == []
+    # Controle: o padrão acha as regras dos dois.
+    assert any(".menu-botao .traco" in s for s in seletores)
+    assert any(".registro .traco" in s for s in seletores)
+
+
+def test_no_alto_contraste_o_veu_some() -> None:
+    [ajustes] = re.findall(r"@media \(forced-colors: active\) \{(.*?)\n  \}\n", _FOLHA, re.DOTALL)
+    assert re.search(r"details\[open\] > \.menu-botao::before \{\s*display: none;\s*\}", ajustes)
+    # Controle: fora dele, o véu tem a cor dele.
+    assert re.search(r"::before \{[^}]*background: var\(--veu\);", _FOLHA)
 
 
 def test_o_marcador_de_um_bloco_nao_aparece_ao_lado_da_seta() -> None:

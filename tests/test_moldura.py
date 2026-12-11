@@ -66,7 +66,8 @@ _FIM = (
     'type="font/woff2" crossorigin>'
     f'<script src="/estaticos/abc/preparo.js" data-nomes="{{{_NA_MARCA}}}" '
     'data-coleta="2026-11-30T09:08:07.654Z"></script>'
-    '<link rel="stylesheet" href="/estaticos/abc/estilo.css"></head>'
+    '<link rel="stylesheet" href="/estaticos/abc/estilo.css">'
+    '<script type="module" src="/estaticos/abc/menu.js"></script></head>'
 )
 _PAINEL = '<script type="module" src="/estaticos/abc/painel.js" blocking="render"></script>'
 _DA_MEDICAO = '<script type="module" src="/estaticos/abc/medicao.js"></script>'
@@ -116,6 +117,25 @@ def _ligacoes(site: Site, folha: Folha, em: str) -> list[tuple[str, str | None]]
         (e.texto, e.atributos["href"])
         for e in _ler(site, folha)
         if e.marca == "a" and em in e.dentro_de
+    ]
+
+
+def _dentro(site: Site, folha: Folha, classe: str) -> list[Elemento]:
+    """
+    Lê os elementos que estão dentro de outro, achado pela classe.
+
+    Args:
+        site (Site): O que é igual em todas as páginas.
+        folha (Folha): A página.
+        classe (str): A classe do elemento de fora.
+
+    Returns:
+        list[Elemento]: Os de dentro, na ordem.
+    """
+    return [
+        e
+        for e in _ler(site, folha)
+        if any(fora.atributos.get("class") == classe for fora in e.em_volta)
     ]
 
 
@@ -178,7 +198,7 @@ def test_recusa_a_pagina_sem_o_caminho_de_um_idioma_gerado() -> None:
 
 @pytest.mark.parametrize(
     ("site", "modulos"),
-    [(SITE, ["painel"]), (_COM_MEDICAO, ["painel", "medicao"])],
+    [(SITE, ["menu", "painel"]), (_COM_MEDICAO, ["menu", "painel", "medicao"])],
     ids=["sem-medicao", "com-medicao"],
 )
 @pytest.mark.parametrize("folha", [_FOLHA, _EM_INGLES], ids=["pt", "en"])
@@ -207,7 +227,7 @@ def test_as_ligacoes_para_outro_site_abrem_outra_aba(folha: Folha, aviso: str) -
     """A pessoa não sai do FalhaViva, e o leitor de tela diz que a aba muda."""
     elementos = _ler(_COM_MEDICAO, folha)
     # Controle: a moldura tem ligações para o próprio site e para outros.
-    assert len([e for e in elementos if e.marca == "a"]) == 17
+    assert len([e for e in elementos if e.marca == "a"]) == 21
     assert conferir_nova_aba(elementos, aviso) == 8
 
 
@@ -254,7 +274,7 @@ def test_o_script_da_medicao_esta_em_toda_pagina_com_medicao(folha: Folha) -> No
 
 def test_o_nome_de_cada_tecnologia_esta_no_idioma_da_pagina() -> None:
     em_ingles = replace(_EM_INGLES, com_painel=True)
-    [preparo, _] = [e for e in _ler(SITE, em_ingles) if e.marca == "script"]
+    [preparo, *_] = [e for e in _ler(SITE, em_ingles) if e.marca == "script"]
     nomes = json.loads(preparo.atributos["data-nomes"] or "")
     assert list(nomes) == [codigo for codigo, _ in _NOMES]
     assert (nomes["php"], nomes["outras"]) == ("PHP and CMS", "Other languages")
@@ -265,31 +285,91 @@ def test_o_nome_de_cada_tecnologia_esta_no_idioma_da_pagina() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_o_cabecalho_em_portugues() -> None:
-    assert _ligacoes(SITE, _FOLHA, "header") == [
-        ("FalhaViva", "/"),
-        ("Semana", "/"),
-        ("Todas", "/falhas/"),
-        ("Glossário", "/glossario/"),
-        ("RSS", "/rss.xml"),
-        ("English", "/en/flaws/"),
-    ]
+_MENU_EM_PORTUGUES = [
+    ("Semana", "/"),
+    ("Todas", "/falhas/"),
+    ("Glossário", "/glossario/"),
+    ("RSS", "/rss.xml"),
+]
+_MENU_EM_INGLES = [
+    ("Week", "/en/"),
+    ("All", "/en/flaws/"),
+    ("Glossary", "/en/glossary/"),
+    ("RSS", "/en/rss.xml"),
+]
 
 
-def test_o_cabecalho_em_ingles() -> None:
-    assert _ligacoes(SITE, _EM_INGLES, "header") == [
-        ("FalhaViva", "/en/"),
-        ("Week", "/en/"),
-        ("All", "/en/flaws/"),
-        ("Glossary", "/en/glossary/"),
-        ("RSS", "/en/rss.xml"),
-        ("Português", "/falhas/"),
+@pytest.mark.parametrize(
+    ("folha", "inicial", "menu"),
+    [(_FOLHA, "/", _MENU_EM_PORTUGUES), (_EM_INGLES, "/en/", _MENU_EM_INGLES)],
+    ids=["pt", "en"],
+)
+def test_o_menu_e_o_mesmo_em_linha_e_no_painel(
+    folha: Folha, inicial: str, menu: list[tuple[str, str]]
+) -> None:
+    assert _ligacoes(SITE, folha, "header")[0] == ("FalhaViva", inicial)
+    for classe in ("menu", "menu-painel"):
+        ligacoes = [
+            (e.texto, e.atributos["href"]) for e in _dentro(SITE, folha, classe) if e.marca == "a"
+        ]
+        assert ligacoes == menu
+
+
+def test_o_menu_do_celular_abre_sem_script() -> None:
+    [detalhes] = [e for e in _ler(SITE) if e.marca == "details"]
+    assert detalhes.atributos == {"data-menu": None}
+    # Fechado ao chegar: aberto, cobriria a página antes do primeiro toque.
+    assert "open" not in detalhes.atributos
+    [resumo] = [e for e in _ler(SITE) if e.marca == "summary"]
+    assert resumo.atributos == {"class": "menu-botao"}
+    assert "details" in resumo.dentro_de
+
+
+@pytest.mark.parametrize(("folha", "nome"), [(_FOLHA, "Menu"), (_EM_INGLES, "Menu")])
+def test_o_icone_do_menu_tem_nome_so_para_o_leitor(folha: Folha, nome: str) -> None:
+    no_icone = _dentro(SITE, folha, "menu-botao")
+    assert [(e.marca, e.atributos.get("class"), e.texto) for e in no_icone if e.texto] == [
+        ("span", "so-para-leitor", nome)
     ]
+    assert [e.atributos["aria-hidden"] for e in no_icone if e.marca == "svg"] == ["true"]
+
+
+@pytest.mark.parametrize(
+    ("folha", "atual", "outro", "endereco"),
+    [
+        (_FOLHA, ("PT", "Português", "pt-BR"), ("EN", "English", "en"), "/en/flaws/"),
+        (_EM_INGLES, ("EN", "English", "en"), ("PT", "Português", "pt-BR"), "/falhas/"),
+    ],
+    ids=["pt", "en"],
+)
+def test_o_seletor_marca_o_idioma_da_pagina_e_leva_ao_outro(
+    folha: Folha, atual: tuple[str, str, str], outro: tuple[str, str, str], endereco: str
+) -> None:
+    idiomas = [e for e in _dentro(SITE, folha, "seletor") if e.atributos.get("class") == "idioma"]
+    # A ordem é a mesma nas duas páginas: o português, depois o inglês.
+    assert [e.texto for e in idiomas] == ["PTPortuguês", "ENEnglish"]
+    [aberto] = [e for e in idiomas if e.marca == "span"]
+    assert aberto.atributos == {"class": "idioma", "lang": atual[2], "aria-current": "page"}
+    assert aberto.texto == atual[0] + atual[1]
+    [ligacao] = [e for e in idiomas if e.marca == "a"]
+    assert ligacao.atributos == {
+        "class": "idioma",
+        "href": endereco,
+        "lang": outro[2],
+        "hreflang": outro[2],
+    }
+    # A sigla é o que se vê; o leitor de tela lê o nome.
+    partes = [(e.atributos, e.texto) for e in _dentro(SITE, folha, "seletor") if e.marca == "span"]
+    assert ({"aria-hidden": "true"}, outro[0]) in partes
+    assert ({"class": "so-para-leitor"}, outro[1]) in partes
 
 
 def test_com_um_idioma_so_o_cabecalho_nao_leva_ao_outro() -> None:
     textos = [texto for texto, _ in _ligacoes(SO_PORTUGUES, _FOLHA, "header")]
-    assert textos == ["FalhaViva", "Semana", "Todas", "Glossário", "RSS"]
+    assert textos == ["FalhaViva", *[texto for texto, _ in _MENU_EM_PORTUGUES] * 2]
+    assert _dentro(SO_PORTUGUES, _FOLHA, "seletor") == []
+    # Controle: com os dois idiomas, o seletor está lá.
+    assert _dentro(SITE, _FOLHA, "seletor") != []
 
 
 @pytest.mark.parametrize(
@@ -312,8 +392,11 @@ def test_a_ligacao_para_o_outro_idioma_diz_o_idioma(folha: Folha, etiqueta: str)
     ],
     ids=["lista", "glossario", "erro", "nenhum"],
 )
-def test_o_item_do_menu_da_propria_pagina(item: Pagina | None, atuais: list[str]) -> None:
-    elementos = _ler(SITE, replace(_FOLHA, item_do_menu=item))
+@pytest.mark.parametrize("classe", ["menu", "menu-painel"])
+def test_o_item_do_menu_da_propria_pagina(
+    item: Pagina | None, atuais: list[str], classe: str
+) -> None:
+    elementos = _dentro(SITE, replace(_FOLHA, item_do_menu=item), classe)
     marcados = [e.texto for e in elementos if e.atributos.get("aria-current") == "page"]
     assert marcados == atuais
     nao = [e.texto for e in elementos if e.atributos.get("aria-current") == "false"]
@@ -463,10 +546,11 @@ def test_com_um_idioma_so_a_pagina_nao_menciona_o_outro() -> None:
 
 
 def test_os_menus_tem_nome() -> None:
+    """O menu em linha e o do celular têm o mesmo nome: a folha de estilo mostra um só."""
     nomes = [e.atributos["aria-label"] for e in _ler(SITE) if e.marca == "nav"]
-    assert nomes == ["Principal", "Rodapé"]
+    assert nomes == ["Principal", "Idioma", "Principal", "Rodapé"]
     em_ingles = [e.atributos["aria-label"] for e in _ler(SITE, _EM_INGLES) if e.marca == "nav"]
-    assert em_ingles == ["Main", "Footer"]
+    assert em_ingles == ["Main", "Language", "Main", "Footer"]
 
 
 # ---------------------------------------------------------------------------
@@ -563,4 +647,4 @@ def test_recusa_o_identificador_fora_da_forma(medicao: str) -> None:
 
 def test_todo_desenho_fica_escondido_do_leitor_de_tela() -> None:
     desenhos = [e for e in _ler(_COM_MEDICAO) if e.marca == "svg"]
-    assert [e.atributos["aria-hidden"] for e in desenhos] == ["true"] * 3
+    assert [e.atributos["aria-hidden"] for e in desenhos] == ["true"] * 4

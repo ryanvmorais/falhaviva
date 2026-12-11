@@ -27,6 +27,7 @@ ESTILO = "estilo.css"
 PREPARO = "preparo.js"
 PAINEL = "painel.js"
 MEDICAO = "medicao.js"
+MENU = "menu.js"
 ICONE = "icone.svg"
 FONTE_DO_TEXTO = "fontes/archivo.woff2"
 FONTE_DO_CODIGO = "fontes/spline-sans-mono.woff2"
@@ -39,6 +40,7 @@ ARQUIVOS = (
     PAINEL,
     "consentimento.js",
     MEDICAO,
+    MENU,
     ICONE,
     FONTE_DO_TEXTO,
     FONTE_DO_CODIGO,
