@@ -60,7 +60,7 @@ jobs:
           persist-credentials: false
 
       - name: Instala o uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           # O uv mais novo entre os que esta versão da Action traz com checksum: ele sobe junto
           # com o SHA acima, depois da mesma espera de 7 dias do Dependabot.
@@ -87,7 +87,7 @@ jobs:
         run: uv run pytest --cov
 
       - name: Instala o Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Só a versão principal, que o Dependabot não vê: subir à mão quando sair a LTS seguinte.
           node-version: 26
@@ -128,7 +128,7 @@ jobs:
           persist-credentials: false
 
       - name: Instala o uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           # O uv mais novo entre os que esta versão da Action traz com checksum: ele sobe junto
           # com o SHA acima, depois da mesma espera de 7 dias do Dependabot.
@@ -194,7 +194,7 @@ jobs:
 
       - name: Instala o Node
         if: steps.ponta.outputs.atual == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Só a versão principal, que o Dependabot não vê: subir à mão quando sair a LTS seguinte.
           node-version: 26
@@ -259,7 +259,7 @@ jobs:
           persist-credentials: false
 
       - name: Instala o Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Só a versão principal, que o Dependabot não vê: subir à mão quando sair a LTS seguinte.
           node-version: 26
