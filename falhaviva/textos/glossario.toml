@@ -14,6 +14,22 @@
 sem_verbete = ["CWE-19", "CWE-669"]
 
 [[verbete]]
+codigo = "aleatoriedade-previsivel"
+cwes = ["CWE-338"]
+
+[verbete.pt]
+nome = "aleatoriedade previsível"
+o_que_e = "O programa cria uma chave, um token ou uma senha com um gerador de números feito para jogos e simulações, e não para segurança. Quem vê alguns valores consegue calcular os outros."
+o_que_permite = "Descobrir o segredo e usá-lo: entrar na sessão de outra pessoa, redefinir uma senha ou assinar um cookie falso."
+como_evitar = "Crie todo segredo com o gerador criptográfico da plataforma, como o módulo secrets do Python ou o crypto do Node. Troque também as chaves já criadas com o gerador comum: corrigir o código não muda as antigas."
+
+[verbete.en]
+nome = "predictable randomness"
+o_que_e = "The program creates a key, a token or a password with a number generator made for games and simulations, not for security. Anyone who sees a few values can work out the others."
+o_que_permite = "Finding out the secret and using it: getting into someone else's session, resetting a password or signing a fake cookie."
+como_evitar = "Create every secret with the platform's cryptographic generator, such as Python's secrets module or Node's crypto. Replace the keys already created with the ordinary generator too: fixing the code doesn't change the old ones."
+
+[[verbete]]
 codigo = "alocacao-descontrolada"
 cwes = ["CWE-1325"]
 
@@ -63,7 +79,7 @@ como_evitar = "Use the framework's authentication and deny by default. Don't acc
 
 [[verbete]]
 codigo = "autorizacao-incorreta"
-cwes = ["CWE-639", "CWE-862", "CWE-863"]
+cwes = ["CWE-285", "CWE-639", "CWE-862", "CWE-863"]
 
 [verbete.pt]
 nome = "autorização incorreta"
@@ -558,6 +574,22 @@ o_que_permite = "Using those permissions to do what should be restricted, up to 
 como_evitar = "Grant only the permission each feature needs and give up the highest one as soon as it is no longer required. Split the privileged part into a small component that checks every request."
 
 [[verbete]]
+codigo = "redirecionamento-aberto"
+cwes = ["CWE-601"]
+
+[verbete.pt]
+nome = "redirecionamento aberto"
+o_que_e = "Depois do login ou de um clique, o site manda a pessoa para um endereço que veio no próprio link, sem conferir se ele é do site."
+o_que_permite = "Usar um link com o endereço do site verdadeiro para levar a pessoa a uma página falsa, que pede a senha dela. Em fluxos de login, também pode desviar um token."
+como_evitar = "Aceite só caminhos do próprio site ou destinos de uma lista fixa, e confira o endereço já interpretado pela biblioteca de URL, não o começo do texto. Na dúvida, mande para a página inicial."
+
+[verbete.en]
+nome = "open redirect"
+o_que_e = "After a login or a click, the site sends the person to an address that came in the link itself, without checking whether it belongs to the site."
+o_que_permite = "Using a link with the real site's address to take the person to a fake page that asks for their password. In login flows, it can also divert a token."
+como_evitar = "Accept only paths within the site or destinations from a fixed list, and check the address as parsed by the URL library, not the start of the text. When in doubt, send the person to the home page."
+
+[[verbete]]
 codigo = "reflexao-insegura"
 cwes = ["CWE-470"]
 
@@ -572,6 +604,22 @@ nome = "unsafe reflection"
 o_que_e = "The name of the class or method to call arrives in the request itself, and the program loads whatever comes."
 o_que_permite = "Creating objects or calling methods that weren't intended; depending on the classes available, reaching code execution."
 como_evitar = "Use the received name only as a key into a fixed list of classes and methods, and reject what isn't in it. Remove unused libraries from the program, since they widen what can be reached."
+
+[[verbete]]
+codigo = "saida-sem-escape"
+cwes = ["CWE-116"]
+
+[verbete.pt]
+nome = "saída sem escape"
+o_que_e = "O programa encaixa um dado em outro texto, como uma página, um endereço ou um trecho de código, sem tratar os caracteres que têm significado próprio ali."
+o_que_permite = "Fazer o destino ler o dado como instrução. Conforme o lugar, isso muda um endereço, põe um script na página ou executa código."
+como_evitar = "Escape o dado para o lugar exato em que ele entra, com a função da biblioteca ou um template que escapa sozinho. O escape de HTML não serve para um endereço nem para um trecho de JavaScript."
+
+[verbete.en]
+nome = "unescaped output"
+o_que_e = "The program fits data into another text, such as a page, an address or a piece of code, without handling the characters that have a meaning of their own there."
+o_que_permite = "Making the destination read the data as an instruction. Depending on the place, that changes an address, puts a script on the page or runs code."
+como_evitar = "Escape the data for the exact place it goes into, with the library's function or a template that escapes on its own. HTML escaping doesn't work for an address or for a piece of JavaScript."
 
 [[verbete]]
 codigo = "ssrf"

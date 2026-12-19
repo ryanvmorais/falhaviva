@@ -61,6 +61,10 @@ pt = "Uma escrita fora dos limites da memória pode permitir que um usuário loc
 descricao = "387c07dddac33fc9"
 pt = "Dados sensíveis guardados sem cifra podem permitir que alguém com acesso ao painel descubra detalhes de usuários. Combinada com a CVE-2023-22621, pode chegar à execução de código à distância."
 
+[CVE-2023-45648]
+descricao = "437f4baec25e5529"
+pt = "Um cabeçalho trailer inválido pode fazer o Tomcat tratar uma requisição como várias, à distância e sem autenticação. Atrás de um proxy reverso, isso pode permitir o contrabando de requisições."
+
 [CVE-2023-49105]
 descricao = "91dc1f1a807210ce"
 pt = "Permite acessar, alterar ou apagar qualquer arquivo sem autenticação, se o nome de usuário da vítima for conhecido e ela não tiver uma chave de assinatura configurada."
@@ -69,13 +73,37 @@ pt = "Permite acessar, alterar ou apagar qualquer arquivo sem autenticação, se
 descricao = "df5589e158b66ed6"
 pt = "Pode permitir que alguém sem autenticação, com acesso à rede por T3 ou IIOP, comprometa o WebLogic Server e acesse dados críticos ou todos os dados ao alcance dele."
 
+[CVE-2024-25608]
+descricao = "a30a9ac895e28de6"
+pt = "Pode permitir, à distância, contornar a validação do redirecionamento e mandar usuários para um endereço externo qualquer."
+
 [CVE-2024-27199]
 descricao = "4a32e6d9001d3ce5"
 pt = "Uma travessia de diretório pode permitir a execução de ações limitadas de administrador."
 
+[CVE-2024-37152]
+descricao = "f0e99dc8cf3c9011"
+pt = "Pode permitir, sem autenticação, consultar configurações pela API. A resposta esconde as outras configurações sensíveis, mas expõe o padrão exigido para as senhas."
+
+[CVE-2024-38474]
+descricao = "d3b40ac621b5fb84"
+pt = "Conforme as regras do mod_rewrite, pode permitir executar scripts em pastas que a configuração autoriza, mas nenhum endereço alcança, ou revelar o código de scripts feitos para rodar como CGI."
+
 [CVE-2025-2749]
 descricao = "91b142ae7554cab1"
 pt = "Uma travessia de diretório pode permitir que o Staging Sync Server de um usuário autenticado envie dados quaisquer para locais indicados por caminhos relativos."
+
+[CVE-2025-4123]
+descricao = "d183e3237d4ca0c4"
+pt = "Pode permitir levar o usuário a um site com um plugin malicioso, que executa JavaScript no navegador dele. Com o Image Renderer instalado, o servidor também pode ser levado a ler recursos sem autorização."
+
+[CVE-2025-4388]
+descricao = "f69d7bae226664d9"
+pt = "Pode permitir, à distância e sem autenticação, injetar JavaScript pelo gerenciador de apps do Marketplace, para executar no navegador de um usuário."
+
+[CVE-2025-4576]
+descricao = "68a57aae194289fb"
+pt = "Pode permitir, à distância e sem autenticação, injetar JavaScript na legenda da imagem de capa de um post do blog, para executar no navegador de um usuário."
 
 [CVE-2025-8110]
 descricao = "46bcf8ff64ee74be"
@@ -88,6 +116,10 @@ pt = "Pode permitir que alguém na rede, sem autenticação, rode executáveis p
 [CVE-2025-14847]
 descricao = "a432f6cae6d88de0"
 pt = "Pode permitir que um cliente sem autenticação leia memória não inicializada do servidor, por tamanhos inconsistentes em cabeçalhos comprimidos com Zlib."
+
+[CVE-2025-29927]
+descricao = "647306746dc46ebc"
+pt = "Quando a aplicação depende do middleware do Next.js para conferir a autorização, pode permitir contornar essa conferência e acessar recursos protegidos."
 
 [CVE-2025-31125]
 descricao = "bd39033fd03d728a"
@@ -109,6 +141,10 @@ pt = "Na recepção de TLS, um registro de tamanho zero escapa do tratamento pre
 descricao = "1b6dac964989f2d9"
 pt = "Uma condição de corrida permite gravações simultâneas no mesmo socket AF_ALG, o que mistura os dados de forma imprevisível e deixa o estado interno do socket inconsistente."
 
+[CVE-2025-46337]
+descricao = "244b459752916f41"
+pt = "Pode permitir executar comandos SQL quaisquer quando a aplicação usa o PostgreSQL e passa um dado do usuário ao método pg_insert_id()."
+
 [CVE-2025-49113]
 descricao = "54f1740752108aa1"
 pt = "A desserialização de dados não confiáveis permite que usuários autenticados executem código à distância, porque um parâmetro da URL não é validado."
@@ -116,6 +152,10 @@ pt = "A desserialização de dados não confiáveis permite que usuários autent
 [CVE-2025-54068]
 descricao = "6dd65c4686d605c0"
 pt = "Em cenários específicos, uma injeção de código pode permitir executar comandos à distância, sem autenticação."
+
+[CVE-2025-54249]
+descricao = "591634248f65b17a"
+pt = "Pode permitir que alguém com poucos privilégios manipule as requisições feitas pelo servidor, contorne controles de segurança e leia dados sem autorização."
 
 [CVE-2025-54313]
 descricao = "e98dd6ae10eaa4ba"
@@ -266,6 +306,10 @@ pt = "Permite enviar quaisquer arquivos pelo recurso de anexos, o que leva ao en
 descricao = "d9130d5f68cd298a"
 pt = "Uma injeção de comando pode permitir que alguém à distância, sem credenciais, crie e execute fluxos de trabalho quaisquer."
 
+[CVE-2026-52910]
+descricao = "f345ec76ec7ef0ea"
+pt = "Uma condição de corrida no BPF pode corromper a memória do kernel e permitir que alguém com acesso local eleve privilégios, possivelmente até root."
+
 [CVE-2026-53266]
 descricao = "8c149b673f7e76bb"
 pt = "No alvo SNAT do ebtables, a reescrita de um endereço ARP permite gravar fora dos limites, direto em um fragmento de memória associado à página de um arquivo."
@@ -301,6 +345,10 @@ pt = "Permite que alguém com permissão de escrita no repositório use um patch
 [CVE-2026-60137]
 descricao = "bdb1d5ca878acc54"
 pt = "Permite injetar SQL quando um plugin ou tema repassa dados não confiáveis a um parâmetro. Combinada com a CVE-2026-63030, pode permitir executar código à distância, sem autenticação, em instalações padrão."
+
+[CVE-2026-61500]
+descricao = "fa1d78efaead8e14"
+pt = "Uma chave de sessão previsível permite, à distância e sem autenticação, forjar o cookie de administrador e executar código por uma opção de configuração."
 
 [CVE-2026-63030]
 descricao = "d258d73ad0210738"
@@ -413,3 +461,19 @@ pt = "Permite, à distância e sem autenticação, gravar arquivos fora da pasta
 [CVE-2026-136716]
 descricao = "84e35d3059cc6b71"
 pt = "Permite, sem autenticação, assumir o controle do site pelo instalador exposto, quando a instalação está em um dos estados incomuns ou incompletos afetados."
+
+[CVE-2026-136858]
+descricao = "9edc51ccb5126abc"
+pt = "Permite, à distância e sem autenticação, assumir o lugar de um agente de build autorizado, o que pode permitir interceptar builds, acessar os segredos deles e adulterar resultados e artefatos."
+
+[CVE-2026-140097]
+descricao = "cef06161e94d8493"
+pt = "Permite, à distância e sem autenticação, injetar código por identificadores de módulo preparados, quando o servidor de desenvolvimento está exposto à rede. Pode resultar em execução de código."
+
+[CVE-2026-142748]
+descricao = "9f02d330dc945325"
+pt = "Um caminho de requisição HTTP preparado permite, sem autenticação, executar código pela compilação dinâmica do ASP.NET."
+
+[CVE-2026-154269]
+descricao = "9866acc20d2c86c8"
+pt = "Pode permitir, à distância e sem autenticação, acessar e divulgar informações restritas pelo componente JSON:API."
