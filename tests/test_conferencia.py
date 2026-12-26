@@ -46,6 +46,10 @@ _PAGINAS = (
 )
 _ERROS = {Idioma.PT: "/404.html", Idioma.EN: "/en/404.html"}
 
+# A imagem que aparece quando alguém compartilha o endereço de uma página.
+_IMAGEM = f"{_ESTATICOS}/previa.png"
+_PREVIA = f'<meta property="og:image" content="{_DOMINIO}{_IMAGEM}">'
+
 # A página em que as trocas são feitas.
 _LISTA = "/falhas/"
 
@@ -88,7 +92,7 @@ def _pagina(idioma: Idioma, titulo: str, marcas: str) -> bytes:
 
 def _marcas(caminhos: Mapping[Idioma, str], idioma: Idioma) -> str:
     """
-    Escreve o endereço canônico e as alternativas de uma página.
+    Escreve o endereço canônico, as alternativas e a imagem da prévia de uma página.
 
     Args:
         caminhos (Mapping[Idioma, str]): O caminho dela em cada idioma.
@@ -102,7 +106,8 @@ def _marcas(caminhos: Mapping[Idioma, str], idioma: Idioma) -> str:
         for outro, do_outro in caminhos.items()
     )
     padrao = f'<link rel="alternate" hreflang="x-default" href="{_DOMINIO}{caminhos[Idioma.PT]}">'
-    return f'<link rel="canonical" href="{_DOMINIO}{caminhos[idioma]}">{alternativas}{padrao}'
+    canonico = f'<link rel="canonical" href="{_DOMINIO}{caminhos[idioma]}">'
+    return f"{canonico}{alternativas}{padrao}{_PREVIA}"
 
 
 def _montar() -> dict[str, bytes]:
@@ -128,6 +133,7 @@ def _montar() -> dict[str, bytes]:
         "/rss.xml": b"<rss/>",
         _FOLHA: b'@font-face { src: url("fontes/uma.woff2") format("woff2"); }',
         f"{_ESTATICOS}/icone.svg": b"<svg/>",
+        _IMAGEM: b"png",
         f"{_ESTATICOS}/painel.js": b"",
         _FONTE: b"fonte",
     }
@@ -192,7 +198,7 @@ def _so_em_portugues() -> dict[str, bytes]:
         onde = caminhos[Idioma.PT]
         marcas = _marcas(caminhos, Idioma.PT)
         canonico = f'<link rel="canonical" href="{_DOMINIO}{onde}">'
-        site = _trocar(site, onde, marcas, canonico)
+        site = _trocar(site, onde, marcas, f"{canonico}{_PREVIA}")
         do_ingles = f"<url><loc>{_DOMINIO}{caminhos[Idioma.EN]}</loc></url>"
         site = _trocar(site, "/sitemap.xml", do_ingles, "")
     return site
@@ -426,6 +432,33 @@ def test_o_recurso_do_site_e_aceito_so_se_existe(diretiva: str) -> None:
     conferir(_com(forma.format(_FONTE)))
     esperada = f"{_LISTA}: carrega um arquivo que não existe"
     assert _mensagem(_com(forma.format(f"{_ESTATICOS}/outro"))) == esperada
+
+
+@pytest.mark.parametrize("trocada", ["", _PREVIA * 2])
+def test_cada_pagina_tem_uma_imagem_na_previa(trocada: str) -> None:
+    site = _trocar(_montar(), _LISTA, _PREVIA, trocada)
+    assert _mensagem(site) == f"{_LISTA}: não tem o número certo de imagens na prévia"
+
+
+def test_a_pagina_de_erro_nao_tem_imagem_na_previa() -> None:
+    onde = _ERROS[Idioma.PT]
+    site = _trocar(_montar(), onde, "</head>", f"{_PREVIA}</head>")
+    assert _mensagem(site) == f"{onde}: não tem o número certo de imagens na prévia"
+
+
+@pytest.mark.parametrize(
+    "imagem",
+    [
+        _IMAGEM,
+        f"https://example.com{_IMAGEM}",
+        f"http://falhaviva.ryanmorais.com.br{_IMAGEM}",
+        f"{_DOMINIO}.example.com{_IMAGEM}",
+        f"{_DOMINIO}{_ESTATICOS}/outra.png",
+    ],
+)
+def test_a_imagem_da_previa_e_um_arquivo_do_site(imagem: str) -> None:
+    site = _trocar(_montar(), _LISTA, f"{_DOMINIO}{_IMAGEM}", imagem)
+    assert _mensagem(site) == f"{_LISTA}: a imagem da prévia não é um arquivo do site"
 
 
 def _sem_recursos() -> dict[str, bytes]:

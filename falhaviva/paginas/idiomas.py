@@ -34,5 +34,8 @@ class Idioma(StrEnum):
 # O que o HTML diz do idioma: no ``lang`` e nas marcas de alternativa.
 ETIQUETAS: Mapping[Idioma, str] = MappingProxyType({Idioma.PT: "pt-BR", Idioma.EN: "en"})
 
+# O que a prévia de um link diz do idioma: o formato dela pede também o país.
+LOCAIS: Mapping[Idioma, str] = MappingProxyType({Idioma.PT: "pt_BR", Idioma.EN: "en_US"})
+
 # O nome de cada um no próprio idioma, que é o que quem o lê reconhece: não se traduz.
 NOMES: Mapping[Idioma, str] = MappingProxyType({Idioma.PT: "Português", Idioma.EN: "English"})

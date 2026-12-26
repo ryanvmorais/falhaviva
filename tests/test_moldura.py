@@ -81,6 +81,23 @@ _ALTERNATIVAS = (
     'href="https://falhaviva.ryanmorais.com.br/falhas/">'
 )
 
+_PREVIA = (
+    '<meta property="og:type" content="website">'
+    '<meta property="og:site_name" content="FalhaViva">'
+    '<meta property="og:locale" content="pt_BR">'
+    '<meta property="og:url" content="https://falhaviva.ryanmorais.com.br/falhas/">'
+    '<meta property="og:title" content="Lista completa">'
+    '<meta property="og:description" content="Todas as falhas.">'
+    '<meta property="og:image" '
+    'content="https://falhaviva.ryanmorais.com.br/estaticos/abc/previa-pt.png">'
+    '<meta property="og:image:width" content="1280">'
+    '<meta property="og:image:height" content="640">'
+    '<meta property="og:image:alt" content="FalhaViva: as vulnerabilidades (CVEs) já exploradas '
+    "que atingem quem programa. Ao lado, o quadro em que se marca o que você usa, com PHP e CMS e "
+    'Java marcados.">'
+    '<meta name="twitter:card" content="summary_large_image">'
+)
+
 
 # ---------------------------------------------------------------------------
 # Auxiliares
@@ -237,11 +254,11 @@ def test_as_ligacoes_para_outro_site_abrem_outra_aba(folha: Folha, aviso: str) -
 
 
 def test_a_cabeca_com_os_dois_idiomas() -> None:
-    assert _cabeca(SITE) == f"{_COMECO}{_CANONICO}{_ALTERNATIVAS}{_FIM}"
+    assert _cabeca(SITE) == f"{_COMECO}{_CANONICO}{_ALTERNATIVAS}{_PREVIA}{_FIM}"
 
 
 def test_a_cabeca_com_um_idioma_so() -> None:
-    assert _cabeca(SO_PORTUGUES) == f"{_COMECO}{_CANONICO}{_FIM}"
+    assert _cabeca(SO_PORTUGUES) == f"{_COMECO}{_CANONICO}{_PREVIA}{_FIM}"
 
 
 def test_a_cabeca_da_pagina_que_nao_e_indexada() -> None:
@@ -255,6 +272,20 @@ def test_a_cabeca_em_ingles() -> None:
     # As alternativas são as mesmas nas duas páginas: é o que as faz voltar uma à outra.
     assert _ALTERNATIVAS in cabeca
     assert 'title="FalhaViva" href="/en/rss.xml">' in cabeca
+
+
+def test_a_previa_em_ingles() -> None:
+    previa = {
+        e.atributos["property"]: e.atributos["content"]
+        for e in _ler(SITE, _EM_INGLES)
+        if "property" in e.atributos
+    }
+    site = "https://falhaviva.ryanmorais.com.br"
+    assert previa["og:locale"] == "en_US"
+    assert previa["og:url"] == f"{site}/en/flaws/"
+    assert (previa["og:title"], previa["og:description"]) == ("Full list", "All flaws.")
+    assert previa["og:image"] == f"{site}/estaticos/abc/previa-en.png"
+    assert (previa["og:image:alt"] or "").startswith("FalhaViva: the vulnerabilities (CVEs)")
 
 
 def test_o_painel_vem_depois_da_folha_de_estilo_e_so_nas_paginas_que_o_usam() -> None:

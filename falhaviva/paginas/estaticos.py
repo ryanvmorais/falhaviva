@@ -1,6 +1,9 @@
 """
 Os arquivos que as páginas carregam: estilo, scripts, ícone e fontes, com a licença delas.
 
+E as imagens da prévia de um link, que nenhuma página carrega: quem as busca é o serviço que
+mostra a prévia.
+
 Todos ficam numa pasta cujo nome muda quando o conteúdo de qualquer um muda. Um endereço nunca passa
 a servir outra coisa, e o navegador pode guardá-lo por muito tempo.
 """
@@ -12,6 +15,7 @@ from pathlib import Path
 from types import MappingProxyType
 
 from falhaviva.erros import ErroDeColeta, Etapa
+from falhaviva.paginas.idiomas import Idioma
 
 # ---------------------------------------------------------------------------
 # Constantes
@@ -29,6 +33,13 @@ PAINEL = "painel.js"
 MEDICAO = "medicao.js"
 MENU = "menu.js"
 ICONE = "icone.svg"
+# Uma por idioma: a imagem tem texto.
+IMAGENS_DA_PREVIA: Mapping[Idioma, str] = MappingProxyType(
+    {Idioma.PT: "previa-pt.png", Idioma.EN: "previa-en.png"}
+)
+# As medidas dos dois arquivos, que vão às marcas da prévia.
+LARGURA_DA_PREVIA = 1280
+ALTURA_DA_PREVIA = 640
 FONTE_DO_TEXTO = "fontes/archivo.woff2"
 FONTE_DO_CODIGO = "fontes/spline-sans-mono.woff2"
 
@@ -42,6 +53,7 @@ ARQUIVOS = (
     MEDICAO,
     MENU,
     ICONE,
+    *IMAGENS_DA_PREVIA.values(),
     FONTE_DO_TEXTO,
     FONTE_DO_CODIGO,
     "fontes/OFL.txt",

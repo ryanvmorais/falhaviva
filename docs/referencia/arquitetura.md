@@ -63,6 +63,7 @@ falhaviva/
       medicao.js              liga o banner e a medição à página
       menu.js                 fecha o menu do celular, que abre e fecha sem ele
       icone.svg               o ícone da aba
+      previa-*.png            a imagem do link compartilhado, uma por idioma
       fontes/                 woff2 reduzidas, a OFL e a origem
   publicacao/
     comparacao.py             as páginas no ar que deixariam de existir
