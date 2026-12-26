@@ -732,6 +732,13 @@ en = "FalhaViva · Apache-2.0"
 pt = "abre em nova aba"
 en = "opens in a new tab"
 
+# --- Prévia de um link -------------------------------------------------------
+
+# O texto alternativo da imagem que aparece quando alguém compartilha o endereço de uma página.
+[previa.imagem]
+pt = "FalhaViva: as vulnerabilidades (CVEs) já exploradas que atingem quem programa. Ao lado, o quadro em que se marca o que você usa, com PHP e CMS e Java marcados."
+en = "FalhaViva: the vulnerabilities (CVEs) already being exploited that affect developers. Next to it, the panel where you pick what you use, with PHP and CMS and Java picked."
+
 # --- Privacidade -------------------------------------------------------------
 
 [privacidade.politica]

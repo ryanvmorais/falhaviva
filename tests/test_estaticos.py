@@ -13,7 +13,15 @@ from xml.etree import ElementTree
 import pytest
 
 from falhaviva.erros import ErroDeColeta, Etapa
-from falhaviva.paginas.estaticos import ARQUIVOS, PASTA, carregar_estaticos
+from falhaviva.paginas.estaticos import (
+    ALTURA_DA_PREVIA,
+    ARQUIVOS,
+    IMAGENS_DA_PREVIA,
+    LARGURA_DA_PREVIA,
+    PASTA,
+    carregar_estaticos,
+)
+from falhaviva.paginas.idiomas import Idioma
 from falhaviva.tecnologias import Tecnologia
 
 # ---------------------------------------------------------------------------
@@ -141,6 +149,17 @@ def test_o_caminho_traz_a_impressao() -> None:
 def test_recusa_o_caminho_de_um_arquivo_que_nao_vai_ao_ar() -> None:
     with pytest.raises(KeyError, match=r"^'fontes/LEIAME\.md'$"):
         carregar_estaticos().caminho("fontes/LEIAME.md")
+
+
+def test_a_imagem_da_previa_de_cada_idioma_tem_as_medidas_declaradas() -> None:
+    imagens = {idioma: (PASTA / IMAGENS_DA_PREVIA[idioma]).read_bytes() for idioma in Idioma}
+    for imagem in imagens.values():
+        assert imagem.startswith(b"\x89PNG\r\n\x1a\n")
+        # Num PNG, a largura e a altura são os dois inteiros a partir do byte 16.
+        medidas = tuple(int.from_bytes(imagem[i : i + 4]) for i in (16, 20))
+        assert medidas == (LARGURA_DA_PREVIA, ALTURA_DA_PREVIA)
+    # A imagem tem texto: a de um idioma não serve ao outro.
+    assert imagens[Idioma.PT] != imagens[Idioma.EN]
 
 
 @pytest.mark.parametrize("nome", ARQUIVOS)

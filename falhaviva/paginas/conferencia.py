@@ -196,6 +196,7 @@ class _Leitor(HTMLParser):
         self.indexar = True
         self.canonicos: list[str] = []
         self.alternativas: list[tuple[str, str]] = []
+        self.previas: list[str] = []
         self.ids: Counter[str] = Counter()
         self.ligacoes: list[str] = []
         self.recursos: dict[str, None] = {}
@@ -322,6 +323,8 @@ class _Leitor(HTMLParser):
             atributos (Mapping[str, str]): Os atributos.
         """
         conteudo = atributos.get("content", "")
+        if atributos.get("property") == "og:image":
+            self.previas.append(conteudo)
         match atributos.get("name"):
             case "description":
                 self.descricao = conteudo
@@ -474,6 +477,28 @@ def _conferir_busca(pagina: _Leitor, do_erro: bool) -> None:
         _falhar(pagina.caminho, "só a página de erro pede para não ser indexada")
     if pagina.canonicos != ([] if do_erro else [endereco(pagina.caminho)]):
         _falhar(pagina.caminho, "o endereço canônico não é o dela")
+
+
+def _conferir_previa(pagina: _Leitor, do_erro: bool, site: Mapping[str, bytes]) -> None:
+    """
+    Confere a imagem que aparece quando alguém compartilha o endereço de uma página.
+
+    A página não a carrega, e por isso a conferência dos recursos não a vê.
+
+    Args:
+        pagina (_Leitor): A página.
+        do_erro (bool): Se é a de erro, a única sem imagem.
+        site (Mapping[str, bytes]): O site inteiro.
+
+    Raises:
+        ErroDeColeta: Se faltar ou sobrar uma imagem, ou se ela não for um arquivo do site.
+    """
+    if len(pagina.previas) != (0 if do_erro else 1):
+        _falhar(pagina.caminho, "não tem o número certo de imagens na prévia")
+    raiz = endereco("/")
+    for previa in pagina.previas:
+        if not previa.startswith(raiz) or f"/{previa.removeprefix(raiz)}" not in site:
+            _falhar(pagina.caminho, "a imagem da prévia não é um arquivo do site")
 
 
 def _conferir_ligacoes(
@@ -756,6 +781,7 @@ def conferir(site: Mapping[str, bytes]) -> Conferencia:
     for pagina in paginas.values():
         _conferir_estrutura(pagina)
         _conferir_busca(pagina, pagina.caminho in de_erro)
+        _conferir_previa(pagina, pagina.caminho in de_erro, site)
         _conferir_ligacoes(pagina, paginas, site)
     por_idioma = _conferir_idiomas(paginas)
     _conferir_mapa(paginas, site.get(MAPA_DO_SITE, b""))

@@ -181,6 +181,7 @@ type Chave = Literal[
     "rodape.vinculo",
     "rodape.licenca",
     "ligacao.nova-aba",
+    "previa.imagem",
     "privacidade.politica",
     "privacidade.gerenciar",
     "privacidade.titulo",

@@ -27,10 +27,13 @@ from falhaviva.paginas.enderecos import (
     endereco,
 )
 from falhaviva.paginas.estaticos import (
+    ALTURA_DA_PREVIA,
     ESTILO,
     FONTE_DO_CODIGO,
     FONTE_DO_TEXTO,
     ICONE,
+    IMAGENS_DA_PREVIA,
+    LARGURA_DA_PREVIA,
     MEDICAO,
     MENU,
     PAINEL,
@@ -38,7 +41,7 @@ from falhaviva.paginas.estaticos import (
     Estaticos,
 )
 from falhaviva.paginas.frases import nome_da_tecnologia
-from falhaviva.paginas.idiomas import ETIQUETAS, NOMES, Idioma
+from falhaviva.paginas.idiomas import ETIQUETAS, LOCAIS, NOMES, Idioma
 from falhaviva.paginas.interface import Interface
 from falhaviva.paginas.marcacao import Marcado, html
 from falhaviva.paginas.registro import ORDEM
@@ -180,6 +183,40 @@ def _marcas_de_busca(site: Site, folha: Folha) -> list[Marcado]:
     return marcas
 
 
+def _marcas_da_previa(site: Site, folha: Folha) -> list[Marcado]:
+    """
+    Monta o que uma conversa ou uma rede social mostra quando alguém compartilha o endereço.
+
+    Args:
+        site (Site): O que é igual em todas as páginas.
+        folha (Folha): A página.
+
+    Returns:
+        list[Marcado]: As marcas; nenhuma numa página que não é indexada.
+    """
+    if not folha.indexar:
+        return []
+    # Quem busca a imagem é outro serviço, que só entende o endereço inteiro.
+    imagem = endereco(site.estaticos.caminho(IMAGENS_DA_PREVIA[folha.idioma]))
+    propriedades = {
+        "og:type": "website",
+        "og:site_name": "FalhaViva",
+        "og:locale": LOCAIS[folha.idioma],
+        "og:url": endereco(folha.caminhos[folha.idioma]),
+        "og:title": folha.titulo,
+        "og:description": folha.descricao,
+        "og:image": imagem,
+        "og:image:width": str(LARGURA_DA_PREVIA),
+        "og:image:height": str(ALTURA_DA_PREVIA),
+        "og:image:alt": site.interfaces[folha.idioma].texto("previa.imagem"),
+    }
+    marcas = [
+        html(t'<meta property="{nome}" content="{valor}">') for nome, valor in propriedades.items()
+    ]
+    # Sem esta, algumas redes mostram a imagem pequena, ao lado do texto.
+    return [*marcas, html(t'<meta name="twitter:card" content="summary_large_image">')]
+
+
 def _scripts(site: Site, folha: Folha) -> tuple[Marcado, list[Marcado]]:
     """
     Monta as marcas dos scripts.
@@ -240,7 +277,7 @@ def _cabeca(site: Site, folha: Folha) -> Marcado:
         t"<title>{folha.titulo}</title>"
         t'<meta name="description" content="{folha.descricao}">'
         t'<meta name="referrer" content="no-referrer">'
-        t"{_marcas_de_busca(site, folha)}"
+        t"{_marcas_de_busca(site, folha)}{_marcas_da_previa(site, folha)}"
         t'<link rel="icon" type="image/svg+xml" href="{site.estaticos.caminho(ICONE)}">'
         t'<link rel="alternate" type="application/rss+xml" title="FalhaViva" '
         t'href="{caminho(Pagina.RSS, folha.idioma)}">'
